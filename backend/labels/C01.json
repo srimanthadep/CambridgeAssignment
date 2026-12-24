@@ -1,0 +1,49 @@
+{
+  "call_id": "C01",
+  "signals": [
+    {
+      "type": "life_event",
+      "summary": "Daughter Tara has started 11th standard",
+      "subject": "daughter",
+      "amount_inr": null,
+      "timeframe": "2026-06",
+      "evidence": {
+        "turn": 2,
+        "quote": "Tara just started eleventh standard"
+      }
+    },
+    {
+      "type": "goal",
+      "summary": "Fund daughter's design degree in India",
+      "subject": "daughter",
+      "amount_inr": 5000000,
+      "timeframe": "2028",
+      "evidence": {
+        "turn": 4,
+        "quote": "fifty lakhs should cover it, two years from now"
+      }
+    },
+    {
+      "type": "objection",
+      "summary": "Worried a market fall could hit the year fees are due",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 8,
+        "quote": "If the market falls the year she needs the fees, I can't tell her to wait"
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Counsellor to send a comparison of lower-volatility options on WhatsApp",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": "2026-06-12",
+      "evidence": {
+        "turn": 9,
+        "quote": "I'll send you a note comparing lower-volatility options by Friday"
+      }
+    }
+  ]
+}

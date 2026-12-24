@@ -1,0 +1,49 @@
+{
+  "call_id": "C08",
+  "signals": [
+    {
+      "type": "life_event",
+      "summary": "Retiring from teaching job in April 2027",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": "2027-04",
+      "evidence": {
+        "turn": 2,
+        "quote": "April mein retire ho rahi hoon."
+      }
+    },
+    {
+      "type": "goal",
+      "summary": "Monthly expense requirement of seventy thousand after retirement starting April 2027",
+      "subject": "investor",
+      "amount_inr": 70000,
+      "timeframe": "2027-04",
+      "evidence": {
+        "turn": 6,
+        "quote": "Thoda zyada rakh lo, seventy."
+      }
+    },
+    {
+      "type": "objection",
+      "summary": "Unwilling to perform digital/app transactions due to fear of OTP fraud",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 8,
+        "quote": "Lekin beta, app-wapp mujhse nahi hota. OTP ka fraud hua tha meri padosan ke saath. Main phone pe kuch nahi karungi."
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Visit investor with paper application forms on Saturday",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": "2026-09-26",
+      "evidence": {
+        "turn": 9,
+        "quote": "Main form lekar Saturday ko aata hoon."
+      }
+    }
+  ]
+}

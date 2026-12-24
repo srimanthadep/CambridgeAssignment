@@ -1,0 +1,59 @@
+{
+  "call_id": "C08",
+  "investor_id": "INV-06",
+  "investor_name": "Sunita Patil",
+  "date": "2026-09-22",
+  "language_note": "Hindi-English mix, romanised",
+  "turns": [
+    {
+      "turn": 1,
+      "speaker": "counsellor",
+      "text": "Namaste Sunita ji, kaise hain aap?"
+    },
+    {
+      "turn": 2,
+      "speaker": "investor",
+      "text": "Theek hoon. School mein last year chal raha hai mera, April mein retire ho rahi hoon."
+    },
+    {
+      "turn": 3,
+      "speaker": "counsellor",
+      "text": "Congratulations! Kitne saal ho gaye?"
+    },
+    {
+      "turn": 4,
+      "speaker": "investor",
+      "text": "Thirty-one years. Ab pension nahi hai, private school tha, toh har mahine ka kharcha isi paise se nikalna hai."
+    },
+    {
+      "turn": 5,
+      "speaker": "counsellor",
+      "text": "Monthly kitna lagega aapko?"
+    },
+    {
+      "turn": 6,
+      "speaker": "investor",
+      "text": "Sixty thousand mein ho jaata hai. Thoda zyada rakh lo, seventy."
+    },
+    {
+      "turn": 7,
+      "speaker": "counsellor",
+      "text": "Theek hai, seventy thousand a month, April se."
+    },
+    {
+      "turn": 8,
+      "speaker": "investor",
+      "text": "Haan. Lekin beta, app-wapp mujhse nahi hota. OTP ka fraud hua tha meri padosan ke saath. Main phone pe kuch nahi karungi."
+    },
+    {
+      "turn": 9,
+      "speaker": "counsellor",
+      "text": "Samajh gaya. Hum paper form se kar sakte hain. Main form lekar Saturday ko aata hoon."
+    },
+    {
+      "turn": 10,
+      "speaker": "investor",
+      "text": "Haan, Saturday theek hai. Mere pati ki dawai ka time hai, main rakhti hoon."
+    }
+  ]
+}

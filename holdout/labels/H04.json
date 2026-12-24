@@ -1,0 +1,49 @@
+{
+  "call_id": "H04",
+  "signals": [
+    {
+      "type": "life_event",
+      "summary": "Investor is expecting a child",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": "2027-07",
+      "evidence": {
+        "turn": 1,
+        "quote": "My youngest is due in July. We're budgeting for parental leave."
+      }
+    },
+    {
+      "type": "goal",
+      "summary": "Have parental leave reserve available",
+      "subject": "investor",
+      "amount_inr": 12000000,
+      "timeframe": "2027-06",
+      "evidence": {
+        "turn": 2,
+        "quote": "The target for six months off is one crore twenty lakh. Have that available by June."
+      }
+    },
+    {
+      "type": "objection",
+      "summary": "Rejects lock-ins because money may be needed early",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 3,
+        "quote": "No lock-ins, please. We might need the money early."
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Send paperwork Monday",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": "2027-03-08",
+      "evidence": {
+        "turn": 4,
+        "quote": "Let me send you the paperwork on Monday."
+      }
+    }
+  ]
+}

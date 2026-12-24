@@ -1,0 +1,93 @@
+{
+  "call": {
+    "call_id": "H10",
+    "investor_id": "I2",
+    "investor_name": "Kabir",
+    "date": "2027-03-23",
+    "turns": [
+      {
+        "turn": 1,
+        "speaker": "investor",
+        "text": "You got my email with the estimate, right?"
+      },
+      {
+        "turn": 2,
+        "speaker": "counsellor",
+        "text": "Yes, thank you."
+      },
+      {
+        "turn": 3,
+        "speaker": "investor",
+        "text": "It turned out to be only eleven lakh for the same surgery. Keep that aside until 6 April."
+      },
+      {
+        "turn": 4,
+        "speaker": "investor",
+        "text": "I'm hesitant to move more right now because we don't have the final bill."
+      },
+      {
+        "turn": 5,
+        "speaker": "counsellor",
+        "text": "I'll call on 7 April. Can you send the final bill first?"
+      },
+      {
+        "turn": 6,
+        "speaker": "investor",
+        "text": "Yes, I'll send the final bill on 6 April."
+      }
+    ]
+  },
+  "result": {
+    "call_id": "H10",
+    "signals": [
+      {
+        "type": "goal",
+        "summary": "Hospital expenses for father's surgery",
+        "subject": "investor",
+        "amount_inr": 1100000,
+        "timeframe": "2027-04-06",
+        "evidence": {
+          "turn": 3,
+          "quote": "It turned out to be only eleven lakh for the same surgery. Keep that aside until 6 April."
+        }
+      },
+      {
+        "type": "objection",
+        "summary": "Hesitant to move funds without final bill",
+        "subject": "investor",
+        "amount_inr": null,
+        "timeframe": null,
+        "evidence": {
+          "turn": 4,
+          "quote": "I'm hesitant to move more right now because we don't have the final bill."
+        }
+      },
+      {
+        "type": "follow_up",
+        "summary": "Call investor",
+        "subject": "counsellor",
+        "amount_inr": null,
+        "timeframe": "2027-04-07",
+        "evidence": {
+          "turn": 5,
+          "quote": "I'll call on 7 April."
+        }
+      },
+      {
+        "type": "follow_up",
+        "summary": "Send final bill to counsellor",
+        "subject": "investor",
+        "amount_inr": null,
+        "timeframe": "2027-04-06",
+        "evidence": {
+          "turn": 6,
+          "quote": "Yes, I'll send the final bill on 6 April."
+        }
+      }
+    ]
+  },
+  "version": "gemini",
+  "model": "gemini-3-flash-preview",
+  "done": [],
+  "reviews": []
+}

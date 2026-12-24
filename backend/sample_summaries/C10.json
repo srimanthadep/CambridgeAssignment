@@ -1,0 +1,60 @@
+{
+  "call_id": "C10",
+  "signals": [
+    {
+      "type": "objection",
+      "summary": "Concerned about service reliability due to missed follow-up",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 4,
+        "quote": "It's okay. But I must say it made me wonder whether I'd be chasing you when it matters."
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Schedule fixed review dates in calendar",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": "2026-11-05",
+      "evidence": {
+        "turn": 5,
+        "quote": "I'll put fixed review dates in your calendar today so it doesn't depend on memory."
+      }
+    },
+    {
+      "type": "life_event",
+      "summary": "Renewed fixed deposit for six months",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": "2027-05",
+      "evidence": {
+        "turn": 6,
+        "quote": "The renewed one is for six months, so May."
+      }
+    },
+    {
+      "type": "goal",
+      "summary": "Start a monthly SIP for daughter's education in Milan",
+      "subject": "investor",
+      "amount_inr": 30000,
+      "timeframe": "2026-12",
+      "evidence": {
+        "turn": 10,
+        "quote": "Start with thirty thousand. From December."
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Send SIP link via WhatsApp this evening",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": "2026-11-05",
+      "evidence": {
+        "turn": 11,
+        "quote": "I'll send the SIP link on WhatsApp this evening."
+      }
+    }
+  ]
+}

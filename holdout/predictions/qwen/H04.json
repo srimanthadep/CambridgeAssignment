@@ -1,0 +1,83 @@
+{
+  "call": {
+    "call_id": "H04",
+    "investor_id": "I4",
+    "investor_name": "Sanjay",
+    "date": "2027-03-04",
+    "turns": [
+      {
+        "turn": 1,
+        "speaker": "investor",
+        "text": "My youngest is due in July. We're budgeting for parental leave."
+      },
+      {
+        "turn": 2,
+        "speaker": "investor",
+        "text": "The target for six months off is one crore twenty lakh. Have that available by June."
+      },
+      {
+        "turn": 3,
+        "speaker": "investor",
+        "text": "No lock-ins, please. We might need the money early."
+      },
+      {
+        "turn": 4,
+        "speaker": "counsellor",
+        "text": "Let me send you the paperwork on Monday."
+      }
+    ]
+  },
+  "result": {
+    "call_id": "H04",
+    "signals": [
+      {
+        "type": "life_event",
+        "summary": "Birth of youngest child expected in July 2027.",
+        "subject": "investor",
+        "amount_inr": null,
+        "timeframe": "2027-07",
+        "evidence": {
+          "turn": 1,
+          "quote": "My youngest is due in July."
+        }
+      },
+      {
+        "type": "goal",
+        "summary": "Accumulate funds for six months of parental leave.",
+        "subject": "investor",
+        "amount_inr": 12000000,
+        "timeframe": "2027-06",
+        "evidence": {
+          "turn": 2,
+          "quote": "The target for six months off is one crore twenty lakh. Have that available by June."
+        }
+      },
+      {
+        "type": "objection",
+        "summary": "Requirement for liquidity due to potential early need for funds; no lock-ins.",
+        "subject": "investor",
+        "amount_inr": null,
+        "timeframe": null,
+        "evidence": {
+          "turn": 3,
+          "quote": "No lock-ins, please. We might need the money early."
+        }
+      },
+      {
+        "type": "follow_up",
+        "summary": "Send paperwork to investor.",
+        "subject": "counsellor",
+        "amount_inr": null,
+        "timeframe": "2027-03-08",
+        "evidence": {
+          "turn": 4,
+          "quote": "Let me send you the paperwork on Monday."
+        }
+      }
+    ]
+  },
+  "version": "qwen",
+  "model": "qwen/qwen3.8-27b",
+  "done": [],
+  "reviews": []
+}

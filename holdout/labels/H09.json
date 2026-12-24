@@ -1,0 +1,38 @@
+{
+  "call_id": "H09",
+  "signals": [
+    {
+      "type": "life_event",
+      "summary": "Shop lease was renewed yesterday",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": "2027-06-06",
+      "evidence": {
+        "turn": 1,
+        "quote": "My shop lease was renewed yesterday."
+      }
+    },
+    {
+      "type": "goal",
+      "summary": "Save for fitting out the shop",
+      "subject": "investor",
+      "amount_inr": 900000,
+      "timeframe": "2027-12",
+      "evidence": {
+        "turn": 2,
+        "quote": "The point is to have ₹9,00,000 ready for fitting out the shop by December."
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Get back to investor after receiving invoice",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 3,
+        "quote": "I'll get back to you once I have the revised invoice."
+      }
+    }
+  ]
+}

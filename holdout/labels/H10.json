@@ -1,0 +1,49 @@
+{
+  "call_id": "H10",
+  "signals": [
+    {
+      "type": "goal",
+      "summary": "Reserve the revised surgery amount",
+      "subject": "investor",
+      "amount_inr": 1100000,
+      "timeframe": "2027-04-06",
+      "evidence": {
+        "turn": 3,
+        "quote": "It turned out to be only eleven lakh for the same surgery. Keep that aside until 6 April."
+      }
+    },
+    {
+      "type": "objection",
+      "summary": "Hesitant to move more before seeing the final bill",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 4,
+        "quote": "I'm hesitant to move more right now because we don't have the final bill."
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Call the investor",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": "2027-04-07",
+      "evidence": {
+        "turn": 5,
+        "quote": "I'll call on 7 April. Can you send the final bill first?"
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Send the final bill",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": "2027-04-06",
+      "evidence": {
+        "turn": 6,
+        "quote": "Yes, I'll send the final bill on 6 April."
+      }
+    }
+  ]
+}

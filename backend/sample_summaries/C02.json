@@ -1,0 +1,60 @@
+{
+  "call_id": "C02",
+  "signals": [
+    {
+      "type": "life_event",
+      "summary": "Completed a Series B secondary transaction resulting in cash inflow",
+      "subject": "investor",
+      "amount_inr": 12000000,
+      "timeframe": "2026-06",
+      "evidence": {
+        "turn": 4,
+        "quote": "A small secondary. One point two crore landed last week. It's just lying in savings."
+      }
+    },
+    {
+      "type": "goal",
+      "summary": "Set aside one year of living expenses",
+      "subject": "investor",
+      "amount_inr": 4000000,
+      "timeframe": null,
+      "evidence": {
+        "turn": 6,
+        "quote": "Keep a year of expenses aside, call it forty lakhs."
+      }
+    },
+    {
+      "type": "objection",
+      "summary": "Questioning why to choose regular plans through a counsellor over direct plans on an app with no commission",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 8,
+        "quote": "One thing though. My co-founder uses direct plans on an app and pays no commission. Why would I go regular through you?"
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Send comparison of direct versus regular plan costs and services to investor",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 9,
+        "quote": "I'll show you what the difference is in rupees and what you get for it, and you can decide."
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Speak again after the board meeting in July",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": "2026-07",
+      "evidence": {
+        "turn": 10,
+        "quote": "Okay. Send me that and let's talk again after the board meeting in July."
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "call_id": "H06",
+  "signals": [
+    {
+      "type": "goal",
+      "summary": "Fund a replacement delivery van",
+      "subject": "investor",
+      "amount_inr": 2200000,
+      "timeframe": "2029",
+      "evidence": {
+        "turn": 3,
+        "quote": "Twenty-two lakh for that van. I won't borrow to make up any shortfall."
+      }
+    },
+    {
+      "type": "objection",
+      "summary": "Unwilling to borrow to fill a shortfall",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 3,
+        "quote": "Twenty-two lakh for that van. I won't borrow to make up any shortfall."
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Prepare a cash-flow worksheet",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": "2027-04-12",
+      "evidence": {
+        "turn": 4,
+        "quote": "I'll prepare a cash-flow worksheet before our call on 12 April."
+      }
+    }
+  ]
+}

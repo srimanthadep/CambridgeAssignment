@@ -1,0 +1,38 @@
+{
+  "call_id": "H02",
+  "signals": [
+    {
+      "type": "life_event",
+      "summary": "Father's surgery is scheduled",
+      "subject": "father",
+      "amount_inr": null,
+      "timeframe": "2027-03",
+      "evidence": {
+        "turn": 1,
+        "quote": "Dad's surgery has been scheduled for March."
+      }
+    },
+    {
+      "type": "goal",
+      "summary": "Earmark money for the hospital",
+      "subject": "investor",
+      "amount_inr": 1800000,
+      "timeframe": "2027-03-15",
+      "evidence": {
+        "turn": 2,
+        "quote": "For the hospital, earmark eighteen lakh by 15 March."
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Provide the hospital estimate",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": "2027-02-11",
+      "evidence": {
+        "turn": 4,
+        "quote": "You'll have the hospital estimate from me tomorrow."
+      }
+    }
+  ]
+}

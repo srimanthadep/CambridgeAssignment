@@ -1,0 +1,49 @@
+{
+  "call_id": "C06",
+  "signals": [
+    {
+      "type": "goal",
+      "summary": "Pay for equipment for son’s clinic",
+      "subject": "son",
+      "amount_inr": 1500000,
+      "timeframe": "2027-01",
+      "evidence": {
+        "turn": 4,
+        "quote": "I promised him fifteen lakhs for the equipment"
+      }
+    },
+    {
+      "type": "life_event",
+      "summary": "No longer plans to retire in 2030; will keep consulting",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 10,
+        "quote": "I'll keep consulting as long as they'll have me"
+      }
+    },
+    {
+      "type": "objection",
+      "summary": "Upset by the fall; wants nothing new until markets are calm",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 12,
+        "quote": "don't put me in anything new right now"
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Counsellor to share a tax-efficient redemption plan on Monday",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": "2026-09-07",
+      "evidence": {
+        "turn": 11,
+        "quote": "share it on Monday"
+      }
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "call_id": "C03",
+  "investor_id": "INV-03",
+  "investor_name": "Anita Rao",
+  "date": "2026-07-02",
+  "language_note": null,
+  "turns": [
+    {
+      "turn": 1,
+      "speaker": "counsellor",
+      "text": "Hello Anita, is it a good time in Dubai?"
+    },
+    {
+      "turn": 2,
+      "speaker": "investor",
+      "text": "Yes, just finished work. It's been chaotic, my sister's getting married in December and everyone's on calls all day."
+    },
+    {
+      "turn": 3,
+      "speaker": "counsellor",
+      "text": "Lovely. Will you be travelling for it?"
+    },
+    {
+      "turn": 4,
+      "speaker": "investor",
+      "text": "Yes, two weeks. My parents are handling the wedding costs, thankfully, that's not on me."
+    },
+    {
+      "turn": 5,
+      "speaker": "counsellor",
+      "text": "And your own plans? Last time you mentioned coming back."
+    },
+    {
+      "turn": 6,
+      "speaker": "investor",
+      "text": "That's more real now. Karthik's contract ends next March and we've decided to move back to Bangalore after that."
+    },
+    {
+      "turn": 7,
+      "speaker": "counsellor",
+      "text": "So the accounts and folios will need a change of status when you return."
+    },
+    {
+      "turn": 8,
+      "speaker": "investor",
+      "text": "I didn't know that. What do I have to do?"
+    },
+    {
+      "turn": 9,
+      "speaker": "counsellor",
+      "text": "I'll ask our operations team for the checklist and mail it to you this week."
+    },
+    {
+      "turn": 10,
+      "speaker": "investor",
+      "text": "Perfect. Also, we want to buy a flat there. Not immediately, maybe within two years of moving. Budget is around two crore, and we'd put down half ourselves."
+    },
+    {
+      "turn": 11,
+      "speaker": "counsellor",
+      "text": "So roughly a crore from your side."
+    },
+    {
+      "turn": 12,
+      "speaker": "investor",
+      "text": "Right, the rest would be a loan."
+    }
+  ]
+}

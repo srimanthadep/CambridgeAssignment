@@ -1,0 +1,60 @@
+{
+  "call_id": "C06",
+  "signals": [
+    {
+      "type": "objection",
+      "summary": "Investor expressed distress over portfolio drop",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 2,
+        "quote": "Yes. I saw the portfolio is down and I didn't sleep well, to be frank."
+      }
+    },
+    {
+      "type": "goal",
+      "summary": "Provide funds for son's clinic equipment",
+      "subject": "son",
+      "amount_inr": 1500000,
+      "timeframe": "2027-01",
+      "evidence": {
+        "turn": 4,
+        "quote": "That is the thing. My son's clinic. I promised him fifteen lakhs for the equipment."
+      }
+    },
+    {
+      "type": "life_event",
+      "summary": "Son signed lease for clinic",
+      "subject": "son",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 6,
+        "quote": "January. He has already signed the lease."
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Counsellor to share tax-efficient redemption proposal on Monday",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": "2026-09-07",
+      "evidence": {
+        "turn": 11,
+        "quote": "Noted. I'll work out which units to redeem with the least tax and share it on Monday."
+      }
+    },
+    {
+      "type": "objection",
+      "summary": "Investor refuses new investments until market stabilizes",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 12,
+        "quote": "Please. And don't put me in anything new right now. I want to see calm first."
+      }
+    }
+  ]
+}

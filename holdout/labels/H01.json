@@ -1,0 +1,49 @@
+{
+  "call_id": "H01",
+  "signals": [
+    {
+      "type": "life_event",
+      "summary": "Investor lost her job after the division closed",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": "2027-01-07",
+      "evidence": {
+        "turn": 1,
+        "quote": "My employer shut our division last Thursday. I'm out of a job."
+      }
+    },
+    {
+      "type": "goal",
+      "summary": "Reserve money for rent and bills",
+      "subject": "investor",
+      "amount_inr": 640000,
+      "timeframe": null,
+      "evidence": {
+        "turn": 2,
+        "quote": "I'd like to set aside ₹6,40,000 for rent and bills."
+      }
+    },
+    {
+      "type": "objection",
+      "summary": "Concern about delays accessing the cash",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 3,
+        "quote": "My sticking point is having to wait days before I can touch the cash."
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Email withdrawal timings",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": "2027-01-15",
+      "evidence": {
+        "turn": 4,
+        "quote": "I'll email the withdrawal timings by Friday."
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "call_id": "C02",
+  "signals": [
+    {
+      "type": "life_event",
+      "summary": "Company raised a Series B; he received secondary sale proceeds",
+      "subject": "investor",
+      "amount_inr": 12000000,
+      "timeframe": "2026-06",
+      "evidence": {
+        "turn": 4,
+        "quote": "One point two crore landed last week"
+      }
+    },
+    {
+      "type": "goal",
+      "summary": "Set aside one year of expenses as a reserve",
+      "subject": "investor",
+      "amount_inr": 4000000,
+      "timeframe": null,
+      "evidence": {
+        "turn": 6,
+        "quote": "Keep a year of expenses aside, call it forty lakhs"
+      }
+    },
+    {
+      "type": "objection",
+      "summary": "Questions paying commission on regular plans when direct plans exist",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 8,
+        "quote": "Why would I go regular through you?"
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Counsellor to show the direct versus regular cost difference in rupees",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": "2026-07",
+      "evidence": {
+        "turn": 9,
+        "quote": "I'll show you what the difference is in rupees and what you get for it"
+      }
+    }
+  ]
+}

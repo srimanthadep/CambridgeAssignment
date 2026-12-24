@@ -1,0 +1,59 @@
+{
+  "call_id": "C07",
+  "investor_id": "INV-02",
+  "investor_name": "Rohan Desai",
+  "date": "2026-09-10",
+  "language_note": null,
+  "turns": [
+    {
+      "turn": 1,
+      "speaker": "counsellor",
+      "text": "Rohan, good to reconnect. You've had the cost comparison for a while now."
+    },
+    {
+      "turn": 2,
+      "speaker": "investor",
+      "text": "I have. It's about what I guessed. Honestly, I've made my peace with it, I don't have time to run this myself."
+    },
+    {
+      "turn": 3,
+      "speaker": "counsellor",
+      "text": "Glad it was useful."
+    },
+    {
+      "turn": 4,
+      "speaker": "investor",
+      "text": "So put the forty lakhs somewhere safe first. For the balance, my friend says his small-cap fund did thirty percent. Can you guarantee me something like fifteen?"
+    },
+    {
+      "turn": 5,
+      "speaker": "counsellor",
+      "text": "No, nobody can guarantee a return on a market-linked fund. I can show you how a range of past periods looked, good and bad."
+    },
+    {
+      "turn": 6,
+      "speaker": "investor",
+      "text": "Fine, fine, I had to ask."
+    },
+    {
+      "turn": 7,
+      "speaker": "counsellor",
+      "text": "Is there a goal for the balance eighty?"
+    },
+    {
+      "turn": 8,
+      "speaker": "investor",
+      "text": "If the company goes to zero, I want to be able to take two years off and start again. That's what it's for."
+    },
+    {
+      "turn": 9,
+      "speaker": "counsellor",
+      "text": "That's a clear goal. I'll draft a split and send it across by next Wednesday."
+    },
+    {
+      "turn": 10,
+      "speaker": "investor",
+      "text": "Sure. My wife will join the next call, she's better at this than me."
+    }
+  ]
+}

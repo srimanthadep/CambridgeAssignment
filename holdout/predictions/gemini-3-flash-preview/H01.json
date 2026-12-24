@@ -1,0 +1,83 @@
+{
+  "call": {
+    "call_id": "H01",
+    "investor_id": "I1",
+    "investor_name": "Priya",
+    "date": "2027-01-11",
+    "turns": [
+      {
+        "turn": 1,
+        "speaker": "investor",
+        "text": "My employer shut our division last Thursday. I'm out of a job."
+      },
+      {
+        "turn": 2,
+        "speaker": "investor",
+        "text": "I'd like to set aside ₹6,40,000 for rent and bills."
+      },
+      {
+        "turn": 3,
+        "speaker": "investor",
+        "text": "My sticking point is having to wait days before I can touch the cash."
+      },
+      {
+        "turn": 4,
+        "speaker": "counsellor",
+        "text": "I'll email the withdrawal timings by Friday."
+      }
+    ]
+  },
+  "result": {
+    "call_id": "H01",
+    "signals": [
+      {
+        "type": "life_event",
+        "summary": "Investor lost job due to division closure",
+        "subject": "investor",
+        "amount_inr": null,
+        "timeframe": "2027-01-07",
+        "evidence": {
+          "turn": 1,
+          "quote": "My employer shut our division last Thursday. I'm out of a job."
+        }
+      },
+      {
+        "type": "goal",
+        "summary": "Set aside funds for rent and bills",
+        "subject": "investor",
+        "amount_inr": 640000,
+        "timeframe": null,
+        "evidence": {
+          "turn": 2,
+          "quote": "I'd like to set aside ₹6,40,000 for rent and bills."
+        }
+      },
+      {
+        "type": "objection",
+        "summary": "Concerned about withdrawal processing time",
+        "subject": "investor",
+        "amount_inr": null,
+        "timeframe": null,
+        "evidence": {
+          "turn": 3,
+          "quote": "My sticking point is having to wait days before I can touch the cash."
+        }
+      },
+      {
+        "type": "follow_up",
+        "summary": "Email withdrawal timings to investor",
+        "subject": "counsellor",
+        "amount_inr": null,
+        "timeframe": "2027-01-15",
+        "evidence": {
+          "turn": 4,
+          "quote": "I'll email the withdrawal timings by Friday."
+        }
+      }
+    ]
+  },
+  "version": "gemini",
+  "model": "gemini-3-flash-preview",
+  "done": [],
+  "reviews": []
+}

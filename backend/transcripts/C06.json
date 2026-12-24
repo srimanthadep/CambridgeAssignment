@@ -1,0 +1,69 @@
+{
+  "call_id": "C06",
+  "investor_id": "INV-05",
+  "investor_name": "Vikram Nair",
+  "date": "2026-09-03",
+  "language_note": null,
+  "turns": [
+    {
+      "turn": 1,
+      "speaker": "counsellor",
+      "text": "Good evening Vikram sir. You had asked for a review."
+    },
+    {
+      "turn": 2,
+      "speaker": "investor",
+      "text": "Yes. I saw the portfolio is down and I didn't sleep well, to be frank."
+    },
+    {
+      "turn": 3,
+      "speaker": "counsellor",
+      "text": "It's about six percent off its high. Is there any money here you need soon?"
+    },
+    {
+      "turn": 4,
+      "speaker": "investor",
+      "text": "That is the thing. My son's clinic. I promised him fifteen lakhs for the equipment."
+    },
+    {
+      "turn": 5,
+      "speaker": "counsellor",
+      "text": "When does he need it?"
+    },
+    {
+      "turn": 6,
+      "speaker": "investor",
+      "text": "January. He has already signed the lease."
+    },
+    {
+      "turn": 7,
+      "speaker": "counsellor",
+      "text": "Okay, fifty lakhs by January, then we should look at that part first."
+    },
+    {
+      "turn": 8,
+      "speaker": "investor",
+      "text": "Hm, yes, January."
+    },
+    {
+      "turn": 9,
+      "speaker": "counsellor",
+      "text": "And for the rest, you had said retirement in 2030?"
+    },
+    {
+      "turn": 10,
+      "speaker": "investor",
+      "text": "No no, that was the earlier idea. I'll keep consulting as long as they'll have me."
+    },
+    {
+      "turn": 11,
+      "speaker": "counsellor",
+      "text": "Noted. I'll work out which units to redeem with the least tax and share it on Monday."
+    },
+    {
+      "turn": 12,
+      "speaker": "investor",
+      "text": "Please. And don't put me in anything new right now. I want to see calm first."
+    }
+  ]
+}

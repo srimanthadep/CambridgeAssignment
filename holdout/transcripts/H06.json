@@ -1,0 +1,28 @@
+{
+  "call_id": "H06",
+  "investor_id": "I5",
+  "investor_name": "Anil",
+  "date": "2027-04-05",
+  "turns": [
+    {
+      "turn": 1,
+      "speaker": "investor",
+      "text": "I want to replace the delivery van in two years."
+    },
+    {
+      "turn": 2,
+      "speaker": "counsellor",
+      "text": "How much will the replacement take?"
+    },
+    {
+      "turn": 3,
+      "speaker": "investor",
+      "text": "Twenty-two lakh for that van. I won't borrow to make up any shortfall."
+    },
+    {
+      "turn": 4,
+      "speaker": "counsellor",
+      "text": "I'll prepare a cash-flow worksheet before our call on 12 April."
+    }
+  ]
+}

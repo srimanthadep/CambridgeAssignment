@@ -1,0 +1,59 @@
+{
+  "call_id": "C02",
+  "investor_id": "INV-02",
+  "investor_name": "Rohan Desai",
+  "date": "2026-06-17",
+  "language_note": null,
+  "turns": [
+    {
+      "turn": 1,
+      "speaker": "counsellor",
+      "text": "Hi Rohan, congratulations, I saw the news about the funding round."
+    },
+    {
+      "turn": 2,
+      "speaker": "investor",
+      "text": "Thanks. It's a Series B, so on paper I'm rich and in my bank account I'm very much not."
+    },
+    {
+      "turn": 3,
+      "speaker": "counsellor",
+      "text": "Ha, that's common. Did you take anything off the table?"
+    },
+    {
+      "turn": 4,
+      "speaker": "investor",
+      "text": "A small secondary. One point two crore landed last week. It's just lying in savings."
+    },
+    {
+      "turn": 5,
+      "speaker": "counsellor",
+      "text": "What would you like that money to do?"
+    },
+    {
+      "turn": 6,
+      "speaker": "investor",
+      "text": "Two things. Keep a year of expenses aside, call it forty lakhs. The rest, I don't know yet."
+    },
+    {
+      "turn": 7,
+      "speaker": "counsellor",
+      "text": "Makes sense to separate them."
+    },
+    {
+      "turn": 8,
+      "speaker": "investor",
+      "text": "One thing though. My co-founder uses direct plans on an app and pays no commission. Why would I go regular through you?"
+    },
+    {
+      "turn": 9,
+      "speaker": "counsellor",
+      "text": "A reasonable question. I'll show you what the difference is in rupees and what you get for it, and you can decide."
+    },
+    {
+      "turn": 10,
+      "speaker": "investor",
+      "text": "Okay. Send me that and let's talk again after the board meeting in July."
+    }
+  ]
+}

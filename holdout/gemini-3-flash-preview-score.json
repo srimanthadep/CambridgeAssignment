@@ -1,0 +1,89 @@
+{
+  "model": "gemini-3-flash-preview",
+  "failures": {
+    "H05": "Rejected after retries because the proposed quotation replaced the rupee symbol with a nonbreaking hyphen."
+  },
+  "coverage": "9/10",
+  "hits": 26,
+  "total": 30,
+  "pred": 28,
+  "strict": 25,
+  "fields": {
+    "subject": [
+      26,
+      26
+    ],
+    "amount_inr": [
+      8,
+      8
+    ],
+    "timeframe": [
+      18,
+      19
+    ]
+  },
+  "breakdown": [
+    [
+      "H01",
+      4,
+      4,
+      4
+    ],
+    [
+      "H05",
+      0,
+      3,
+      0
+    ],
+    [
+      "H02",
+      3,
+      3,
+      3
+    ],
+    [
+      "H03",
+      0,
+      0,
+      1
+    ],
+    [
+      "H04",
+      4,
+      4,
+      4
+    ],
+    [
+      "H10",
+      4,
+      4,
+      4
+    ],
+    [
+      "H06",
+      2,
+      3,
+      3
+    ],
+    [
+      "H07",
+      4,
+      4,
+      4
+    ],
+    [
+      "H08",
+      1,
+      2,
+      2
+    ],
+    [
+      "H09",
+      3,
+      3,
+      3
+    ]
+  ],
+  "f1": 89.7,
+  "strictF1": 86.2
+}

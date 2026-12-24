@@ -1,0 +1,23 @@
+{
+  "call_id": "H09",
+  "investor_id": "I8",
+  "investor_name": "Vijay",
+  "date": "2027-06-07",
+  "turns": [
+    {
+      "turn": 1,
+      "speaker": "investor",
+      "text": "My shop lease was renewed yesterday."
+    },
+    {
+      "turn": 2,
+      "speaker": "investor",
+      "text": "The point is to have ₹9,00,000 ready for fitting out the shop by December."
+    },
+    {
+      "turn": 3,
+      "speaker": "counsellor",
+      "text": "I'll get back to you once I have the revised invoice."
+    }
+  ]
+}

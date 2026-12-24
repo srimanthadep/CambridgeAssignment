@@ -1,0 +1,38 @@
+{
+  "call_id": "H10",
+  "investor_id": "I2",
+  "investor_name": "Kabir",
+  "date": "2027-03-23",
+  "turns": [
+    {
+      "turn": 1,
+      "speaker": "investor",
+      "text": "You got my email with the estimate, right?"
+    },
+    {
+      "turn": 2,
+      "speaker": "counsellor",
+      "text": "Yes, thank you."
+    },
+    {
+      "turn": 3,
+      "speaker": "investor",
+      "text": "It turned out to be only eleven lakh for the same surgery. Keep that aside until 6 April."
+    },
+    {
+      "turn": 4,
+      "speaker": "investor",
+      "text": "I'm hesitant to move more right now because we don't have the final bill."
+    },
+    {
+      "turn": 5,
+      "speaker": "counsellor",
+      "text": "I'll call on 7 April. Can you send the final bill first?"
+    },
+    {
+      "turn": 6,
+      "speaker": "investor",
+      "text": "Yes, I'll send the final bill on 6 April."
+    }
+  ]
+}

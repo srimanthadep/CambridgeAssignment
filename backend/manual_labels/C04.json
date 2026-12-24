@@ -1,0 +1,27 @@
+{
+  "call_id": "C04",
+  "signals": [
+    {
+      "type": "follow_up",
+      "summary": "Investor to send the KYC acknowledgement",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": "2026-07-09",
+      "evidence": {
+        "turn": 5,
+        "quote": "Sending it now"
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Counsellor to confirm on WhatsApp once the address is updated",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 6,
+        "quote": "I'll confirm on WhatsApp once it's updated"
+      }
+    }
+  ]
+}

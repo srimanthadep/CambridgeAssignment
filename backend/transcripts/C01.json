@@ -1,0 +1,59 @@
+{
+  "call_id": "C01",
+  "investor_id": "INV-01",
+  "investor_name": "Meera Joshi",
+  "date": "2026-06-08",
+  "language_note": null,
+  "turns": [
+    {
+      "turn": 1,
+      "speaker": "counsellor",
+      "text": "Good morning Meera ji, thanks for making time. How have things been?"
+    },
+    {
+      "turn": 2,
+      "speaker": "investor",
+      "text": "Good, busy. Tara just started eleventh standard so the house is full of coaching schedules."
+    },
+    {
+      "turn": 3,
+      "speaker": "counsellor",
+      "text": "That's a big year. Has she thought about what comes after?"
+    },
+    {
+      "turn": 4,
+      "speaker": "investor",
+      "text": "She wants to study design. We're assuming somewhere in India, so I've been telling myself fifty lakhs should cover it, two years from now."
+    },
+    {
+      "turn": 5,
+      "speaker": "counsellor",
+      "text": "Understood. And is that money sitting anywhere today?"
+    },
+    {
+      "turn": 6,
+      "speaker": "investor",
+      "text": "Mostly FDs. My father always said FDs, so, FDs."
+    },
+    {
+      "turn": 7,
+      "speaker": "counsellor",
+      "text": "Any concern about moving a part of it?"
+    },
+    {
+      "turn": 8,
+      "speaker": "investor",
+      "text": "Honestly yes. If the market falls the year she needs the fees, I can't tell her to wait. That's what stops me."
+    },
+    {
+      "turn": 9,
+      "speaker": "counsellor",
+      "text": "Fair. I'll send you a note comparing lower-volatility options by Friday, and we can look at it together."
+    },
+    {
+      "turn": 10,
+      "speaker": "investor",
+      "text": "Please do. WhatsApp is better, I don't open email."
+    }
+  ]
+}

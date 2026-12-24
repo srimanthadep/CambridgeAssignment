@@ -1,0 +1,28 @@
+{
+  "call_id": "H08",
+  "investor_id": "I7",
+  "investor_name": "Maya",
+  "date": "2027-05-04",
+  "turns": [
+    {
+      "turn": 1,
+      "speaker": "counsellor",
+      "text": "You previously mentioned buying land. Is that still the plan?"
+    },
+    {
+      "turn": 2,
+      "speaker": "investor",
+      "text": "Drop the land idea. Instead, my son needs ₹12 lakh for college by August."
+    },
+    {
+      "turn": 3,
+      "speaker": "counsellor",
+      "text": "Can I send you a brochure?"
+    },
+    {
+      "turn": 4,
+      "speaker": "investor",
+      "text": "No brochures. I'll send his fee schedule next week."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "call_id": "H08",
+  "signals": [
+    {
+      "type": "goal",
+      "summary": "Pay for son's college instead of buying land",
+      "subject": "son",
+      "amount_inr": 1200000,
+      "timeframe": "2027-08",
+      "evidence": {
+        "turn": 2,
+        "quote": "Drop the land idea. Instead, my son needs ₹12 lakh for college by August."
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Send son's fee schedule next week",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 4,
+        "quote": "No brochures. I'll send his fee schedule next week."
+      }
+    }
+  ]
+}

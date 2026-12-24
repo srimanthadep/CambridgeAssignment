@@ -1,0 +1,67 @@
+{
+  "call": {
+    "call_id": "H09",
+    "investor_id": "I8",
+    "investor_name": "Vijay",
+    "date": "2027-06-07",
+    "turns": [
+      {
+        "turn": 1,
+        "speaker": "investor",
+        "text": "My shop lease was renewed yesterday."
+      },
+      {
+        "turn": 2,
+        "speaker": "investor",
+        "text": "The point is to have ₹9,00,000 ready for fitting out the shop by December."
+      },
+      {
+        "turn": 3,
+        "speaker": "counsellor",
+        "text": "I'll get back to you once I have the revised invoice."
+      }
+    ]
+  },
+  "result": {
+    "call_id": "H09",
+    "signals": [
+      {
+        "type": "life_event",
+        "summary": "Investor renewed shop lease yesterday",
+        "subject": "investor",
+        "amount_inr": null,
+        "timeframe": "2027-06-06",
+        "evidence": {
+          "turn": 1,
+          "quote": "My shop lease was renewed yesterday."
+        }
+      },
+      {
+        "type": "goal",
+        "summary": "Save 9,00,000 for fitting out the shop by December",
+        "subject": "investor",
+        "amount_inr": 900000,
+        "timeframe": "2027-12",
+        "evidence": {
+          "turn": 2,
+          "quote": "The point is to have ₹9,00,000 ready for fitting out the shop by December."
+        }
+      },
+      {
+        "type": "follow_up",
+        "summary": "Counsellor will get back once revised invoice is available",
+        "subject": "counsellor",
+        "amount_inr": null,
+        "timeframe": null,
+        "evidence": {
+          "turn": 3,
+          "quote": "I'll get back to you once I have the revised invoice."
+        }
+      }
+    ]
+  },
+  "version": "gemini",
+  "model": "gemini-3.5-flash",
+  "done": [],
+  "reviews": []
+}

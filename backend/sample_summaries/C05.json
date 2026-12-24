@@ -1,0 +1,27 @@
+{
+  "call_id": "C05",
+  "signals": [
+    {
+      "type": "goal",
+      "summary": "Funding daughter's design studies in Milan",
+      "subject": "daughter",
+      "amount_inr": 8000000,
+      "timeframe": "2028",
+      "evidence": {
+        "turn": 4,
+        "quote": "Tara went to a portfolio workshop and now it's Milan or nothing. I looked at the fees, and with living costs we're looking at more like eighty lakhs."
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Call investor back after fixed deposit matures on September 5th",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": "2026-09-05",
+      "evidence": {
+        "turn": 10,
+        "quote": "Let me break one FD first, it matures on the fifth of September. Call me after that."
+      }
+    }
+  ]
+}

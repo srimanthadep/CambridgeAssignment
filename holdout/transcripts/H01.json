@@ -1,0 +1,28 @@
+{
+  "call_id": "H01",
+  "investor_id": "I1",
+  "investor_name": "Priya",
+  "date": "2027-01-11",
+  "turns": [
+    {
+      "turn": 1,
+      "speaker": "investor",
+      "text": "My employer shut our division last Thursday. I'm out of a job."
+    },
+    {
+      "turn": 2,
+      "speaker": "investor",
+      "text": "I'd like to set aside ₹6,40,000 for rent and bills."
+    },
+    {
+      "turn": 3,
+      "speaker": "investor",
+      "text": "My sticking point is having to wait days before I can touch the cash."
+    },
+    {
+      "turn": 4,
+      "speaker": "counsellor",
+      "text": "I'll email the withdrawal timings by Friday."
+    }
+  ]
+}

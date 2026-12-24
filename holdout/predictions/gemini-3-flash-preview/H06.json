@@ -1,0 +1,72 @@
+{
+  "call": {
+    "call_id": "H06",
+    "investor_id": "I5",
+    "investor_name": "Anil",
+    "date": "2027-04-05",
+    "turns": [
+      {
+        "turn": 1,
+        "speaker": "investor",
+        "text": "I want to replace the delivery van in two years."
+      },
+      {
+        "turn": 2,
+        "speaker": "counsellor",
+        "text": "How much will the replacement take?"
+      },
+      {
+        "turn": 3,
+        "speaker": "investor",
+        "text": "Twenty-two lakh for that van. I won't borrow to make up any shortfall."
+      },
+      {
+        "turn": 4,
+        "speaker": "counsellor",
+        "text": "I'll prepare a cash-flow worksheet before our call on 12 April."
+      }
+    ]
+  },
+  "result": {
+    "call_id": "H06",
+    "signals": [
+      {
+        "type": "goal",
+        "summary": "Replace delivery van",
+        "subject": "investor",
+        "amount_inr": 2200000,
+        "timeframe": "2029-04",
+        "evidence": {
+          "turn": 1,
+          "quote": "I want to replace the delivery van in two years."
+        }
+      },
+      {
+        "type": "objection",
+        "summary": "Will not borrow for shortfall",
+        "subject": "investor",
+        "amount_inr": null,
+        "timeframe": null,
+        "evidence": {
+          "turn": 3,
+          "quote": "I won't borrow to make up any shortfall."
+        }
+      },
+      {
+        "type": "follow_up",
+        "summary": "Prepare cash-flow worksheet",
+        "subject": "counsellor",
+        "amount_inr": null,
+        "timeframe": "2027-04-12",
+        "evidence": {
+          "turn": 4,
+          "quote": "I'll prepare a cash-flow worksheet before our call on 12 April."
+        }
+      }
+    ]
+  },
+  "version": "gemini",
+  "model": "gemini-3-flash-preview",
+  "done": [],
+  "reviews": []
+}

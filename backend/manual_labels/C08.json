@@ -1,0 +1,49 @@
+{
+  "call_id": "C08",
+  "signals": [
+    {
+      "type": "life_event",
+      "summary": "Retiring in April with no pension",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": "2027-04",
+      "evidence": {
+        "turn": 2,
+        "quote": "April mein retire ho rahi hoon"
+      }
+    },
+    {
+      "type": "goal",
+      "summary": "Monthly income of 70,000 for expenses from April",
+      "subject": "investor",
+      "amount_inr": 70000,
+      "timeframe": "2027-04",
+      "evidence": {
+        "turn": 6,
+        "quote": "Thoda zyada rakh lo, seventy"
+      }
+    },
+    {
+      "type": "objection",
+      "summary": "Will not transact on phone or app after a neighbour’s OTP fraud",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 8,
+        "quote": "Main phone pe kuch nahi karungi"
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Counsellor to visit with the paper form on Saturday",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": "2026-09-26",
+      "evidence": {
+        "turn": 9,
+        "quote": "Main form lekar Saturday ko aata hoon"
+      }
+    }
+  ]
+}

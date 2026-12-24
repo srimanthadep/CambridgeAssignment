@@ -1,0 +1,49 @@
+{
+  "call_id": "C07",
+  "signals": [
+    {
+      "type": "goal",
+      "summary": "Keep one year of expenses somewhere safe",
+      "subject": "investor",
+      "amount_inr": 4000000,
+      "timeframe": null,
+      "evidence": {
+        "turn": 4,
+        "quote": "put the forty lakhs somewhere safe first"
+      }
+    },
+    {
+      "type": "goal",
+      "summary": "Fund a two-year break to start again if the company fails",
+      "subject": "investor",
+      "amount_inr": 8000000,
+      "timeframe": null,
+      "evidence": {
+        "turn": 8,
+        "quote": "I want to be able to take two years off and start again"
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Counsellor to send a draft split",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": "2026-09-16",
+      "evidence": {
+        "turn": 9,
+        "quote": "send it across by next Wednesday"
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Investor’s wife to join the next call",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 10,
+        "quote": "My wife will join the next call"
+      }
+    }
+  ]
+}

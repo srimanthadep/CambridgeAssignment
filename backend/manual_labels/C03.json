@@ -1,0 +1,38 @@
+{
+  "call_id": "C03",
+  "signals": [
+    {
+      "type": "life_event",
+      "summary": "Moving back to Bangalore after Karthik’s contract ends",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": "2027-03",
+      "evidence": {
+        "turn": 6,
+        "quote": "we've decided to move back to Bangalore after that"
+      }
+    },
+    {
+      "type": "goal",
+      "summary": "Buy a flat in Bangalore; about 2 crore, half own money and half loan",
+      "subject": "investor",
+      "amount_inr": 20000000,
+      "timeframe": "2029",
+      "evidence": {
+        "turn": 10,
+        "quote": "Budget is around two crore, and we'd put down half ourselves"
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Counsellor to mail the status-change checklist",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": "2026-07-03",
+      "evidence": {
+        "turn": 9,
+        "quote": "mail it to you this week"
+      }
+    }
+  ]
+}

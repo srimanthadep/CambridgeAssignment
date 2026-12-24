@@ -1,0 +1,49 @@
+{
+  "call_id": "C09",
+  "signals": [
+    {
+      "type": "goal",
+      "summary": "Restart monthly SIP of 25,000 INR from November 2026",
+      "subject": "investor",
+      "amount_inr": 25000,
+      "timeframe": "2026-11",
+      "evidence": {
+        "turn": 6,
+        "quote": "I was thinking, I can restart the monthly SIP. Same twenty-five thousand as before."
+      }
+    },
+    {
+      "type": "life_event",
+      "summary": "Daughter is expecting first grandchild in February 2027",
+      "subject": "daughter",
+      "amount_inr": null,
+      "timeframe": "2027-02",
+      "evidence": {
+        "turn": 8,
+        "quote": "November, yes. One more thing, my daughter in Pune is expecting. First grandchild, February."
+      }
+    },
+    {
+      "type": "goal",
+      "summary": "Start an investment in grandchild's name after birth in February 2027",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": "2027-02",
+      "evidence": {
+        "turn": 10,
+        "quote": "I want to start something in the child's name. Not now, when the baby comes. Remind me."
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Counsellor to remind investor in February 2027 to start investment for the newborn grandchild",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": "2027-02",
+      "evidence": {
+        "turn": 11,
+        "quote": "I certainly will, in February."
+      }
+    }
+  ]
+}

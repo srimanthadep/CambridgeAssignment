@@ -1,0 +1,83 @@
+{
+  "call": {
+    "call_id": "H07",
+    "investor_id": "I6",
+    "investor_name": "Neha",
+    "date": "2027-04-19",
+    "turns": [
+      {
+        "turn": 1,
+        "speaker": "investor",
+        "text": "Bonus aaya kal, eight lakh credited."
+      },
+      {
+        "turn": 2,
+        "speaker": "investor",
+        "text": "October tak ghar ki repairs ke liye teen lakh chahiye."
+      },
+      {
+        "turn": 3,
+        "speaker": "investor",
+        "text": "Online form bharne mein darr lagta hai. Last time galat details save ho gayi thi."
+      },
+      {
+        "turn": 4,
+        "speaker": "counsellor",
+        "text": "I'll call tomorrow to go through the form with you."
+      }
+    ]
+  },
+  "result": {
+    "call_id": "H07",
+    "signals": [
+      {
+        "type": "life_event",
+        "summary": "Received bonus payment of eight lakh rupees",
+        "subject": "investor",
+        "amount_inr": 800000,
+        "timeframe": "2027-04-18",
+        "evidence": {
+          "turn": 1,
+          "quote": "Bonus aaya kal, eight lakh credited."
+        }
+      },
+      {
+        "type": "goal",
+        "summary": "Needs three lakh rupees for home repairs by October",
+        "subject": "investor",
+        "amount_inr": 300000,
+        "timeframe": "2027-10",
+        "evidence": {
+          "turn": 2,
+          "quote": "October tak ghar ki repairs ke liye teen lakh chahiye."
+        }
+      },
+      {
+        "type": "objection",
+        "summary": "Afraid of filling out online forms due to previous errors",
+        "subject": "investor",
+        "amount_inr": null,
+        "timeframe": null,
+        "evidence": {
+          "turn": 3,
+          "quote": "Online form bharne mein darr lagta hai. Last time galat details save ho gayi thi."
+        }
+      },
+      {
+        "type": "follow_up",
+        "summary": "Counsellor will call tomorrow to assist with filling out the form",
+        "subject": "counsellor",
+        "amount_inr": null,
+        "timeframe": "2027-04-20",
+        "evidence": {
+          "turn": 4,
+          "quote": "I'll call tomorrow to go through the form with you."
+        }
+      }
+    ]
+  },
+  "version": "gemini",
+  "model": "gemini-3.5-flash",
+  "done": [],
+  "reviews": []
+}

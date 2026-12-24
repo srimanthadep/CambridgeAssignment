@@ -1,0 +1,49 @@
+{
+  "call_id": "C09",
+  "signals": [
+    {
+      "type": "life_event",
+      "summary": "First grandchild expected; daughter in Pune",
+      "subject": "daughter",
+      "amount_inr": null,
+      "timeframe": "2027-02",
+      "evidence": {
+        "turn": 8,
+        "quote": "First grandchild, February"
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Restart the monthly SIP of 25,000",
+      "subject": "counsellor",
+      "amount_inr": 25000,
+      "timeframe": "2026-11",
+      "evidence": {
+        "turn": 6,
+        "quote": "Same twenty-five thousand as before"
+      }
+    },
+    {
+      "type": "goal",
+      "summary": "Start an investment in the grandchild’s name",
+      "subject": "grandchild",
+      "amount_inr": null,
+      "timeframe": "2027-02",
+      "evidence": {
+        "turn": 10,
+        "quote": "I want to start something in the child's name"
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Counsellor to remind him when the baby arrives",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": "2027-02",
+      "evidence": {
+        "turn": 11,
+        "quote": "I certainly will, in February"
+      }
+    }
+  ]
+}

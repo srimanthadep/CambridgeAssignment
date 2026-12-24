@@ -1,0 +1,72 @@
+{
+  "call": {
+    "call_id": "H08",
+    "investor_id": "I7",
+    "investor_name": "Maya",
+    "date": "2027-05-04",
+    "turns": [
+      {
+        "turn": 1,
+        "speaker": "counsellor",
+        "text": "You previously mentioned buying land. Is that still the plan?"
+      },
+      {
+        "turn": 2,
+        "speaker": "investor",
+        "text": "Drop the land idea. Instead, my son needs ₹12 lakh for college by August."
+      },
+      {
+        "turn": 3,
+        "speaker": "counsellor",
+        "text": "Can I send you a brochure?"
+      },
+      {
+        "turn": 4,
+        "speaker": "investor",
+        "text": "No brochures. I'll send his fee schedule next week."
+      }
+    ]
+  },
+  "result": {
+    "call_id": "H08",
+    "signals": [
+      {
+        "type": "goal",
+        "summary": "Funding son's college fees",
+        "subject": "son",
+        "amount_inr": 1200000,
+        "timeframe": "2027-08",
+        "evidence": {
+          "turn": 2,
+          "quote": "my son needs ₹12 lakh for college by August"
+        }
+      },
+      {
+        "type": "objection",
+        "summary": "Refusal to receive brochures",
+        "subject": "investor",
+        "amount_inr": null,
+        "timeframe": null,
+        "evidence": {
+          "turn": 4,
+          "quote": "No brochures"
+        }
+      },
+      {
+        "type": "follow_up",
+        "summary": "Investor to send son's fee schedule",
+        "subject": "investor",
+        "amount_inr": null,
+        "timeframe": "2027-05",
+        "evidence": {
+          "turn": 4,
+          "quote": "I'll send his fee schedule next week"
+        }
+      }
+    ]
+  },
+  "version": "qwen",
+  "model": "qwen/qwen3.8-27b",
+  "done": [],
+  "reviews": []
+}

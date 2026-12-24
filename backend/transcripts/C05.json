@@ -1,0 +1,59 @@
+{
+  "call_id": "C05",
+  "investor_id": "INV-01",
+  "investor_name": "Meera Joshi",
+  "date": "2026-08-20",
+  "language_note": null,
+  "turns": [
+    {
+      "turn": 1,
+      "speaker": "counsellor",
+      "text": "Hi Meera ji, did the note I sent help?"
+    },
+    {
+      "turn": 2,
+      "speaker": "investor",
+      "text": "It did. I showed it to my husband also. But the plan has changed a little."
+    },
+    {
+      "turn": 3,
+      "speaker": "counsellor",
+      "text": "Tell me."
+    },
+    {
+      "turn": 4,
+      "speaker": "investor",
+      "text": "Tara went to a portfolio workshop and now it's Milan or nothing. I looked at the fees, and with living costs we're looking at more like eighty lakhs."
+    },
+    {
+      "turn": 5,
+      "speaker": "counsellor",
+      "text": "Same timeline?"
+    },
+    {
+      "turn": 6,
+      "speaker": "investor",
+      "text": "Same, 2028. She finishes twelfth that March."
+    },
+    {
+      "turn": 7,
+      "speaker": "counsellor",
+      "text": "And the worry about markets we discussed?"
+    },
+    {
+      "turn": 8,
+      "speaker": "investor",
+      "text": "Less than before. Your note made sense, keeping the first year's fees in something steady. I'm okay to start with a part of it."
+    },
+    {
+      "turn": 9,
+      "speaker": "counsellor",
+      "text": "Good. Shall we begin with a monthly amount?"
+    },
+    {
+      "turn": 10,
+      "speaker": "investor",
+      "text": "Let me break one FD first, it matures on the fifth of September. Call me after that."
+    }
+  ]
+}

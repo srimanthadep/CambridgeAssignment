@@ -1,0 +1,64 @@
+{
+  "call_id": "C10",
+  "investor_id": "INV-01",
+  "investor_name": "Meera Joshi",
+  "date": "2026-11-05",
+  "language_note": null,
+  "turns": [
+    {
+      "turn": 1,
+      "speaker": "counsellor",
+      "text": "Meera ji, sorry I missed you in September. Did the FD mature?"
+    },
+    {
+      "turn": 2,
+      "speaker": "investor",
+      "text": "It did, and I renewed it, because nobody called."
+    },
+    {
+      "turn": 3,
+      "speaker": "counsellor",
+      "text": "That's on us, I apologise."
+    },
+    {
+      "turn": 4,
+      "speaker": "investor",
+      "text": "It's okay. But I must say it made me wonder whether I'd be chasing you when it matters."
+    },
+    {
+      "turn": 5,
+      "speaker": "counsellor",
+      "text": "That's fair to raise. I'll put fixed review dates in your calendar today so it doesn't depend on memory."
+    },
+    {
+      "turn": 6,
+      "speaker": "investor",
+      "text": "Good. The renewed one is for six months, so May."
+    },
+    {
+      "turn": 7,
+      "speaker": "counsellor",
+      "text": "And Tara, is Milan still the plan?"
+    },
+    {
+      "turn": 8,
+      "speaker": "investor",
+      "text": "Oh yes. She's even learning Italian. God knows what happens if she doesn't get in, but we'll keep the eighty ready."
+    },
+    {
+      "turn": 9,
+      "speaker": "counsellor",
+      "text": "Then we can start with a monthly amount without touching the FD."
+    },
+    {
+      "turn": 10,
+      "speaker": "investor",
+      "text": "Start with thirty thousand. From December."
+    },
+    {
+      "turn": 11,
+      "speaker": "counsellor",
+      "text": "Done. I'll send the SIP link on WhatsApp this evening."
+    }
+  ]
+}

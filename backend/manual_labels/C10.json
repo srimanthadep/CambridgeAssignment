@@ -1,0 +1,60 @@
+{
+  "call_id": "C10",
+  "signals": [
+    {
+      "type": "objection",
+      "summary": "Missed September call; unsure the firm will follow up when it matters",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 4,
+        "quote": "whether I'd be chasing you when it matters"
+      }
+    },
+    {
+      "type": "goal",
+      "summary": "Keep 80 lakh ready for daughter’s Milan study",
+      "subject": "daughter",
+      "amount_inr": 8000000,
+      "timeframe": "2028",
+      "evidence": {
+        "turn": 8,
+        "quote": "we'll keep the eighty ready"
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Counsellor to put fixed review dates in her calendar today",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": "2026-11-05",
+      "evidence": {
+        "turn": 5,
+        "quote": "I'll put fixed review dates in your calendar today"
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Start a monthly SIP of 30,000",
+      "subject": "counsellor",
+      "amount_inr": 30000,
+      "timeframe": "2026-12",
+      "evidence": {
+        "turn": 10,
+        "quote": "Start with thirty thousand. From December"
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Counsellor to send the SIP link this evening",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": "2026-11-05",
+      "evidence": {
+        "turn": 11,
+        "quote": "I'll send the SIP link on WhatsApp this evening"
+      }
+    }
+  ]
+}

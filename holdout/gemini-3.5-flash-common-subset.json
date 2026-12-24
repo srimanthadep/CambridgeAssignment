@@ -1,0 +1,174 @@
+{
+  "calls": [
+    "H01",
+    "H02",
+    "H07",
+    "H08",
+    "H09"
+  ],
+  "scores": {
+    "python": {
+      "hits": 5,
+      "total": 16,
+      "pred": 5,
+      "strict": 4,
+      "fields": {
+        "subject": [
+          5,
+          5
+        ],
+        "amount_inr": [
+          2,
+          2
+        ],
+        "timeframe": [
+          3,
+          4
+        ]
+      },
+      "breakdown": [
+        [
+          "H01",
+          2,
+          4,
+          2
+        ],
+        [
+          "H02",
+          0,
+          3,
+          0
+        ],
+        [
+          "H07",
+          1,
+          4,
+          1
+        ],
+        [
+          "H08",
+          1,
+          2,
+          2
+        ],
+        [
+          "H09",
+          0,
+          3,
+          0
+        ]
+      ],
+      "f1": 47.6,
+      "strictF1": 38.1
+    },
+    "gemini": {
+      "hits": 16,
+      "total": 16,
+      "pred": 17,
+      "strict": 14,
+      "fields": {
+        "subject": [
+          16,
+          16
+        ],
+        "amount_inr": [
+          6,
+          6
+        ],
+        "timeframe": [
+          10,
+          12
+        ]
+      },
+      "breakdown": [
+        [
+          "H01",
+          3,
+          4,
+          4
+        ],
+        [
+          "H02",
+          3,
+          3,
+          3
+        ],
+        [
+          "H07",
+          4,
+          4,
+          4
+        ],
+        [
+          "H08",
+          1,
+          2,
+          3
+        ],
+        [
+          "H09",
+          3,
+          3,
+          3
+        ]
+      ],
+      "f1": 97.0,
+      "strictF1": 84.8
+    },
+    "qwen": {
+      "hits": 16,
+      "total": 16,
+      "pred": 17,
+      "strict": 14,
+      "fields": {
+        "subject": [
+          15,
+          16
+        ],
+        "amount_inr": [
+          6,
+          6
+        ],
+        "timeframe": [
+          11,
+          12
+        ]
+      },
+      "breakdown": [
+        [
+          "H01",
+          4,
+          4,
+          4
+        ],
+        [
+          "H02",
+          2,
+          3,
+          3
+        ],
+        [
+          "H07",
+          4,
+          4,
+          4
+        ],
+        [
+          "H08",
+          1,
+          2,
+          3
+        ],
+        [
+          "H09",
+          3,
+          3,
+          3
+        ]
+      ],
+      "f1": 97.0,
+      "strictF1": 84.8
+    }
+  },
+  "reason": "Gemini 3.5 Flash exhausted the free-tier request quota"
+}

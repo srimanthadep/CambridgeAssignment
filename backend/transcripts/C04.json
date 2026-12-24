@@ -1,0 +1,44 @@
+{
+  "call_id": "C04",
+  "investor_id": "INV-04",
+  "investor_name": "Farhan Shaikh",
+  "date": "2026-07-09",
+  "language_note": null,
+  "turns": [
+    {
+      "turn": 1,
+      "speaker": "investor",
+      "text": "Hi, I'm just calling about the address on my statement, it still shows the old flat."
+    },
+    {
+      "turn": 2,
+      "speaker": "counsellor",
+      "text": "Sorry about that, Farhan. Did you submit the KYC update?"
+    },
+    {
+      "turn": 3,
+      "speaker": "investor",
+      "text": "Yes, last month. I have the acknowledgement."
+    },
+    {
+      "turn": 4,
+      "speaker": "counsellor",
+      "text": "Then it should reflect in the next statement. Can you send me the acknowledgement so I can check?"
+    },
+    {
+      "turn": 5,
+      "speaker": "investor",
+      "text": "Sending it now. That's all, I'm walking into a meeting."
+    },
+    {
+      "turn": 6,
+      "speaker": "counsellor",
+      "text": "Got it. I'll confirm on WhatsApp once it's updated."
+    },
+    {
+      "turn": 7,
+      "speaker": "investor",
+      "text": "Thanks, bye."
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "call_id": "C09",
+  "investor_id": "INV-05",
+  "investor_name": "Vikram Nair",
+  "date": "2026-10-15",
+  "language_note": null,
+  "turns": [
+    {
+      "turn": 1,
+      "speaker": "counsellor",
+      "text": "Sir, the redemption is done. The amount should be with you by tomorrow."
+    },
+    {
+      "turn": 2,
+      "speaker": "investor",
+      "text": "Received already, thank you. Abhinav has ordered the dental chair."
+    },
+    {
+      "turn": 3,
+      "speaker": "investor",
+      "text": "Wonderful. And how are you feeling about the markets now?"
+    },
+    {
+      "turn": 4,
+      "speaker": "counsellor",
+      "text": "Better. My wife told me to stop looking at the app every morning, so I stopped."
+    },
+    {
+      "turn": 5,
+      "speaker": "counsellor",
+      "text": "That is probably the best plan of all."
+    },
+    {
+      "turn": 6,
+      "speaker": "investor",
+      "text": "I was thinking, I can restart the monthly SIP. Same twenty-five thousand as before."
+    },
+    {
+      "turn": 7,
+      "speaker": "counsellor",
+      "text": "Shall I start it from November?"
+    },
+    {
+      "turn": 8,
+      "speaker": "investor",
+      "text": "November, yes. One more thing, my daughter in Pune is expecting. First grandchild, February."
+    },
+    {
+      "turn": 9,
+      "speaker": "counsellor",
+      "text": "Congratulations, sir! That is wonderful news."
+    },
+    {
+      "turn": 10,
+      "speaker": "investor",
+      "text": "I want to start something in the child's name. Not now, when the baby comes. Remind me."
+    },
+    {
+      "turn": 11,
+      "speaker": "counsellor",
+      "text": "I certainly will, in February."
+    }
+  ]
+}

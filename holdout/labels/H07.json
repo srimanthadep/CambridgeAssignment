@@ -1,0 +1,49 @@
+{
+  "call_id": "H07",
+  "signals": [
+    {
+      "type": "life_event",
+      "summary": "Investor received a bonus yesterday",
+      "subject": "investor",
+      "amount_inr": 800000,
+      "timeframe": "2027-04-18",
+      "evidence": {
+        "turn": 1,
+        "quote": "Bonus aaya kal, eight lakh credited."
+      }
+    },
+    {
+      "type": "goal",
+      "summary": "Set funds aside for home repairs by October",
+      "subject": "investor",
+      "amount_inr": 300000,
+      "timeframe": "2027-10",
+      "evidence": {
+        "turn": 2,
+        "quote": "October tak ghar ki repairs ke liye teen lakh chahiye."
+      }
+    },
+    {
+      "type": "objection",
+      "summary": "Worried about entering incorrect details online",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 3,
+        "quote": "Online form bharne mein darr lagta hai. Last time galat details save ho gayi thi."
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Call to walk through the form",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": "2027-04-20",
+      "evidence": {
+        "turn": 4,
+        "quote": "I'll call tomorrow to go through the form with you."
+      }
+    }
+  ]
+}

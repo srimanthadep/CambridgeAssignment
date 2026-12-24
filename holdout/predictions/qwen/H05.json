@@ -1,0 +1,72 @@
+{
+  "call": {
+    "call_id": "H05",
+    "investor_id": "I1",
+    "investor_name": "Priya",
+    "date": "2027-02-08",
+    "turns": [
+      {
+        "turn": 1,
+        "speaker": "investor",
+        "text": "I received the timings. My new employer gave me a start date of 22 February."
+      },
+      {
+        "turn": 2,
+        "speaker": "investor",
+        "text": "Change the rent and bills buffer to ₹4,00,000. Same purpose, smaller cushion."
+      },
+      {
+        "turn": 3,
+        "speaker": "counsellor",
+        "text": "We'll revisit the buffer on 1 March."
+      },
+      {
+        "turn": 4,
+        "speaker": "investor",
+        "text": "Agreed."
+      }
+    ]
+  },
+  "result": {
+    "call_id": "H05",
+    "signals": [
+      {
+        "type": "life_event",
+        "summary": "New employer assigned a start date.",
+        "subject": "investor",
+        "amount_inr": null,
+        "timeframe": "2027-02-22",
+        "evidence": {
+          "turn": 1,
+          "quote": "My new employer gave me a start date of 22 February."
+        }
+      },
+      {
+        "type": "goal",
+        "summary": "Adjust the rent and bills buffer amount.",
+        "subject": "investor",
+        "amount_inr": 400000,
+        "timeframe": null,
+        "evidence": {
+          "turn": 2,
+          "quote": "Change the rent and bills buffer to ₹4,00,000."
+        }
+      },
+      {
+        "type": "follow_up",
+        "summary": "Revisit the buffer amount.",
+        "subject": "counsellor",
+        "amount_inr": null,
+        "timeframe": "2027-03-01",
+        "evidence": {
+          "turn": 3,
+          "quote": "We'll revisit the buffer on 1 March."
+        }
+      }
+    ]
+  },
+  "version": "qwen",
+  "model": "qwen/qwen3.8-27b",
+  "done": [],
+  "reviews": []
+}

@@ -1,0 +1,28 @@
+{
+  "call_id": "H05",
+  "investor_id": "I1",
+  "investor_name": "Priya",
+  "date": "2027-02-08",
+  "turns": [
+    {
+      "turn": 1,
+      "speaker": "investor",
+      "text": "I received the timings. My new employer gave me a start date of 22 February."
+    },
+    {
+      "turn": 2,
+      "speaker": "investor",
+      "text": "Change the rent and bills buffer to ₹4,00,000. Same purpose, smaller cushion."
+    },
+    {
+      "turn": 3,
+      "speaker": "counsellor",
+      "text": "We'll revisit the buffer on 1 March."
+    },
+    {
+      "turn": 4,
+      "speaker": "investor",
+      "text": "Agreed."
+    }
+  ]
+}

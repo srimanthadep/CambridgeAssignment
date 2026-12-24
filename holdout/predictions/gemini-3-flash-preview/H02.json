@@ -1,0 +1,72 @@
+{
+  "call": {
+    "call_id": "H02",
+    "investor_id": "I2",
+    "investor_name": "Kabir",
+    "date": "2027-02-10",
+    "turns": [
+      {
+        "turn": 1,
+        "speaker": "investor",
+        "text": "Dad's surgery has been scheduled for March."
+      },
+      {
+        "turn": 2,
+        "speaker": "investor",
+        "text": "For the hospital, earmark eighteen lakh by 15 March."
+      },
+      {
+        "turn": 3,
+        "speaker": "counsellor",
+        "text": "Will you forward the estimate?"
+      },
+      {
+        "turn": 4,
+        "speaker": "investor",
+        "text": "You'll have the hospital estimate from me tomorrow."
+      }
+    ]
+  },
+  "result": {
+    "call_id": "H02",
+    "signals": [
+      {
+        "type": "life_event",
+        "summary": "Father's surgery scheduled",
+        "subject": "father",
+        "amount_inr": null,
+        "timeframe": "2027-03",
+        "evidence": {
+          "turn": 1,
+          "quote": "Dad's surgery has been scheduled for March."
+        }
+      },
+      {
+        "type": "goal",
+        "summary": "Hospital expenses for father's surgery",
+        "subject": "investor",
+        "amount_inr": 1800000,
+        "timeframe": "2027-03-15",
+        "evidence": {
+          "turn": 2,
+          "quote": "For the hospital, earmark eighteen lakh by 15 March."
+        }
+      },
+      {
+        "type": "follow_up",
+        "summary": "Send hospital estimate to counsellor",
+        "subject": "investor",
+        "amount_inr": null,
+        "timeframe": "2027-02-11",
+        "evidence": {
+          "turn": 4,
+          "quote": "You'll have the hospital estimate from me tomorrow."
+        }
+      }
+    ]
+  },
+  "version": "gemini",
+  "model": "gemini-3-flash-preview",
+  "done": [],
+  "reviews": []
+}

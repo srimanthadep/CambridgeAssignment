@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.vercel/
+.runtime/
+node_modules/
+__pycache__/
+output/
+dist/
+output-*/

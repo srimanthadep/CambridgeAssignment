@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CallSignals",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "call_id",
+    "signals"
+  ],
+  "properties": {
+    "call_id": {
+      "type": "string"
+    },
+    "signals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "summary",
+          "subject",
+          "amount_inr",
+          "timeframe",
+          "evidence"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "goal",
+              "life_event",
+              "objection",
+              "follow_up"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string",
+            "description": "Whose goal, event, objection or task it is, e.g. investor, daughter, counsellor"
+          },
+          "amount_inr": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Whole rupees. 1 lakh = 100000, 1 crore = 10000000"
+          },
+          "timeframe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$",
+            "description": "YYYY, YYYY-MM or YYYY-MM-DD, resolved from the call date"
+          },
+          "evidence": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "turn",
+              "quote"
+            ],
+            "properties": {
+              "turn": {
+                "type": "integer"
+              },
+              "quote": {
+                "type": "string",
+                "description": "Exact words from that turn"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

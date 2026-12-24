@@ -1,0 +1,38 @@
+{
+  "call": {
+    "call_id": "H02",
+    "investor_id": "I2",
+    "investor_name": "Kabir",
+    "date": "2027-02-10",
+    "turns": [
+      {
+        "turn": 1,
+        "speaker": "investor",
+        "text": "Dad's surgery has been scheduled for March."
+      },
+      {
+        "turn": 2,
+        "speaker": "investor",
+        "text": "For the hospital, earmark eighteen lakh by 15 March."
+      },
+      {
+        "turn": 3,
+        "speaker": "counsellor",
+        "text": "Will you forward the estimate?"
+      },
+      {
+        "turn": 4,
+        "speaker": "investor",
+        "text": "You'll have the hospital estimate from me tomorrow."
+      }
+    ]
+  },
+  "result": {
+    "call_id": "H02",
+    "signals": []
+  },
+  "version": "python",
+  "model": "Python rules",
+  "done": [],
+  "reviews": []
+}

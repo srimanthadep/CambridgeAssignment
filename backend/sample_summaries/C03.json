@@ -1,0 +1,49 @@
+{
+  "call_id": "C03",
+  "signals": [
+    {
+      "type": "life_event",
+      "summary": "Sister is getting married in December",
+      "subject": "sister",
+      "amount_inr": null,
+      "timeframe": "2026-12",
+      "evidence": {
+        "turn": 2,
+        "quote": "my sister's getting married in December"
+      }
+    },
+    {
+      "type": "life_event",
+      "summary": "Planning to move back to Bangalore after husband's contract ends",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": "2027-03",
+      "evidence": {
+        "turn": 6,
+        "quote": "Karthik's contract ends next March and we've decided to move back to Bangalore after that."
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Send checklist for changing account status upon return to India",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": "2026-07-03",
+      "evidence": {
+        "turn": 9,
+        "quote": "I'll ask our operations team for the checklist and mail it to you this week."
+      }
+    },
+    {
+      "type": "goal",
+      "summary": "Buy a flat in Bangalore putting down half the budget as down payment",
+      "subject": "investor",
+      "amount_inr": 10000000,
+      "timeframe": "2029-03",
+      "evidence": {
+        "turn": 10,
+        "quote": "we want to buy a flat there. Not immediately, maybe within two years of moving. Budget is around two crore, and we'd put down half ourselves."
+      }
+    }
+  ]
+}

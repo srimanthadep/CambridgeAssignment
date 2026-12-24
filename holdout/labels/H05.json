@@ -1,0 +1,38 @@
+{
+  "call_id": "H05",
+  "signals": [
+    {
+      "type": "life_event",
+      "summary": "Investor has a new employer and a start date",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": "2027-02-22",
+      "evidence": {
+        "turn": 1,
+        "quote": "I received the timings. My new employer gave me a start date of 22 February."
+      }
+    },
+    {
+      "type": "goal",
+      "summary": "Reduce the rent and bills reserve",
+      "subject": "investor",
+      "amount_inr": 400000,
+      "timeframe": null,
+      "evidence": {
+        "turn": 2,
+        "quote": "Change the rent and bills buffer to ₹4,00,000. Same purpose, smaller cushion."
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Revisit the buffer",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": "2027-03-01",
+      "evidence": {
+        "turn": 3,
+        "quote": "We'll revisit the buffer on 1 March."
+      }
+    }
+  ]
+}

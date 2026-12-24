@@ -1,0 +1,729 @@
+from contextlib import closing
+from engine import *
+import hashlib, sqlite3, subprocess, wave, uuid, threading, time
+from flask import Flask, request, jsonify, send_file, send_from_directory, g, abort
+from werkzeug.exceptions import HTTPException
+
+app = Flask(__name__, static_folder=None)
+app.config["MAX_CONTENT_LENGTH"] = 26 * 1024 * 1024
+hosted = os.getenv("RENDER") == "true"
+frontend_origins = set(os.getenv("FRONTEND_ORIGINS", "").split())
+runtime = Path(os.getenv("RUNTIME_DIR") or ROOT.parent / ".runtime")
+runtime.mkdir(parents=True, exist_ok=True)
+refid = os.getenv("SUPABASE_PROJECT_REF")
+anon = os.getenv("SUPABASE_ANON_KEY")
+service_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+url = f"https://{refid}.supabase.co" if refid and anon else ""
+samples = [
+    dict(
+        call=c,
+        result=verify(
+            c,
+            json.loads(
+                (ROOT / "sample_summaries" / (c["call_id"] + ".json")).read_text(
+                    encoding="utf8"
+                )
+            ),
+        ),
+        version="gemini",
+        model="gemini-3.5-flash",
+        done=[],
+        reviews=[],
+    )
+    for c in read_folder(ROOT / "transcripts")
+]
+sample_by_id = {r["call"]["call_id"]: r for r in samples}
+dbpath = runtime / "calls.db"
+with closing(sqlite3.connect(dbpath)) as db, db:
+    db.execute("create table if not exists calls(id text primary key,data text)")
+jobs = {}
+lock = threading.Lock()
+for v in ("gemini", "qwen"):
+    cache = runtime / ("llm-" + v + ".json")
+    if cache.exists():
+        jobs[v] = json.loads(cache.read_text())
+
+
+@app.before_request
+def auth():
+    if not hosted and request.host.split(":")[0] not in ("127.0.0.1", "localhost"):
+        abort(403)
+    if request.path == "/healthz":
+        return
+    if hosted:
+        if not url or not service_key:
+            abort(503, "Supabase is unavailable.")
+        origin = request.headers.get("Origin")
+        if origin and origin not in frontend_origins:
+            abort(403)
+        if request.method == "OPTIONS":
+            return "", 204
+    if request.method == "POST" and request.headers.get("X-Recall") != "1":
+        abort(403)
+    if not request.path.startswith("/api/") or request.path in (
+        "/api/config",
+        "/api/login",
+    ):
+        return
+    g.user = "local"
+    if url:
+        g.headers = {
+            "apikey": anon,
+            "Authorization": request.headers.get("Authorization", ""),
+        }
+        r = requests.get(url + "/auth/v1/user", headers=g.headers, timeout=15)
+        if not r.ok:
+            abort(401)
+        user = r.json()
+        if not user.get("app_metadata", {}).get("username"):
+            abort(401)
+        g.user = str(uuid.UUID(user["id"]))
+
+
+@app.after_request
+def api_cors(response):
+    if request.path.startswith("/api/"):
+        response.vary.add("Origin")
+        origin = request.headers.get("Origin")
+        if origin in frontend_origins:
+            response.headers["Access-Control-Allow-Origin"] = origin
+            response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+            response.headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type, X-Recall"
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.get("/healthz")
+def health():
+    return {"status": "ok"}
+
+
+@app.errorhandler(Exception)
+def errors(e):
+    if isinstance(e, HTTPException):
+        return jsonify(error=e.description), e.code
+    msg = (
+        str(e)
+        if isinstance(e, (RuntimeError, ValueError))
+        and not isinstance(e, (requests.RequestException, UnicodeError))
+        else "Check input format, service connection and configuration."
+    )
+    return jsonify(error=msg[:250]), 400
+
+
+def records():
+    if url:
+        return [
+            x["data"]
+            for x in provider(
+                requests.get(
+                    url + "/rest/v1/recall_calls?select=data",
+                    headers=g.headers,
+                    timeout=20,
+                )
+            )
+        ]
+    with closing(sqlite3.connect(dbpath)) as db, db:
+        return [
+            *samples,
+            *[json.loads(x[0]) for x in db.execute("select data from calls") if x[0]],
+        ]
+
+
+def display_call(row):
+    if is_model_call(row):
+        return row
+    sample = sample_by_id.get(row["call"]["call_id"])
+    if sample and row["call"] == sample["call"] and not row.get("audio"):
+        done_evidence = {
+            (signal["subject"], signal["evidence"]["turn"])
+            for index, signal in enumerate(row["result"]["signals"])
+            if index in row["done"] and signal["type"] == "follow_up"
+        }
+        return {
+            **sample,
+            "done": [
+                index
+                for index, signal in enumerate(sample["result"]["signals"])
+                if signal["type"] == "follow_up"
+                and (signal["subject"], signal["evidence"]["turn"]) in done_evidence
+            ],
+        }
+    return {
+        **row,
+        "model": "Reprocessing needed",
+        "result": {"call_id": row["call"]["call_id"], "signals": []},
+    }
+
+
+def rows():
+    return [
+        display_call(r) for r in {x["call"]["call_id"]: x for x in records()}.values()
+    ]
+
+
+def brief_path(history):
+    source = [
+        {k: r[k] for k in ("call", "result", "version", "reviews")} for r in history
+    ]
+    revision = hashlib.sha256(json.dumps(source, sort_keys=True).encode()).hexdigest()
+    return runtime / g.user / "briefs" / (revision + ".json")
+
+
+def saved_brief(history):
+    path = brief_path(history)
+    if path.exists():
+        return validate_brief(history, json.loads(path.read_text(encoding="utf8")))
+    return None
+
+
+def put(r, update=False):
+    cid = r["call"]["call_id"]
+    if url:
+        headers = {**g.headers, "Prefer": "return=minimal"}
+        if update:
+            headers["Prefer"] += ",resolution=merge-duplicates"
+        res = requests.post(
+            url + "/rest/v1/recall_calls",
+            headers=headers,
+            json={"call_id": cid, "data": r},
+            timeout=20,
+        )
+        if not res.ok:
+            raise RuntimeError(
+                "Could not save call. Check database setup or duplicate ID."
+            )
+    else:
+        with closing(sqlite3.connect(dbpath)) as db, db:
+            db.execute(
+                ("insert or replace" if update else "insert")
+                + " into calls values(?,?)",
+                (cid, json.dumps(r)),
+            )
+
+
+@app.get("/api/config")
+def config():
+    return jsonify(
+        url=url,
+        key=anon if url else "",
+        models=models,
+        groq=bool(os.getenv("GROQ_API_KEY")),
+        gemini=bool(os.getenv("GEMINI_API_KEY")),
+    )
+
+
+@app.post("/api/login")
+def login():
+    if not url or not service_key:
+        return jsonify(error="Username sign-in is unavailable."), 503
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        abort(400)
+    username = data.get("username")
+    password = data.get("password")
+    if not isinstance(username, str) or not isinstance(password, str):
+        abort(400)
+    username = username.strip().lower()
+    invalid = ("Username or password is incorrect.", 401)
+    if not re.fullmatch(r"[a-z0-9_]{3,32}", username) or not 1 <= len(password) <= 1024:
+        return jsonify(error=invalid[0]), invalid[1]
+    matches = provider(
+        requests.get(
+            url + "/rest/v1/cambridge_usernames",
+            headers={"apikey": service_key, "Authorization": "Bearer " + service_key},
+            params={
+                "select": "email,user_id",
+                "username": "eq." + username,
+                "limit": 1,
+            },
+            timeout=15,
+        )
+    )
+    if not matches:
+        return jsonify(error=invalid[0]), invalid[1]
+    response = requests.post(
+        url + "/auth/v1/token",
+        headers={"apikey": anon},
+        params={"grant_type": "password"},
+        json={"email": matches[0]["email"], "password": password},
+        timeout=15,
+    )
+    if response.status_code == 429:
+        return jsonify(error="Too many attempts. Try again shortly."), 429
+    if response.status_code in (400, 401, 403):
+        return jsonify(error=invalid[0]), invalid[1]
+    session = provider(response)
+    if session["user"]["id"] != matches[0]["user_id"]:
+        return jsonify(error=invalid[0]), invalid[1]
+    return (
+        jsonify(
+            access_token=session["access_token"], refresh_token=session["refresh_token"]
+        ),
+        200,
+        {
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+@app.get("/api/data")
+def data():
+    return jsonify(grouped(rows(), saved_brief))
+
+
+@app.post("/api/brief")
+def create_brief():
+    body = request.json
+    history = sorted(
+        (r for r in rows() if r["call"]["investor_id"] == body["id"]),
+        key=lambda r: (r["call"]["date"], r["call"]["call_id"]),
+    )
+    if not history:
+        abort(404)
+    if body["version"] not in models:
+        abort(400)
+    generated = generate_brief(history, body["version"])
+    path = brief_path(history)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix("." + uuid.uuid4().hex + ".tmp")
+    try:
+        save(temp, generated)
+        temp.replace(path)
+    finally:
+        temp.unlink(missing_ok=True)
+    return jsonify(ok=True)
+
+
+@app.post("/api/samples")
+def load_samples():
+    if not url or rows():
+        abort(409)
+    response = requests.post(
+        url + "/rest/v1/recall_calls",
+        headers=g.headers,
+        json=[{"call_id": r["call"]["call_id"], "data": r} for r in samples],
+        timeout=30,
+    )
+    response.raise_for_status()
+    return jsonify(ok=True)
+
+
+@app.post("/api/done")
+def done():
+    j = request.json
+    r = next(r for r in rows() if r["call"]["call_id"] == j["call"])
+    i = j["index"]
+    if r["result"]["signals"][i]["type"] != "follow_up":
+        abort(400)
+    if i in r["done"]:
+        r["done"].remove(i)
+    else:
+        r["done"].append(i)
+    put(r, True)
+    return jsonify(ok=True)
+
+
+@app.post("/api/manage")
+def manage():
+    body = request.json
+    action = body["action"]
+    available = rows()
+    if action == "rename_investor":
+        name = body["name"].strip()
+        if not name or len(name) > 150:
+            raise ValueError("Enter an investor name.")
+        affected = [r for r in available if r["call"]["investor_id"] == body["id"]]
+        if not affected:
+            abort(404)
+        for row in affected:
+            row["call"]["investor_name"] = name
+            put(row, True)
+        return jsonify(ok=True)
+    if action == "delete_investor":
+        affected = [r for r in available if r["call"]["investor_id"] == body["id"]]
+        if not affected:
+            abort(404)
+    else:
+        affected = [r for r in available if r["call"]["call_id"] == body["call"]]
+        if not affected:
+            abort(404)
+    if action in ("delete_investor", "delete_call"):
+        for row in affected:
+            if url:
+                response = requests.delete(url + "/rest/v1/recall_calls", headers=g.headers,
+                                           params={"call_id": "eq." + row["call"]["call_id"]}, timeout=20)
+                response.raise_for_status()
+            else:
+                with closing(sqlite3.connect(dbpath)) as db, db:
+                    db.execute("delete from calls where id=?", (row["call"]["call_id"],))
+            if row.get("audio"):
+                import shutil
+                folder = runtime / g.user / str(uuid.UUID(row["audio"]))
+                if folder.exists():
+                    shutil.rmtree(folder)
+        return jsonify(ok=True)
+    row = affected[0]
+    if action == "edit_call":
+        row["call"]["date"] = body["date"]
+        check_call(row["call"])
+    elif action in ("edit_signal", "delete_signal"):
+        index = body["index"]
+        if type(index) is not int or index < 0 or index >= len(row["result"]["signals"]):
+            abort(400)
+        if action == "edit_signal":
+            row["result"]["signals"][index] = body["signal"]
+        else:
+            row["result"]["signals"].pop(index)
+            row["done"] = [i - (i > index) for i in row["done"] if i != index]
+            for entry in row.get("reviews", []):
+                entry["indices"] = [i - (i > index) for i in entry["indices"] if i != index]
+        verify(row["call"], row["result"])
+    else:
+        abort(400)
+    put(row, True)
+    return jsonify(ok=True)
+
+
+@app.post("/api/reprocess")
+def reprocess():
+    body = request.json
+    existing = next(
+        (r for r in records() if r["call"]["call_id"] == body["call"]), None
+    )
+    if existing is None:
+        abort(404)
+    if is_model_call(existing):
+        abort(409)
+    call = existing["call"]
+    history = [
+        r
+        for r in rows()
+        if r["call"]["investor_id"] == call["investor_id"]
+        and (r["call"]["date"], r["call"]["call_id"]) < (call["date"], call["call_id"])
+    ]
+    replacement = extract(
+        call, sorted(history, key=lambda r: r["call"]["date"]), body["version"]
+    )
+    old = existing["result"]["signals"]
+    fresh = replacement["result"]["signals"]
+
+    def identity(signal):
+        return signal["type"], signal["subject"], signal["evidence"]["turn"]
+
+    def matching(old_indices):
+        targets = {identity(old[i]) for i in old_indices}
+        return [i for i, signal in enumerate(fresh) if identity(signal) in targets]
+
+    replacement["done"] = matching(existing["done"])
+    if existing.get("audio"):
+        replacement["audio"] = existing["audio"]
+    for review in existing.get("reviews", []):
+        indices = matching(review["indices"])
+        replacement["reviews"].append(dict(review, indices=indices))
+        for i in indices:
+            fresh[i]["amount_inr"] = review.get("confirmed")
+    verify(call, replacement["result"])
+    put(replacement, True)
+    return jsonify(ok=True)
+
+
+def clipdir(key):
+    folder = runtime / g.user / str(uuid.UUID(key))
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder
+
+
+def silent(pcm):
+    return not any(pcm)
+
+
+def transcribe(file, folder):
+    key = os.getenv("GROQ_API_KEY")
+    if not key:
+        raise RuntimeError(
+            "Add GROQ_API_KEY to .env and restart to transcribe recordings."
+        )
+    raw = file.read()
+    if len(raw) > 25000000:
+        raise ValueError("Audio exceeds 25 MB")
+    pcm = subprocess.run(
+        [
+            "ffmpeg",
+            "-loglevel",
+            "error",
+            "-protocol_whitelist",
+            "pipe",
+            "-i",
+            "pipe:0",
+            "-ac",
+            "1",
+            "-ar",
+            "16000",
+            "-f",
+            "s16le",
+            "pipe:1",
+        ],
+        input=raw,
+        capture_output=True,
+        check=True,
+        timeout=90,
+    ).stdout
+    if silent(pcm):
+        raise ValueError("The recording is silent.")
+    res = provider(
+        requests.post(
+            "https://api.groq.com/openai/v1/audio/transcriptions",
+            headers={"Authorization": "Bearer " + key},
+            files={"file": ("call" + Path(file.filename).suffix, raw)},
+            data={
+                "model": "whisper-large-v3",
+                "response_format": "verbose_json",
+                "timestamp_granularities[]": "segment",
+            },
+            timeout=150,
+        )
+    )
+    turns = []
+    for i, seg in enumerate(res["segments"], 1):
+        if not seg["text"].strip():
+            continue
+        start = max(0, int((seg["start"] - 0.35) * 16000))
+        end = int((seg["end"] + 0.35) * 16000)
+        audio = pcm[start * 2 : end * 2]
+        if not audio:
+            raise ValueError("Missing audio at transcript timestamp")
+        with wave.open(str(folder / f"{i}.wav"), "wb") as w:
+            w.setparams((1, 2, 16000, 0, "NONE", "NONE"))
+            w.writeframes(audio)
+        turns.append(
+            dict(
+                turn=i,
+                text=seg["text"].strip(),
+                speaker="unknown",
+                start=seg["start"],
+                end=seg["end"],
+            )
+        )
+    return turns
+
+
+def review_items(r):
+    items = []
+    for t in r["call"]["turns"]:
+        vals = amounts(t["text"])
+        linked = [
+            (i, s["amount_inr"])
+            for i, s in enumerate(r["result"]["signals"])
+            if s["evidence"]["turn"] == t["turn"] and s["amount_inr"] is not None
+        ]
+        for _, a in linked:
+            if a not in [v[0] for v in vals]:
+                vals.append((a, "Extracted value", 1))
+        if not vals and re.search(
+            r"(?i)\b(lakh|crore|rupee|thousand|amount|lakhs|crores|INR)\b|₹", t["text"]
+        ):
+            vals = [(None, "Unclear", 1)]
+        used = set()
+        for v, label, scale in vals:
+            choices = [v] if v else []
+            for k in [scale] if scale > 1 else [10000000, 100000, 1000, 1]:
+                if v and v % k == 0 and v // k in [*range(13, 20), *range(30, 100, 10)]:
+                    n = v // k
+                    choices.append((n // 10 + 10 if n >= 30 else (n - 10) * 10) * k)
+                    break
+            indices = [i for i, a in linked if a == v and i not in used]
+            used.update(indices)
+            items.append(
+                dict(
+                    turn=t["turn"],
+                    text=t["text"],
+                    choices=choices,
+                    label=label,
+                    indices=indices,
+                )
+            )
+    return items
+
+
+@app.post("/api/upload")
+def upload():
+    file = request.files["file"]
+    f = request.form
+    ext = Path(file.filename).suffix.lower()
+    key = str(uuid.uuid4())
+    folder = clipdir(key)
+    audio = ext not in (".txt", ".json")
+    if ext == ".json":
+        c = json.loads(file.read().decode("utf-8-sig"))
+    else:
+        if audio:
+            turns = transcribe(file, folder)
+        else:
+            turns = []
+            for line in file.read().decode("utf-8-sig").splitlines():
+                if not line.strip():
+                    continue
+                m = re.match(
+                    r"(?i)^\s*(counsell?or|advisor|adviser|investor|client|customer)\s*:\s*(.+)",
+                    line,
+                )
+                speaker = (
+                    (
+                        "investor"
+                        if m[1].lower() in ("investor", "client", "customer")
+                        else "counsellor"
+                    )
+                    if m
+                    else "unknown"
+                )
+                turns.append(
+                    dict(
+                        turn=len(turns) + 1,
+                        speaker=speaker,
+                        text=m[2] if m else line.strip(),
+                    )
+                )
+        c = dict(
+            call_id="C-" + key[:8],
+            investor_id=f.get("id") or "INV-" + key[:8],
+            investor_name=f["name"],
+            date=f["date"],
+            turns=turns,
+        )
+    check_call(c)
+    history = rows()
+    if any(x["call"]["call_id"] == c["call_id"] for x in history):
+        raise ValueError("This call ID already exists.")
+    r = extract(
+        c,
+        sorted(
+            [
+                x
+                for x in history
+                if x["call"]["investor_id"] == c["investor_id"]
+                and x["call"]["date"] <= c["date"]
+            ],
+            key=lambda x: x["call"]["date"],
+        ),
+        f["version"],
+    )
+    if audio:
+        r["audio"] = key
+        r["reviews"] = review_items(r)
+        save(folder / "pending.json", r)
+        return jsonify(
+            key=key, reviews=r["reviews"], turns=c["turns"], id=c["investor_id"]
+        )
+    put(r)
+    return jsonify(id=c["investor_id"])
+
+
+@app.get("/api/clip/<key>/<int:turn>")
+def clip(key, turn):
+    return send_file(clipdir(key) / f"{turn}.wav", mimetype="audio/wav", max_age=0)
+
+
+@app.post("/api/confirm")
+def confirm():
+    j = request.json
+    folder = clipdir(j["key"])
+    path = folder / "pending.json"
+    r = json.loads(path.read_text(encoding="utf8"))
+    for n in j.get("extra", []):
+        turn = next(t for t in r["call"]["turns"] if t["turn"] == n)
+        r["reviews"].append(
+            dict(
+                turn=n,
+                text=turn["text"],
+                label="Added during review",
+                indices=[],
+                choices=[],
+            )
+        )
+    if not is_model_call(r):
+        raise ValueError(
+            "This draft predates LLM summaries. Upload the recording again with Gemini or Qwen."
+        )
+    for entry, v in zip(r["reviews"], j["values"], strict=True):
+        if v != None and (type(v) != int or v < 0):
+            raise ValueError("Use non-negative whole rupees")
+        entry["confirmed"] = v
+        for i in entry["indices"]:
+            s = r["result"]["signals"][i]
+            s["amount_inr"] = v
+    verify(r["call"], r["result"])
+    put(r)
+    save(folder / "amounts.json", r["reviews"])
+    path.unlink()
+    return jsonify(id=r["call"]["investor_id"])
+
+
+def evaluate(v):
+    checkpoint = runtime / ("llm-" + v + "-partial.json")
+    try:
+        results = []
+        calls = read_folder(ROOT / "transcripts")
+        if checkpoint.exists():
+            cached = json.loads(checkpoint.read_text(encoding="utf8"))
+            if all(
+                r["model"] == models[v] and r["call"] == c
+                for r, c in zip(cached, calls)
+            ):
+                for r in cached:
+                    verify(r["call"], r["result"])
+                results = cached
+        for c in calls[len(results) :]:
+            jobs[v] = {"progress": len(results)}
+            if results:
+                time.sleep(25 if v == "qwen" else 14)
+            results.append(
+                extract(
+                    c,
+                    [
+                        r
+                        for r in results
+                        if r["call"]["investor_id"] == c["investor_id"]
+                    ],
+                    v,
+                )
+            )
+            save(checkpoint, results)
+        jobs[v] = dict(**score(results), model=models[v])
+        save(runtime / ("llm-" + v + ".json"), jobs[v])
+        checkpoint.unlink(missing_ok=True)
+    except Exception as e:
+        jobs[v] = {
+            "error": (
+                str(e)
+                if isinstance(e, RuntimeError)
+                else "Extraction failed. Check provider and retry."
+            )
+        }
+
+
+@app.route("/api/scores", methods=["GET", "POST"])
+def scores():
+    for name in ("gemini", "qwen"):
+        cache = runtime / ("llm-" + name + ".json")
+        if name not in jobs and cache.exists():
+            jobs[name] = json.loads(cache.read_text())
+    if request.method == "POST":
+        v = request.json["version"]
+        if v not in ("qwen", "gemini"):
+            abort(400)
+        with lock:
+            if "progress" not in jobs.get(v, {}):
+                jobs[v] = {"progress": 0}
+                threading.Thread(target=evaluate, args=(v,), daemon=True).start()
+    return jsonify(jobs)
+
+
+@app.route("/")
+@app.route("/<path:path>")
+def front(path="index.html"):
+    return send_from_directory(ROOT.parent / "frontend" / "dist", path)
+
+
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=5178, threaded=True)

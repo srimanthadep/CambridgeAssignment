@@ -1,0 +1,38 @@
+{
+  "call_id": "C07",
+  "signals": [
+    {
+      "type": "goal",
+      "summary": "Set aside funds to support taking two years off work if startup fails",
+      "subject": "investor",
+      "amount_inr": 8000000,
+      "timeframe": null,
+      "evidence": {
+        "turn": 8,
+        "quote": "If the company goes to zero, I want to be able to take two years off and start again. That's what it's for."
+      }
+    },
+    {
+      "type": "objection",
+      "summary": "Financial discussion · check original wording",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 4,
+        "quote": "Can you guarantee me something like fifteen?"
+      }
+    },
+    {
+      "type": "follow_up",
+      "summary": "Draft investment allocation split and send it to investor by next Wednesday",
+      "subject": "counsellor",
+      "amount_inr": null,
+      "timeframe": "2026-09-16",
+      "evidence": {
+        "turn": 9,
+        "quote": "I'll draft a split and send it across by next Wednesday."
+      }
+    }
+  ]
+}

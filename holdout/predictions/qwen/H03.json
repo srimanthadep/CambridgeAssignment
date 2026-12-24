@@ -1,0 +1,33 @@
+{
+  "call": {
+    "call_id": "H03",
+    "investor_id": "I3",
+    "investor_name": "Leena",
+    "date": "2027-03-01",
+    "turns": [
+      {
+        "turn": 1,
+        "speaker": "investor",
+        "text": "The statement won't download on my laptop."
+      },
+      {
+        "turn": 2,
+        "speaker": "counsellor",
+        "text": "Try the new download button."
+      },
+      {
+        "turn": 3,
+        "speaker": "investor",
+        "text": "That worked, thanks. Bye."
+      }
+    ]
+  },
+  "result": {
+    "call_id": "H03",
+    "signals": []
+  },
+  "version": "qwen",
+  "model": "qwen/qwen3.8-27b",
+  "done": [],
+  "reviews": []
+}
