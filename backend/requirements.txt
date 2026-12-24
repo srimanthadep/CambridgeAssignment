@@ -4,4 +4,7 @@ python-dotenv>=1.1,<2
 python-dateutil>=2.9,<3
 word2number==1.1
 jsonschema>=4.23,<5
-gunicorn>=23,<26
+a2wsgi>=1.10,<2
+mcp==1.30.0
+cryptography>=46
+uvicorn>=0.35

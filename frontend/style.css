@@ -1238,7 +1238,7 @@ progress {
   gap: 48px;
   padding: clamp(28px, 5.8vh, 68px) clamp(28px, 4vw, 84px);
   background: var(--card);
-  border-radius: clamp(32px, 4.5vw, 88px) 0 0 clamp(32px, 4.5vw, 88px);
+  border-radius: 20px 0 0 20px;
 }
 .signin a {
   display: inline-flex;

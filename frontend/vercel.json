@@ -1,0 +1,9 @@
+{
+  "rewrites": [
+    { "source": "/mcp", "destination": "https://cambridge-assignment-api.onrender.com/mcp" },
+    { "source": "/.well-known/oauth-protected-resource", "destination": "https://cambridge-assignment-api.onrender.com/.well-known/oauth-protected-resource/mcp" },
+    { "source": "/.well-known/oauth-protected-resource/mcp", "destination": "https://cambridge-assignment-api.onrender.com/.well-known/oauth-protected-resource/mcp" },
+    { "source": "/.well-known/oauth-authorization-server", "destination": "https://cambridge-assignment-api.onrender.com/.well-known/oauth-authorization-server" },
+    { "source": "/:action(authorize|token|register|revoke|connect)", "destination": "https://cambridge-assignment-api.onrender.com/:action" }
+  ]
+}
