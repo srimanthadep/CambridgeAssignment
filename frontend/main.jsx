@@ -126,7 +126,11 @@ async function api(path, body) {
   if (path.startsWith("clip/") && r.ok)
     return URL.createObjectURL(await r.blob());
   let data = await r.json();
-  if (!r.ok) throw Error(data.error);
+  if (!r.ok) {
+    const error = new Error(data.error || "The request failed. Try again.");
+    error.status = r.status;
+    throw error;
+  }
   return data;
 }
 function Brand() {
@@ -1521,12 +1525,14 @@ function Workspace({ user }) {
     [sort, S] = state("Latest call"),
     [filter, F] = state("Outstanding"),
     [error, E] = state(""),
+    [signOutError, setSignOutError] = state(""),
     [drawer, D] = state(false),
     [collapse, C] = state(
       innerWidth < 1200 || localStorage.collapsed === "true",
     ),
     [theme, H] = state(localStorage.theme || "Light"),
     [accent, A] = state(localStorage.accent || "Sunset Amber");
+  const loading = useRef(false);
   const accents = {
     "Ocean Blue": "#1a6dff",
     "Emerald Green": "#07865e",
@@ -1546,11 +1552,38 @@ function Workspace({ user }) {
     localStorage.accent = accent;
   }, [theme, accent]);
   async function refresh() {
+    if (loading.current) return;
+    loading.current = true;
     E("");
     try {
-      Data(await api("data"));
+      const requestToken = token;
+      try {
+        Data(await api("data"));
+      } catch (error) {
+        if (!client || error.status !== 401) throw error;
+        if (token === requestToken) {
+          const { data, error: refreshError } = await client.auth.refreshSession();
+          if (refreshError || !data.session) throw error;
+        }
+        Data(await api("data"));
+      }
     } catch (e) {
-      E(e.message);
+      E(
+        e.status === 401
+          ? "Your session could not be verified. Sign out and sign in again, or try once more."
+          : "The workspace could not load. Please try again.",
+      );
+    } finally {
+      loading.current = false;
+    }
+  }
+  async function signOut() {
+    setSignOutError("");
+    try {
+      const { error } = await client.auth.signOut({ scope: "local" });
+      if (error && token) setSignOutError("Could not sign out. Please try again.");
+    } catch {
+      if (token) setSignOutError("Could not sign out. Please try again.");
     }
   }
   effect(() => {
@@ -1580,13 +1613,30 @@ function Workspace({ user }) {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [modal]);
+  const recoveryActions = (
+    <div className="row wrap">
+      <button className="outline" onClick={refresh}>Retry</button>
+      {client && (
+        <button className="primary" onClick={signOut}><LogOut /> Sign out</button>
+      )}
+    </div>
+  );
   if (!people)
     return (
       <main className="auth">
-        <div>
-          {error || "Loading calls…"}
-          {error && <button onClick={refresh}>Retry</button>}
-        </div>
+        <section className="card stack workspace-recovery">
+          <Brand />
+          <h1>{error ? "Workspace unavailable" : "Loading workspace…"}</h1>
+          {error ? (
+            <>
+              <p role="alert">{error}</p>
+              {recoveryActions}
+            </>
+          ) : client && (
+            <button className="outline" onClick={signOut}><LogOut /> Sign out</button>
+          )}
+          {signOutError && <p role="alert">{signOutError}</p>}
+        </section>
       </main>
     );
   let calls = people
@@ -1734,7 +1784,7 @@ function Workspace({ user }) {
             {client && (
               <button
                 aria-label="Sign out"
-                onClick={() => client.auth.signOut()}
+                onClick={signOut}
               >
                 <LogOut />
               </button>
@@ -1767,11 +1817,12 @@ function Workspace({ user }) {
             </div>
           </div>
           {error && (
-            <div role="alert">
-              {error}
-              <button onClick={refresh}>Retry</button>
-            </div>
+            <section className="card stack">
+              <p role="alert">{error}</p>
+              {recoveryActions}
+            </section>
           )}
+          {signOutError && <p role="alert">{signOutError}</p>}
           {page === 0 && (
             <>
               {!people.length && (

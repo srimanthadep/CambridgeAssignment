@@ -817,6 +817,10 @@ progress {
   background: linear-gradient(130deg, #2870ff20, #17cc871a);
   padding: 32px 16px;
 }
+.workspace-recovery {
+  width: min(100%, 460px);
+  padding: 28px;
+}
 @container workspace (min-width:864px) {
   .metrics {
     grid-template-columns: repeat(4, minmax(0, 1fr));
