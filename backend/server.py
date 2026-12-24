@@ -438,15 +438,23 @@ def transcribe(file, folder):
     raw = file.read()
     if len(raw) > 25000000:
         raise ValueError("Audio exceeds 25 MB")
-    pcm = subprocess.run(
+    # MP4 metadata can require seeking backwards to reach the audio samples.
+    source = folder / "recording.upload"
+    source.write_bytes(raw)
+    decoded = subprocess.run(
         [
             "ffmpeg",
             "-loglevel",
             "error",
             "-protocol_whitelist",
-            "pipe",
+            "file,pipe",
+            "-format_whitelist",
+            "mov,wav,mp3,ogg,matroska,webm,aac,flac,amr,aiff,asf,3gp,3g2,m4a,mj2",
+            "-xerror",
             "-i",
-            "pipe:0",
+            str(source),
+            "-map",
+            "0:a:0",
             "-ac",
             "1",
             "-ar",
@@ -455,11 +463,13 @@ def transcribe(file, folder):
             "s16le",
             "pipe:1",
         ],
-        input=raw,
         capture_output=True,
-        check=True,
         timeout=90,
-    ).stdout
+    )
+    source.unlink()
+    pcm = decoded.stdout
+    if decoded.returncode or not pcm:
+        raise ValueError("Could not decode an audio track from this recording.")
     if silent(pcm):
         raise ValueError("The recording is silent.")
     res = provider(
@@ -496,6 +506,8 @@ def transcribe(file, folder):
                 end=seg["end"],
             )
         )
+    if not turns:
+        raise ValueError("No speech could be transcribed from this recording.")
     return turns
 
 
