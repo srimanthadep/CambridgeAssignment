@@ -153,12 +153,12 @@ const { chromium } = require("playwright");
     await p.setViewportSize({ width: 1360, height: 790 });
     const replacement = p.waitForEvent("filechooser");
     await p.getByRole("button", { name: "Replace" }).click();
-    await (await replacement).setFiles("transcripts/C01.json");
+    await (await replacement).setFiles("../backend/transcripts/C01.json");
     await p.getByText("C01.json", { exact: true }).waitFor();
     await p.getByRole("button", { name: "Remove file" }).click();
     const browse = p.waitForEvent("filechooser");
     await p.getByRole("button", { name: "Browse files" }).click();
-    await (await browse).setFiles("transcripts/C01.json");
+    await (await browse).setFiles("../backend/transcripts/C01.json");
     await click('button:text-is("Extract call signals")');
     await p.getByText("This call ID already exists.").waitFor();
     await p.keyboard.press("Escape");
@@ -237,3 +237,4 @@ const { chromium } = require("playwright");
     await b.close();
   }
 })();
+
