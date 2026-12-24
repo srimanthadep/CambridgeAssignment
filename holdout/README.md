@@ -17,6 +17,7 @@ The supplied calls were used to shape the Python rules. The code has no case-ID,
 The recorded strict and detection scores can be checked using the archived predictions and labels. Run the current pipeline from the project root to create a new evaluation.
 
 ```powershell
+$env:PYTHONPATH = (Resolve-Path backend).Path
 python -m holdout.evaluate
 $env:GEMINI_MODEL = "gemini-3-flash-preview"
 python -m holdout.evaluate gemini
