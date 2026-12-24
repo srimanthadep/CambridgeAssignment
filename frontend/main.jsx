@@ -24,6 +24,8 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   LogOut,
+  LogIn,
+  UserPlus,
   ChevronRight,
   ChevronDown,
   ArrowRight,
@@ -222,29 +224,38 @@ function Auth() {
     }
   }
 
+  const [contact, setContact] = state(false);
+  const support = "mailto:support@cambridgewealth.in";
+
   return (
-    <main className="auth">
-      <form className="card stack" onSubmit={signIn}>
-        <Brand />
-        <div>
-          <small className="auth-eyebrow">YOUR INVESTOR WORKSPACE</small>
-          <h1>Welcome back</h1>
-          <p>Sign in to prepare for your next conversation.</p>
+    <main className="signin">
+      <section className="signin-art" aria-hidden="true">
+        <p>Cambridge Wealth · Counsellor workspace</p>
+        <div className="signin-headline">Every call<br />in context</div>
+        <img src="/counsellor-phone.png" alt="" />
+      </section>
+      <section className="signin-panel">
+        <div className="between signin-top">
+          <Brand />
+          <a href={support + "?subject=Counsellor%20workspace%20access%20request"}>
+            <UserPlus /> Request access
+          </a>
         </div>
-        <label>
-          Username
+        <form className="stack" onSubmit={signIn}>
+          <h1>Sign in</h1>
           <input
+            aria-label="Username"
+            placeholder="Username"
             name="username"
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
             required
           />
-        </label>
-        <label>
-          Password
           <div className="password-field">
             <input
+              aria-label="Password"
+              placeholder="Password"
               name="password"
               autoComplete="current-password"
               required
@@ -258,12 +269,33 @@ function Auth() {
               {visible ? <EyeOff /> : <Eye />}
             </button>
           </div>
-        </label>
-        <button disabled={busy} className="primary">
-          {busy ? "Signing in…" : "Sign in"}
-        </button>
-        {error && <div role="alert">{error}</div>}
-      </form>
+          <a className="password-help" href={support + "?subject=Counsellor%20password%20reset%20request"}>
+            Forgot password?
+          </a>
+          {error && <div role="alert">{error}</div>}
+          <button disabled={busy} className="primary">
+            <LogIn /> {busy ? "Signing in…" : "Sign in"}
+          </button>
+        </form>
+        <div className="between wrap signin-bottom">
+          <small>© {new Date().getFullYear()} Cambridge Wealth</small>
+          <div className="row">
+            <button type="button" onClick={() => setContact(true)}>Contact us</button>
+            <a href="https://www.cambridgewealth.in/" target="_blank" rel="noreferrer">
+              Website <ArrowUpRight />
+            </a>
+          </div>
+        </div>
+      </section>
+      {contact && (
+        <Modal title="Contact Cambridge Wealth" close={() => setContact(false)}>
+          <a href={support}>support@cambridgewealth.in</a>
+          <p>1, Suvarnarekha Boulevard, Prabhat Road, Erandwane, Pune, Maharashtra 411004</p>
+          <a href="https://www.cambridgewealth.in/your-questions-our-answers-always-just-a-call-away" target="_blank" rel="noreferrer">
+            Contact page <ArrowUpRight />
+          </a>
+        </Modal>
+      )}
     </main>
   );
 }

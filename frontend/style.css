@@ -817,16 +817,6 @@ progress {
   background: linear-gradient(130deg, #2870ff20, #17cc871a);
   padding: 32px 16px;
 }
-.auth form {
-  max-width: 448px;
-  width: 100%;
-  padding: 30px;
-  border-radius: 16px;
-  box-shadow: 0 20px 64px #0002;
-}
-.auth input {
-  height: 44px;
-}
 @container workspace (min-width:864px) {
   .metrics {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1184,34 +1174,144 @@ progress {
   padding: 0;
   color: var(--sub);
 }
-.auth {
-  background:
-    radial-gradient(circle at 15% 20%, #dbeafe, transparent 38%),
-    radial-gradient(circle at 85% 80%, #dcfce7, transparent 40%), var(--quiet);
+.signin {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: #251f1d;
 }
-.dark .auth {
-  background:
-    radial-gradient(circle at 15% 20%, #18335a, transparent 40%), var(--bg);
+.signin-art {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fffaf3;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 65%, #392922, transparent 68%);
 }
-.auth form {
-  gap: 20px;
-  padding: 36px;
+.signin-art p {
+  position: absolute;
+  top: 7%;
+  width: 100%;
+  color: #dccdc2;
+  font-size: 13px;
 }
-.auth h1 {
-  margin: 12px 0 6px;
+.signin-headline {
+  position: absolute;
+  inset: 34% 0 auto;
+  transform: translateY(-50%);
+  font-size: clamp(48px, min(5.5vw, 8vh), 96px);
+  font-weight: 600;
+  line-height: .98;
+  letter-spacing: -.065em;
 }
-.auth-eyebrow {
-  margin-top: 12px;
-  color: var(--primary);
-  letter-spacing: 0.12em;
-  font-size: 10px;
-  font-weight: 700;
+.signin-headline::before,
+.signin-headline::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: 4.6em;
+  aspect-ratio: 1;
+  border: 1px solid #f9dbac22;
+  border-radius: 50%;
+  z-index: -1;
 }
-.auth input {
-  margin-top: 7px;
+.signin-headline::after {
+  width: 3.35em;
 }
-.auth .primary {
-  min-height: 46px;
+.signin-art img {
+  position: absolute;
+  bottom: 0;
+  left: 46%;
+  transform: translateX(-50%);
+  height: 54%;
+  mask-image: linear-gradient(transparent, black 9%), radial-gradient(ellipse 54% 80% at 51% 62%, black 58%, transparent 99%);
+  mask-composite: intersect;
+}
+.signin-panel {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 48px;
+  padding: clamp(28px, 5.8vh, 68px) clamp(28px, 4vw, 84px);
+  background: var(--card);
+  border-radius: clamp(32px, 4.5vw, 88px) 0 0 clamp(32px, 4.5vw, 88px);
+}
+.signin a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: inherit;
+  text-decoration: none;
+}
+.signin a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.signin-top a, .signin-bottom {
+  font-size: 13px;
+  font-weight: 500;
+}
+.signin-panel form {
+  place-self: center;
+  width: min(100%, 420px);
+  gap: 18px;
+}
+.signin-panel h1 {
+  font-size: clamp(36px, 3.6vw, 52px);
+  font-weight: 500;
+  letter-spacing: -.055em;
+  line-height: 1.1;
+  margin-bottom: 16px;
+}
+.signin-panel input, .signin-panel .primary {
+  height: 54px;
+  margin: 0;
+  border-radius: 28px;
+}
+.signin-panel input {
+  padding-left: 24px;
+  border-color: color-mix(in srgb, var(--ink) 19%, var(--card));
+}
+.signin-panel .password-field button {
+  right: 9px;
+  border-radius: 50%;
+}
+.signin .password-help, .signin dialog a {
+  color: color-mix(in srgb, var(--brand) 82%, var(--ink));
+}
+.signin .password-help {
+  align-self: start;
+  margin: -5px 0 12px 24px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.signin-bottom button {
+  padding-inline: 6px;
+}
+@media (max-width: 900px) {
+  .signin { grid-template-columns: 42% 58%; }
+  .signin .brand { font-size: 16px; gap: 6px; }
+  .signin .brand-logo { width: 30px; height: 30px; }
+}
+@media (max-width: 720px) {
+  .signin { display: block; }
+  .signin-art { display: none; }
+  .signin-panel {
+    min-height: 100dvh;
+    border-radius: 0;
+    padding: 28px clamp(18px, 6vw, 42px);
+    border-top: 5px solid var(--brand);
+  }
+  .signin-top, .signin-bottom { flex-wrap: wrap; gap: 8px; }
+  .signin-top a { font-size: 12px; gap: 4px; }
+  .signin-bottom { justify-content: center; }
+  .signin-bottom small { flex-basis: 100%; text-align: center; }
+}
+@media (max-width: 360px) {
+  .signin .brand { font-size: 14px; }
+  .signin .brand-logo { width: 26px; height: 26px; }
+  .signin-top a { font-size: 11px; }
+  .signin-top a svg { display: none; }
 }
 .danger {
   color: #c13636;

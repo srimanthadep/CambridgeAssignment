@@ -16,7 +16,7 @@ Signal types:
 
 ## Cambridge Wealth application
 
-See [DESIGN.md](DESIGN.md) for installation, usage, evaluation methodology and limitations.
+See [DESIGN.md](DESIGN.md) for the architecture and trade-offs, [PRODUCT.md](PRODUCT.md) for the five business questions, and [AI_USAGE.md](AI_USAGE.md) for how AI was used. The [operations guide](docs/OPERATIONS.md) covers installation, usage and evaluation.
 
 ```powershell
 python backend/engine.py backend/transcripts --version qwen --out output-qwen

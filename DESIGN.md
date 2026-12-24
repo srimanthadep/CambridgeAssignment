@@ -1,52 +1,14 @@
-# Cambridge Wealth
+# Cambridge Wealth design
 
-Cambridge Wealth is a local counsellor workspace with a Python extraction pipeline. The supplied folders and schema are preserved.
+## How it works
 
-## Quick start
+Run `python backend/engine.py backend/transcripts --version qwen --out output-qwen` to write one JSON file per call and a brief per investor. The same pipeline powers the web app. It processes calls in date order and passes earlier calls for the same investor as context. Gemini or Qwen extracts goals, life events, objections and follow-ups, then writes the investor brief. Text uploads go straight to extraction. Audio uploads first go through FFmpeg and Groq Whisper, which supplies timestamped segments for playable evidence.
 
-Use Python 3.11 or newer, Node 22.12+ and FFmpeg on PATH.
+Python validates each extraction against `backend/schema.json` and checks that each evidence quote appears verbatim in its cited turn. It normalizes supported amounts to whole rupees and relative dates against the call date. Invalid model output receives one correction attempt. If it still fails, the call produces an explicit error. The brief shows current facts, changes across calls and open promises with their owners. Each item links to its call and turn. Ambiguous amounts can stay unresolved, and a change to the call history invalidates the saved brief.
 
-```powershell
-python -m pip install -r backend/requirements.txt
-npm --prefix frontend ci
-npm --prefix frontend run build
-python backend/server.py
-```
+Vercel serves the React interface, and Render runs the Flask API. Supabase Auth identifies the counsellor. Row-level security scopes saved calls to their owner. A private Supabase Storage bucket holds clips, amount labels and generated briefs. The [operations guide](docs/OPERATIONS.md) covers setup and testing. The [holdout evaluation](holdout/README.md) records how results were scored and where the models failed.
 
-Open http://127.0.0.1:5178 and sign in with your username and password. An empty account can optionally import the ten synthetic calls from the dashboard. Use Investors to open a brief. Click the turn number to expand a verbatim excerpt. Use Calls for full transcripts and individual JSON downloads. Follow-ups has filters for outstanding, overdue, owner, review and completed items. N opens a call, D goes home and Ctrl+K searches investors.
+## Two trade-offs
 
-## Batch extraction
-
-```powershell
-python backend/engine.py backend/transcripts --version gemini --out output-gemini
-python backend/engine.py backend/transcripts --version qwen --out output-qwen
-python -m unittest discover -s backend -v
-```
-
-Use a separate, empty destination for each run. The CLI accepts one UTF-8 JSON transcript per file matching the supplied examples. It sorts calls chronologically, uses prior calls for the same investor only and writes one schema-conforming file per call plus briefs/<investor_id>.json. File IDs support letters, digits, underscores and hyphens. Invalid inputs fail with a nonzero exit. Earlier successful call files may remain after a failed batch.
-
-The web uploader also takes UTF-8 TXT with one speaker per line, preferably prefixed with Investor: or Counsellor:. Select an existing investor to attach a new call. JSON uploads use the embedded identity, date and turns. Audio uses Groq Whisper large-v3 and FFmpeg, capped at 25 MB. Gemini and Qwen generate call summaries. Audio transcription uses Groq with either model.
-
-## Configuration
-
-Copy .env.example to .env only on a new installation. Keep server keys private. GROQ_API_KEY powers audio and Qwen. GEMINI_API_KEY powers Flash. Override model IDs with GEMINI_MODEL and QWEN_MODEL if your account requires it. Check [Google pricing](https://ai.google.dev/gemini-api/docs/pricing) and [Groq limits](https://console.groq.com/docs/rate-limits) before running evaluations. Provider quotas and data policies depend on your account.
-
-For a new Supabase instance, set SUPABASE_PROJECT_REF and SUPABASE_ACCESS_TOKEN and run python backend/setup_supabase.py. The script applies backend/schema.sql and saves the anonymous and service role keys in the local environment file. Keep the service role key on the server. Provision accounts with the Supabase Auth admin API, set the lowercase username in the account's app metadata, and register the username, Auth user ID and email in cambridge_usernames. The server privately resolves the username and exchanges credentials with Supabase Auth. The browser receives the resulting session. Row-level security limits call access to the account. Without a configured project and public key the local demo uses SQLite. Keep this development server on localhost and use synthetic data in demo mode.
-
-## Evidence and review
-
-- Call JSON contains exactly the supplied schema fields. Validation checks Draft 2020-12, call identity, dates, integer amounts and a nonempty case-sensitive substring at the cited turn. Invalid model content is retried once and then rejected. Transport errors and quota failures surface separately. No silent substitution of another extraction version.
-- Open an investor's Brief tab and choose Generate brief. The selected model reads the investor's call history and writes the overview and changes, identifies the current signals, and proposes evidence-backed updates to promises. Python validates the quotes, combines the model output with the associated records, and applies completion marked by the user. A new call or corrected amount invalidates the saved brief.
-- When the model identifies a verbatim amount or date phrase, Python checks the source turn and uses its deterministic parser when supported. Context-dependent values can come from the model. Unresolved values can remain null. Evidence checks establish that a quotation exists, while interpretation still needs review.
-- Demo call summaries come from the previously validated Gemini run. For any other call saved under the retired rules extractor, open Calls and choose Generate call summary to replace it with a Gemini or Qwen result. Historical benchmark files preserve the earlier experiments.
-- Audio turns are timestamped segments with unknown speakers. Playback includes about 350 ms of surrounding audio on each side. All detected amounts require a decision even if transcription confidence appears high. Similar teen and tens options are heuristic alternatives. Verify against the clip, enter whole rupees or choose Unsure. A missed mention can be flagged from the full transcript for the training log. Manually flagged mentions do not create new financial goals.
-- Signed-in workspaces store audio in a private Supabase Storage bucket. The local demo uses .runtime/<account>/<recording UUID>/<turn>.wav. Each amount label in amounts.json points to its turn. Multiple mentions can share a clip. Corrections preserve original evidence and update linked numeric fields. Unconfirmed values are null. This is segment-level evidence, without guaranteed speaker identification or word-level alignment. Abandoned drafts can leave stored files. No model training runs automatically.
-- This prototype has no automatic retention purge, encryption of local clips, or regulatory review. Use authorised recordings only. Decide retention, consent for training, access control and provider data handling before processing real investor material. Model summaries are descriptive and filtered for common recommendation and guaranteed-return language. Human review remains necessary.
-
-## Evaluation
-
-Analytics scores only the supplied synthetic calls. Manual labels enter the scorer after inference. Detection pairs one prediction to one reference by type and evidence turn. Strict matches additionally require exact subject, whole rupees and timeframe. F1 is twice matches divided by the sum of prediction and reference counts. Exact call accuracy is the share of calls with every signal strictly matched and no extra predictions. Field denominators include matched pairs where at least one side is non-null. Text similarity, unmentioned signals, speaker quality and transcription accuracy are outside the metric. Use a separate held-out set to estimate generalisation. The older results in benchmark.json and holdout/ predate this workflow.
-
-The two online benchmarks are paced and may take several minutes. Leave the Python process running. Successful benchmark summaries are cached in .runtime and shared across accounts on this server. The dataset contains no uploaded calls. Refresh Analytics to see completed runs.
-
-
+1. **Require exact evidence, even when it costs recall.** A plausible paraphrase can be useful, but it cannot serve as a quote. In one holdout call, Gemini changed a currency symbol and the validator withheld the extraction after the retry. The counsellor can inspect the original transcript when extraction fails.
+2. **Ask for a human decision on detected audio amounts.** Speech recognition can mishear ₹15 lakh as ₹50 lakh with little visible hesitation. Replaying the cited segment and confirming, correcting or marking the value unsure adds a review step. It prevents an unverified figure from silently becoming a confirmed fact and preserves the original evidence for later inspection.
