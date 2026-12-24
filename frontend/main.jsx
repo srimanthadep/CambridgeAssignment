@@ -1259,8 +1259,8 @@ function UploadCall({ people, close, finish }) {
             </label>
             <small>
               Audio goes to Groq. Gemini and Qwen receive call text and prior
-              signals. Use authorised recordings only. Audio evidence is
-              retained locally.
+              signals. Use authorised recordings only.{" "}
+              {cfg.url ? "Audio evidence is stored privately." : "Audio evidence is stored locally."}
             </small>
           </>
         )}
@@ -2006,7 +2006,7 @@ function Workspace({ user }) {
                 ))}
                 <small>
                   {cfg.url
-                    ? "Private account. Audio clips stay on this computer."
+                    ? "Private account. Audio clips are stored in Supabase."
                     : "Local demo uses SQLite without authentication. Use synthetic data only."}{" "}
                   Configure server keys in .env and restart.
                 </small>

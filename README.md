@@ -31,4 +31,4 @@ Open [Cambridge Wealth](http://127.0.0.1:5178). After sign-in, choose **Import 1
 
 Vercel builds the Vite app from `frontend/`. Set `VITE_API_ORIGIN` to the Render HTTPS origin before building. Render builds the Dockerfile in `backend/`. Set `FRONTEND_ORIGINS` to the allowed Vercel HTTPS origins separated by spaces. The app sends uploads directly to Render. Configure the runtime keys from `.env.example` except the Supabase management token, which the local setup script uses.
 
-Render's free filesystem is temporary. Supabase stores call records, while the backend filesystem stores evidence audio, amount labels and generated briefs. For durable file storage, attach a persistent disk on a supported plan and set `RUNTIME_DIR` to its mount path.
+Supabase stores call records and keeps evidence audio, amount labels, draft reviews and generated briefs in the private `cambridge-artifacts` bucket. Apply `backend/schema.sql` when setting up a new Supabase project. Render's filesystem is used for temporary processing and evaluation caches. Monitor `/healthz` directly on the Render service.

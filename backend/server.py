@@ -1,4 +1,7 @@
 from contextlib import closing
+from io import BytesIO
+from tempfile import TemporaryDirectory
+from artifacts import Artifacts
 from engine import *
 import hashlib, sqlite3, subprocess, wave, uuid, threading, time
 from flask import Flask, request, jsonify, send_file, send_from_directory, g, abort
@@ -162,19 +165,21 @@ def rows():
     ]
 
 
+def artifacts():
+    return Artifacts(runtime, g.user, url, service_key)
+
+
 def brief_path(history):
     source = [
         {k: r[k] for k in ("call", "result", "version", "reviews")} for r in history
     ]
     revision = hashlib.sha256(json.dumps(source, sort_keys=True).encode()).hexdigest()
-    return runtime / g.user / "briefs" / (revision + ".json")
+    return f"briefs/{revision}.json"
 
 
 def saved_brief(history):
-    path = brief_path(history)
-    if path.exists():
-        return validate_brief(history, json.loads(path.read_text(encoding="utf8")))
-    return None
+    content = artifacts().read(brief_path(history))
+    return validate_brief(history, json.loads(content)) if content is not None else None
 
 
 def put(r, update=False):
@@ -284,14 +289,7 @@ def create_brief():
     if body["version"] not in models:
         abort(400)
     generated = generate_brief(history, body["version"])
-    path = brief_path(history)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temp = path.with_suffix("." + uuid.uuid4().hex + ".tmp")
-    try:
-        save(temp, generated)
-        temp.replace(path)
-    finally:
-        temp.unlink(missing_ok=True)
+    artifacts().write_json(brief_path(history), generated)
     return jsonify(ok=True)
 
 
@@ -350,6 +348,10 @@ def manage():
             abort(404)
     if action in ("delete_investor", "delete_call"):
         for row in affected:
+            if row.get("audio"):
+                key = str(uuid.UUID(row["audio"]))
+                clips = [f'{key}/{turn["turn"]}.wav' for turn in row["call"]["turns"]]
+                artifacts().delete(clips + [f"{key}/amounts.json", f"{key}/pending.json"])
             if url:
                 response = requests.delete(url + "/rest/v1/recall_calls", headers=g.headers,
                                            params={"call_id": "eq." + row["call"]["call_id"]}, timeout=20)
@@ -357,11 +359,6 @@ def manage():
             else:
                 with closing(sqlite3.connect(dbpath)) as db, db:
                     db.execute("delete from calls where id=?", (row["call"]["call_id"],))
-            if row.get("audio"):
-                import shutil
-                folder = runtime / g.user / str(uuid.UUID(row["audio"]))
-                if folder.exists():
-                    shutil.rmtree(folder)
         return jsonify(ok=True)
     row = affected[0]
     if action == "edit_call":
@@ -426,12 +423,6 @@ def reprocess():
     verify(call, replacement["result"])
     put(replacement, True)
     return jsonify(ok=True)
-
-
-def clipdir(key):
-    folder = runtime / g.user / str(uuid.UUID(key))
-    folder.mkdir(parents=True, exist_ok=True)
-    return folder
 
 
 def silent(pcm):
@@ -548,11 +539,15 @@ def review_items(r):
 
 @app.post("/api/upload")
 def upload():
+    with TemporaryDirectory() as folder:
+        return process_upload(Path(folder))
+
+
+def process_upload(folder):
     file = request.files["file"]
     f = request.form
     ext = Path(file.filename).suffix.lower()
     key = str(uuid.uuid4())
-    folder = clipdir(key)
     audio = ext not in (".txt", ".json")
     if ext == ".json":
         c = json.loads(file.read().decode("utf-8-sig"))
@@ -611,7 +606,19 @@ def upload():
     if audio:
         r["audio"] = key
         r["reviews"] = review_items(r)
-        save(folder / "pending.json", r)
+        store = artifacts()
+        clips = sorted(folder.glob("*.wav"))
+        uploaded = []
+        try:
+            for clip_file in clips:
+                name = f"{key}/{clip_file.name}"
+                store.write(name, clip_file.read_bytes(), "audio/wav")
+                uploaded.append(name)
+            store.write_json(f"{key}/pending.json", r)
+        except Exception:
+            if uploaded:
+                store.delete(uploaded)
+            raise
         return jsonify(
             key=key, reviews=r["reviews"], turns=c["turns"], id=c["investor_id"]
         )
@@ -621,15 +628,22 @@ def upload():
 
 @app.get("/api/clip/<key>/<int:turn>")
 def clip(key, turn):
-    return send_file(clipdir(key) / f"{turn}.wav", mimetype="audio/wav", max_age=0)
+    content = artifacts().read(f"{uuid.UUID(key)}/{turn}.wav")
+    if content is None:
+        abort(404)
+    return send_file(BytesIO(content), mimetype="audio/wav", max_age=0)
 
 
 @app.post("/api/confirm")
 def confirm():
     j = request.json
-    folder = clipdir(j["key"])
-    path = folder / "pending.json"
-    r = json.loads(path.read_text(encoding="utf8"))
+    key = str(uuid.UUID(j["key"]))
+    store = artifacts()
+    path = f"{key}/pending.json"
+    content = store.read(path)
+    if content is None:
+        abort(404)
+    r = json.loads(content)
     for n in j.get("extra", []):
         turn = next(t for t in r["call"]["turns"] if t["turn"] == n)
         r["reviews"].append(
@@ -653,9 +667,16 @@ def confirm():
             s = r["result"]["signals"][i]
             s["amount_inr"] = v
     verify(r["call"], r["result"])
-    put(r)
-    save(folder / "amounts.json", r["reviews"])
-    path.unlink()
+    existing = next(
+        (row for row in records() if row["call"]["call_id"] == r["call"]["call_id"]),
+        None,
+    )
+    if existing is not None and existing != r:
+        abort(409, "This call was already saved with different details.")
+    store.write_json(f"{key}/amounts.json", r["reviews"])
+    if existing is None:
+        put(r)
+    store.delete([path])
     return jsonify(id=r["call"]["investor_id"])
 
 

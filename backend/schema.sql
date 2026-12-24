@@ -17,3 +17,7 @@ create table if not exists public.cambridge_usernames (
 alter table public.cambridge_usernames enable row level security;
 revoke all on public.cambridge_usernames from public, anon, authenticated;
 grant select, insert, update, delete on public.cambridge_usernames to service_role;
+
+insert into storage.buckets (id, name, public)
+values ('cambridge-artifacts', 'cambridge-artifacts', false)
+on conflict (id) do update set public = false;
