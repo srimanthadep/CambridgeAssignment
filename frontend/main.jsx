@@ -25,7 +25,6 @@ import {
   PanelLeftOpen,
   LogOut,
   LogIn,
-  UserPlus,
   ChevronRight,
   ChevronDown,
   ArrowRight,
@@ -106,9 +105,10 @@ const saveJson = (o) => {
   a.click();
   URL.revokeObjectURL(a.href);
 };
-async function api(path, body) {
+async function api(path, body, signal) {
   const apiOrigin = import.meta.env.VITE_API_ORIGIN || "";
   let r = await fetch(apiOrigin + "/api/" + path, {
+    signal,
     headers: {
       "X-Recall": "1",
       ...(token ? { Authorization: "Bearer " + token } : {}),
@@ -241,9 +241,6 @@ function Auth() {
       <section className="signin-panel">
         <div className="between signin-top">
           <Brand />
-          <a href={support + "?subject=Counsellor%20workspace%20access%20request"}>
-            <UserPlus /> Request access
-          </a>
         </div>
         <form className="stack" onSubmit={signIn}>
           <h1>Sign in</h1>
@@ -273,9 +270,6 @@ function Auth() {
               {visible ? <EyeOff /> : <Eye />}
             </button>
           </div>
-          <a className="password-help" href={support + "?subject=Counsellor%20password%20reset%20request"}>
-            Forgot password?
-          </a>
           {error && <div role="alert">{error}</div>}
           <button disabled={busy} className="primary">
             <LogIn /> {busy ? "Signing in…" : "Sign in"}
@@ -1555,17 +1549,18 @@ function Workspace({ user }) {
     if (loading.current) return;
     loading.current = true;
     E("");
+    const signal = AbortSignal.timeout(30000);
     try {
       const requestToken = token;
       try {
-        Data(await api("data"));
+        Data(await api("data", undefined, signal));
       } catch (error) {
         if (!client || error.status !== 401) throw error;
         if (token === requestToken) {
           const { data, error: refreshError } = await client.auth.refreshSession();
           if (refreshError || !data.session) throw error;
         }
-        Data(await api("data"));
+        Data(await api("data", undefined, signal));
       }
     } catch (e) {
       E(
@@ -1606,13 +1601,13 @@ function Workspace({ user }) {
         go(1);
         setTimeout(() => document.querySelector("[type=search]")?.focus(), 50);
       } else if (!e.ctrlKey && !e.metaKey && !e.altKey) {
-        if (e.key === "n") M("add");
+        if (e.key === "n" && people) M("add");
         if (e.key === "d") go(0);
       }
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [modal]);
+  }, [modal, people]);
   const recoveryActions = (
     <div className="row wrap">
       <button className="outline" onClick={refresh}>Retry</button>
@@ -1621,28 +1616,11 @@ function Workspace({ user }) {
       )}
     </div>
   );
-  if (!people)
-    return (
-      <main className="auth">
-        <section className="card stack workspace-recovery">
-          <Brand />
-          <h1>{error ? "Workspace unavailable" : "Loading workspace…"}</h1>
-          {error ? (
-            <>
-              <p role="alert">{error}</p>
-              {recoveryActions}
-            </>
-          ) : client && (
-            <button className="outline" onClick={signOut}><LogOut /> Sign out</button>
-          )}
-          {signOutError && <p role="alert">{signOutError}</p>}
-        </section>
-      </main>
-    );
-  let calls = people
+  const investors = people ?? [];
+  let calls = investors
     .flatMap((p) => p.rows.map((r) => ({ ...r, p })))
     .sort((a, b) => b.call.date.localeCompare(a.call.date));
-  let tasks = people
+  let tasks = investors
       .flatMap((p) => p.tasks.map((t) => ({ ...t, p })))
       .sort((a, b) => (a.timeframe || "z").localeCompare(b.timeframe || "z")),
     open = tasks.filter(active),
@@ -1650,7 +1628,7 @@ function Workspace({ user }) {
     signals = calls.flatMap((x) => x.result.signals);
   const match = (p) =>
     (p.name + " " + p.id).toLowerCase().includes(query.toLowerCase());
-  let list = people
+  let list = investors
     .filter(match)
     .sort((a, b) =>
       sort === "Name A–Z"
@@ -1675,7 +1653,7 @@ function Workspace({ user }) {
                 ? t.status === "Done"
                 : active(t) && t.subject === filter.toLowerCase())),
   );
-  let chosen = people.find((p) => p.id === modal?.id);
+  let chosen = investors.find((p) => p.id === modal?.id);
   async function toggle(t) {
     try {
       await api("done", { call: t.call, index: t.index });
@@ -1813,7 +1791,7 @@ function Workspace({ user }) {
             <div className="row tools">
               {themeBtn}
               {bell}
-              {page < 3 && add}
+              {people && page < 3 && add}
             </div>
           </div>
           {error && (
@@ -1823,7 +1801,10 @@ function Workspace({ user }) {
             </section>
           )}
           {signOutError && <p role="alert">{signOutError}</p>}
-          {page === 0 && (
+          {!people && !error && (
+            <p role="status">Loading workspace data…</p>
+          )}
+          {people && page === 0 && (
             <>
               {!people.length && (
                 <section className="card between wrap">
@@ -1963,7 +1944,7 @@ function Workspace({ user }) {
               </section>
             </>
           )}
-          {(page === 1 || page === 2) && (
+          {people && (page === 1 || page === 2) && (
             <>
               <div className="row wrap filter">
                 <label className="search">
@@ -2106,7 +2087,7 @@ function Workspace({ user }) {
           refresh={refresh}
         />
       )}
-      {modal === "add" && (
+      {people && modal === "add" && (
         <UploadCall
           people={people}
           close={() => M(null)}
