@@ -139,6 +139,8 @@ def llm(c, history, version):
         "relative date appears in this call, optionally provide amount_source or date_source as an exact short substring "
         "with its turn, even if it is a different turn from the main evidence. Cite only the words needed for the value. "
         "Amount values are whole rupees. Date values use YYYY, YYYY-MM, or YYYY-MM-DD. "
+        "Resolve durations measured from a future event against that event's date, not the call date. "
+        "For such a deadline return the resolved timeframe directly without date_source, preserving approximate precision. "
         "Distinguish deadlines from durations. Use null for unresolved facts. "
         "Do not guess ambiguous speakers or invent details. Schema: "
         + json.dumps(draft_schema, ensure_ascii=False)

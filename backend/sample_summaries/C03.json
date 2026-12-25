@@ -17,7 +17,7 @@
       "summary": "Investor plans to purchase a flat in Bangalore within two years of relocating.",
       "subject": "investor",
       "amount_inr": 20000000,
-      "timeframe": "2028",
+      "timeframe": "2029-03",
       "evidence": {
         "turn": 10,
         "quote": "we want to buy a flat there. Not immediately, maybe within two years of moving."
@@ -25,10 +25,10 @@
     },
     {
       "type": "follow_up",
-      "summary": "Counsellor will request and send the checklist for changing account status upon return to India.",
+      "summary": "Counsellor will request the operations team to send a checklist for changing account status upon return.",
       "subject": "counsellor",
       "amount_inr": null,
-      "timeframe": "2026-07-03",
+      "timeframe": null,
       "evidence": {
         "turn": 9,
         "quote": "I'll ask our operations team for the checklist and mail it to you this week."
