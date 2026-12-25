@@ -486,20 +486,12 @@ def transcribe(file, folder):
         )
     )
     turns = []
-    for i, seg in enumerate(res["segments"], 1):
+    for seg in res["segments"]:
         if not seg["text"].strip():
             continue
-        start = max(0, int((seg["start"] - 0.35) * 16000))
-        end = int((seg["end"] + 0.35) * 16000)
-        audio = pcm[start * 2 : end * 2]
-        if not audio:
-            raise ValueError("Missing audio at transcript timestamp")
-        with wave.open(str(folder / f"{i}.wav"), "wb") as w:
-            w.setparams((1, 2, 16000, 0, "NONE", "NONE"))
-            w.writeframes(audio)
         turns.append(
             dict(
-                turn=i,
+                turn=len(turns) + 1,
                 text=seg["text"].strip(),
                 speaker="unknown",
                 start=seg["start"],
@@ -508,7 +500,19 @@ def transcribe(file, folder):
         )
     if not turns:
         raise ValueError("No speech could be transcribed from this recording.")
-    return turns
+    return turns, pcm
+
+
+def save_turn_clips(turns, pcm, folder):
+    for turn in turns:
+        start = max(0, int((turn["start"] - 0.35) * 16000))
+        end = int((turn["end"] + 0.35) * 16000)
+        audio = pcm[start * 2 : end * 2]
+        if not audio:
+            raise ValueError("Missing audio at transcript timestamp")
+        with wave.open(str(folder / f"{turn['turn']}.wav"), "wb") as w:
+            w.setparams((1, 2, 16000, 0, "NONE", "NONE"))
+            w.writeframes(audio)
 
 
 def review_items(r):
@@ -565,7 +569,7 @@ def process_upload(folder):
         c = json.loads(file.read().decode("utf-8-sig"))
     else:
         if audio:
-            turns = transcribe(file, folder)
+            turns, pcm = transcribe(file, folder)
         else:
             turns = []
             for line in file.read().decode("utf-8-sig").splitlines():
@@ -614,8 +618,11 @@ def process_upload(folder):
             key=lambda x: x["call"]["date"],
         ),
         f["version"],
+        audio=audio,
     )
     if audio:
+        c = r["call"]
+        save_turn_clips(c["turns"], pcm, folder)
         r["audio"] = key
         r["reviews"] = review_items(r)
         store = artifacts()
