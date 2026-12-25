@@ -17,6 +17,7 @@ refid = os.getenv("SUPABASE_PROJECT_REF")
 anon = os.getenv("SUPABASE_ANON_KEY")
 service_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
 url = f"https://{refid}.supabase.co" if refid and anon else ""
+sample_models = json.loads((ROOT / "sample_summaries/models.json").read_text())
 samples = [
     dict(
         call=c,
@@ -28,8 +29,7 @@ samples = [
                 )
             ),
         ),
-        version="gemini",
-        model="gemini-3.5-flash",
+        **sample_models.get(c["call_id"], {"version": "gemini", "model": "gemini-3.5-flash"}),
         done=[],
         reviews=[],
     )
@@ -390,7 +390,7 @@ def reprocess():
     )
     if existing is None:
         abort(404)
-    if is_model_call(existing):
+    if is_model_call(existing) and (existing.get("audio") or existing.get("reviews")):
         abort(409)
     call = existing["call"]
     history = [

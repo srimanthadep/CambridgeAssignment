@@ -1,0 +1,6 @@
+{
+  "C03": {
+    "version": "qwen",
+    "model": "qwen/qwen3.8-27b"
+  }
+}

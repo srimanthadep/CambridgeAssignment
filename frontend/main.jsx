@@ -673,7 +673,7 @@ function Brief({ p, close, refresh, initial }) {
               >
                 <Pencil /> Edit call
               </button>
-              {r.model === "Reprocessing needed" ? (
+              {(r.model === "Reprocessing needed" || (!r.audio && !r.reviews.length)) && (
                 <form
                   className="row wrap"
                   onSubmit={async (event) => {
@@ -698,10 +698,11 @@ function Brief({ p, close, refresh, initial }) {
                     className="primary"
                     disabled={generating || !hasModel()}
                   >
-                    {generating ? "Processing…" : "Generate call summary"}
+                    {generating ? "Processing…" : r.model === "Reprocessing needed" ? "Generate call summary" : "Regenerate call summary"}
                   </button>
                 </form>
-              ) : (
+              )}
+              {r.model !== "Reprocessing needed" && (
                 <button className="outline" onClick={() => saveJson(r.result)}>
                   <Download />
                   Call JSON
