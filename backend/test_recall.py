@@ -25,6 +25,11 @@ def upload_fixture(prompt):
     call = json.loads(prompt.split("Current call: ", 1)[1])
     first, second = call["turns"]
     first_text, second_text = first["text"], second["text"]
+    if "resolved_objections" in prompt:
+        return dict(events=[], resolved_objections=[], actions=[
+            dict(turn=second["turn"], subject="counsellor", summary="Call the investor",
+                 timeframe=None, amount_inr=None)
+        ])
     phrase = next(
         text
         for text in ("17 lakh", "fifteen lakhs", "thirty lakh")
@@ -80,28 +85,29 @@ class Checks(unittest.TestCase):
         self.assertEqual(score(rows)["total"], 36)
         for r in rows:
             verify(r["call"], r["result"])
-        with self.assertRaisesRegex(ValueError, "Select Gemini or Qwen"):
+        with self.assertRaisesRegex(ValueError, "Select Gemini, Qwen, or DeepSeek"):
             extract(rows[0]["call"], [], "python")
 
-    def test_event_review_checks_later_context_and_verifies_quotes(self):
-        call = {"turns": [
-            {"turn": 1, "text": "My brother is moving."},
-            {"turn": 2, "text": "His employer covers the costs."},
-            {"turn": 3, "text": "I retire in May."},
-        ]}
-        signals = [
-            dict(type="life_event", summary=t["text"], evidence={"turn": t["turn"], "quote": t["text"]})
-            for t in (call["turns"][0], call["turns"][2])
-        ]
-        decisions = [
-            dict(index=0, relevant=False, turn=2, quote="His employer covers the costs."),
-            dict(index=1, relevant=True, turn=3, quote="I retire in May."),
-        ]
-        with patch("engine.model_json", side_effect=lambda p, v, check: check({"decisions": decisions})):
-            self.assertEqual(server.review_life_events(call, signals, "qwen"), signals[1:])
-            decisions[0]["turn"] = 1
+    def test_review_restores_events_and_splits_owners(self):
+        call = dict(call_id="R", date="2026-08-10", turns=[
+            dict(turn=1, text="My son just started high school."),
+            dict(turn=2, text="I'll send the statement on 5 September. Call me after that."),
+        ])
+        def item(turn, subject, summary):
+            return dict(turn=turn, subject=subject, summary=summary, amount_inr=None, timeframe=None)
+        result = dict(
+            events=[dict(item(1, "son", "Son started high school"), category="education_start",
+                         impact="Starts the funding timeline")],
+            actions=[item(2, "investor", "Send statement"), item(2, "counsellor", "Call after receipt")],
+            resolved_objections=[],
+        )
+        with patch("engine.model_json", side_effect=lambda p, v, check, schema: check(deepcopy(result))):
+            reviewed = server.review_signals(call, [], "qwen")
+            self.assertEqual([s["timeframe"] for s in reviewed], ["2026-08", "2026-09-05", "2026-09-05"])
+            self.assertEqual([s["subject"] for s in reviewed], ["son", "investor", "counsellor"])
+            result["events"][0]["turn"] = 99
             with self.assertRaises(ValueError):
-                server.review_life_events(call, signals, "qwen")
+                server.review_signals(call, [], "qwen")
 
     def test_model_brief(self):
         r = server.samples[0]
@@ -185,11 +191,11 @@ class Checks(unittest.TestCase):
         with self.assertRaises(ValidationError):
             verify(c, {"call_id": "C01"})
 
-    @patch.dict(os.environ, GROQ_API_KEY="fixture", GEMINI_API_KEY="fixture")
+    @patch.dict(os.environ, GROQ_API_KEY="fixture", GEMINI_API_KEY="fixture", DEEPSEEK_API_KEY="fixture")
     @patch("engine.requests.post")
     def test_provider_retry(self, post):
         c = server.samples[0]["call"]
-        r = server.samples[0]["result"]
+        r = server.normalize(c, deepcopy(server.samples[0]["result"]))
         post.return_value.json.side_effect = [
             {},
             {"choices": [{"message": {"content": json.dumps(r)}}]},
@@ -202,6 +208,10 @@ class Checks(unittest.TestCase):
             {"candidates": [{"content": {"parts": [{"text": json.dumps(r)}]}}]}
         ]
         self.assertEqual(llm(c, [], "gemini"), r)
+        post.return_value.json.side_effect = [
+            {"choices": [{"message": {"content": json.dumps(r)}}]}
+        ]
+        self.assertEqual(llm(c, [], "deepseek"), r)
 
     @patch(
         "engine.model_json",
@@ -284,3 +294,46 @@ class Checks(unittest.TestCase):
             "fifteen", g["rows"][0]["result"]["signals"][0]["evidence"]["quote"]
         )
         self.assertTrue((server.runtime / "local" / k / "amounts.json").exists())
+
+    def test_realtime_websocket(self):
+        import socket, threading
+        import uvicorn
+        from a2wsgi import WSGIMiddleware
+        from websockets.sync.client import connect
+        import realtime
+
+        workspace = WSGIMiddleware(server.app)
+
+        async def asgi(scope, receive, send):
+            path = scope.get("path", "")
+            if scope["type"] == "websocket" and path == "/api/live":
+                await realtime.serve(scope, receive, send, server.live_user)
+            else:
+                await workspace(scope, receive, send)
+
+        sock = socket.socket()
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+        sock.close()
+        srv = uvicorn.Server(uvicorn.Config(asgi, host="127.0.0.1", port=port, log_level="error"))
+        thread = threading.Thread(target=srv.run, daemon=True)
+        thread.start()
+        try:
+            for _ in range(50):
+                if srv.started:
+                    break
+                time.sleep(0.05)
+            with connect(f"ws://127.0.0.1:{port}/api/live") as ws:
+                ws.send("")
+                self.assertEqual(json.loads(ws.recv(timeout=5)), {"event": "ready"})
+                realtime.publish("local", "upload", job="job-1", stage="Extracting")
+                self.assertEqual(
+                    json.loads(ws.recv(timeout=5)),
+                    {"event": "upload", "job": "job-1", "stage": "Extracting"},
+                )
+                done = self.http.post("/api/done", headers=self.headers, json={"call": "C01", "index": 3})
+                self.assertEqual(done.status_code, 200)
+                self.assertEqual(json.loads(ws.recv(timeout=5)), {"event": "workspace"})
+        finally:
+            srv.should_exit = True
+            thread.join(timeout=5)

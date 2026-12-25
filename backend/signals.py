@@ -15,6 +15,7 @@ validate = Draft202012Validator(schema).validate
 models = dict(
     gemini=os.getenv("GEMINI_MODEL", "gemini-3.5-flash"),
     qwen=os.getenv("QWEN_MODEL", "qwen/qwen3.8-27b"),
+    deepseek=os.getenv("DEEPSEEK_MODEL", "deepseek-chat"),
 )
 hindi = dict(ek=1, do=2, teen=3, paanch=5, das=10, pandrah=15, pachaas=50)
 words = "|".join(list(w2n.american_number_system)[:28] + ["hundred", "point", *hindi])

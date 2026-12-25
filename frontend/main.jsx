@@ -631,7 +631,8 @@ function Brief({ p, close, refresh, initial }) {
                   : "Generate brief"}
             </button>
           </form>
-          {!p.brief_ready && (
+          {generating && <Skeleton />}
+          {!generating && !p.brief_ready && (
             <small>Generate a brief for the latest call history.</small>
           )}
           {p.overview.map((item, index) => (
@@ -713,6 +714,7 @@ function Brief({ p, close, refresh, initial }) {
               )}
             </div>
           </div>
+          {generating && <Skeleton />}
           {r.result.signals.map((s, i) =>
             render({ ...s, ...s.evidence, call }, i),
           )}
@@ -1328,8 +1330,9 @@ function UploadCall({ people, close, finish, start, review }) {
     </Modal>
   );
 }
-const hasModel = () => cfg.groq || cfg.gemini;
-const modelEnabled = (key) => (key === "qwen" ? cfg.groq : cfg.gemini);
+const hasModel = () => cfg.groq || cfg.gemini || cfg.deepseek;
+const modelEnabled = (key) =>
+  key === "qwen" ? cfg.groq : key === "deepseek" ? cfg.deepseek : cfg.gemini;
 function ModelSelect({ persist }) {
   const saved = localStorage.model;
   return (
@@ -1341,7 +1344,9 @@ function ModelSelect({ persist }) {
           ? saved
           : cfg.groq
             ? "qwen"
-            : "gemini"
+            : cfg.deepseek
+              ? "deepseek"
+              : "gemini"
       }
       onValueChange={(next) => {
         if (persist) localStorage.model = next;
@@ -1355,8 +1360,82 @@ function ModelSelect({ persist }) {
     </Dropdown>
   );
 }
-function Analytics() {
-  const [scores, S] = state({}),
+function Skeleton({ dashboard = false }) {
+  return (
+    <div className="stack skeleton" role="status" aria-label="Loading" aria-busy="true">
+      {dashboard && (
+        <div className="metrics">
+          {[1, 2, 3, 4].map((id) => <div className="card" key={id}><span /><span /></div>)}
+        </div>
+      )}
+      <div className={dashboard ? "reports" : "stack"}>
+        {(dashboard ? [1, 2] : [1]).map((id) => (
+          <div className="card" key={id}>
+            <span />
+            {Array.from({ length: dashboard ? 5 : 3 }, (_, i) => <span key={i} />)}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function useLiveWorkspace(refresh) {
+  const [online, setOnline] = state(false);
+  const current = useRef(refresh);
+  current.current = refresh;
+  effect(() => {
+    const url = new URL("/api/live", import.meta.env.VITE_API_ORIGIN || location.origin);
+    url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+    let socket, retry, stale, debounce;
+    let delay = 1000;
+    let stopped = false;
+    let connectedBefore = false;
+    function connect() {
+      socket = new WebSocket(url);
+      const watch = () => {
+        clearTimeout(stale);
+        stale = setTimeout(() => socket.close(), 55000);
+      };
+      watch();
+      socket.onopen = () => socket.send(token || "");
+      socket.onmessage = ({ data }) => {
+        watch();
+        const message = JSON.parse(data);
+        if (message.event === "ready") {
+          setOnline(true);
+          delay = 1000;
+          if (connectedBefore) current.current();
+          connectedBefore = true;
+        }
+        if (message.event === "workspace" || message.event === "sync") {
+          clearTimeout(debounce);
+          debounce = setTimeout(() => current.current(), 250);
+        }
+        window.dispatchEvent(new CustomEvent("workspace-live", { detail: message }));
+      };
+      socket.onclose = () => {
+        clearTimeout(stale);
+        if (stopped) return;
+        setOnline(false);
+        retry = setTimeout(connect, delay);
+        delay = Math.min(30000, delay * 2);
+      };
+    }
+    connect();
+    return () => {
+      stopped = true;
+      clearTimeout(retry);
+      clearTimeout(stale);
+      clearTimeout(debounce);
+      socket.close();
+    };
+  }, []);
+  return online;
+}
+
+function Analytics({ online }) {
+  const [scores, S] = state(null),
     [error, E] = state("");
   effect(() => {
     function get() {
@@ -1365,14 +1444,23 @@ function Analytics() {
         .catch((e) => E(e.message));
     }
     get();
-    let timer = setInterval(get, 4000);
-    return () => clearInterval(timer);
-  }, []);
+    function update({ detail }) {
+      if (["scores", "sync"].includes(detail.event)) get();
+    }
+    window.addEventListener("workspace-live", update);
+    const timer = !online && setInterval(get, 4000);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("workspace-live", update);
+    };
+  }, [online]);
+  if (!scores) return error ? <p role="alert">{error}</p> : <Skeleton />;
   return (
     <>
       <p>
         10 synthetic calls · 36 manual signals. Detection matches type and turn
-        once per signal. Strict F1 also requires the subject, rupees and date.
+        once per signal and requires the correct follow-up owner. Strict F1 also checks subject, rupees and date.
+        Field scores include missed signals with labelled values.
         Summary quality is unscored. These calls informed development.
       </p>
       {error}
@@ -1533,33 +1621,48 @@ function Chart({ calls }) {
     </section>
   );
 }
-function UploadStatus({ job, remove, ready, open }) {
+function UploadStatus({ job, remove, ready, open, online }) {
   const [status, setStatus] = state({ stage: "Reading file" });
   const onReady = useRef(ready);
+  const finished = useRef(false);
   onReady.current = ready;
   effect(() => {
     let stopped = false;
     let timer;
     async function poll() {
+      if (finished.current || stopped) return;
+      clearTimeout(timer);
       try {
         const next = await api("uploads/" + job.id, null, AbortSignal.timeout(20000));
-        if (stopped) return;
+        if (stopped || finished.current) return;
+        finished.current = !!(next.result || next.error);
         setStatus(next);
         if (next.result) return onReady.current(next.result);
         if (next.error) return;
       } catch (error) {
-        if (stopped) return;
+        if (stopped || finished.current) return;
         if (error.status === 404) return setStatus({ error: error.message });
         setStatus({ stage: "Reconnecting to check progress…" });
+        timer = setTimeout(poll, 3000);
+        return;
       }
-      timer = setTimeout(poll, 2000);
+      if (!online) timer = setTimeout(poll, 2000);
     }
+    function update({ detail }) {
+      if (finished.current) return;
+      if (detail.event === "sync") return poll();
+      if (detail.event !== "upload" || detail.job !== job.id) return;
+      if (detail.finished) return poll();
+      setStatus({ stage: detail.stage });
+    }
+    window.addEventListener("workspace-live", update);
     poll();
     return () => {
       stopped = true;
       clearTimeout(timer);
+      window.removeEventListener("workspace-live", update);
     };
-  }, [job.id]);
+  }, [job.id, online]);
   const { stage, result, error } = status;
   const clips = stage?.match(/clip (\d+) of (\d+)/);
   return (
@@ -1612,6 +1715,8 @@ function Workspace({ user }) {
     [theme, H] = state(localStorage.theme || "Light"),
     [accent, A] = state(localStorage.accent || "Sunset Amber");
   const loading = useRef(false);
+  const refreshAgain = useRef(false);
+  const online = useLiveWorkspace(refresh);
   const accents = {
     "Ocean Blue": "#1a6dff",
     "Emerald Green": "#07865e",
@@ -1631,7 +1736,10 @@ function Workspace({ user }) {
     localStorage.accent = accent;
   }, [theme, accent]);
   async function refresh() {
-    if (loading.current) return;
+    if (loading.current) {
+      refreshAgain.current = true;
+      return;
+    }
     loading.current = true;
     E("");
     const signal = AbortSignal.timeout(30000);
@@ -1655,6 +1763,10 @@ function Workspace({ user }) {
       );
     } finally {
       loading.current = false;
+      if (refreshAgain.current) {
+        refreshAgain.current = false;
+        refresh();
+      }
     }
   }
   async function signOut() {
@@ -1881,6 +1993,7 @@ function Workspace({ user }) {
           </div>
           {uploads.map((job) => (
             <UploadStatus
+              online={online}
               key={job.id}
               job={job}
               remove={() => removeUpload(job.id)}
@@ -1906,9 +2019,7 @@ function Workspace({ user }) {
             </section>
           )}
           {signOutError && <p role="alert">{signOutError}</p>}
-          {!people && !error && (
-            <p role="status">Loading workspace data…</p>
-          )}
+          {!people && !error && page < 3 && <Skeleton dashboard={page === 0} />}
           {people && page === 0 && (
             <>
               {!people.length && (
@@ -2125,7 +2236,7 @@ function Workspace({ user }) {
               )}
             </>
           )}
-          {page === 3 && <Analytics />}
+          {page === 3 && <Analytics online={online} />}
           {page === 4 && (
             <div className="tasks">
               <section className="card stack">
@@ -2165,6 +2276,7 @@ function Workspace({ user }) {
                   ["Supabase", cfg.url],
                   ["Gemini Flash", cfg.gemini],
                   ["Groq · Whisper & Qwen", cfg.groq],
+                  ["DeepSeek", cfg.deepseek],
                 ].map(([name, on]) => (
                   <div className="between" key={name}>
                     {name}
@@ -2219,6 +2331,7 @@ api("config")
       models: {
         gemini: c.models.gemini,
         qwen: c.models.qwen,
+        deepseek: c.models.deepseek,
       },
     };
     if (c.url) {

@@ -2,6 +2,7 @@ from contextlib import closing
 from io import BytesIO
 from tempfile import TemporaryDirectory
 from artifacts import Artifacts
+from realtime import publish
 from engine import *
 import hashlib, sqlite3, subprocess, wave, uuid, threading, time
 from flask import Flask, request, jsonify, send_file, send_from_directory, g, abort
@@ -41,7 +42,7 @@ with closing(sqlite3.connect(dbpath)) as db, db:
     db.execute("create table if not exists calls(id text primary key,data text)")
 jobs = {}
 lock = threading.Lock()
-for v in ("gemini", "qwen"):
+for v in models:
     cache = runtime / ("llm-" + v + ".json")
     if cache.exists():
         jobs[v] = json.loads(cache.read_text())
@@ -83,8 +84,26 @@ def auth():
         g.user = str(uuid.UUID(user["id"]))
 
 
+def live_user(token, origin):
+    if hosted and origin not in frontend_origins:
+        return None
+    if not hosted and origin and not re.fullmatch(r"http://(?:localhost|127\.0\.0\.1)(?::\d+)?", origin):
+        return None
+    with app.test_request_context("/api/live", headers={"Authorization": "Bearer " + token}):
+        try:
+            auth()
+            return g.user
+        except (HTTPException, requests.RequestException, ValueError):
+            return None
+
+
 @app.after_request
 def api_cors(response):
+    if request.method == "POST" and response.status_code == 200 and request.path in {
+        "/api/confirm", "/api/manage", "/api/done", "/api/samples", "/api/brief",
+        "/api/reprocess", "/api/upload",
+    }:
+        publish(g.user, "workspace")
     if request.path.startswith("/api/"):
         response.vary.add("Origin")
         origin = request.headers.get("Origin")
@@ -215,6 +234,7 @@ def config():
         models=models,
         groq=bool(os.getenv("GROQ_API_KEY")),
         gemini=bool(os.getenv("GEMINI_API_KEY")),
+        deepseek=bool(os.getenv("DEEPSEEK_API_KEY")),
     )
 
 
@@ -567,6 +587,7 @@ def run_upload(job_id, owner, headers, form, file):
     def progress(stage):
         with lock:
             upload_jobs[job_id]["stage"] = stage
+        publish(owner, "upload", job=job_id, stage=stage)
 
     with app.app_context():
         g.user, g.headers = owner, headers
@@ -582,6 +603,9 @@ def run_upload(job_id, owner, headers, form, file):
             upload_slots.release()
         with lock:
             upload_jobs[job_id].update(outcome, finished=time.monotonic())
+        publish(owner, "upload", job=job_id, finished=True)
+        if "result" in outcome and "key" not in outcome["result"]:
+            publish(owner, "workspace")
 
 
 def expire_uploads():
@@ -598,7 +622,7 @@ def start_upload():
     source = request.files["file"]
     form = request.form.to_dict()
     if form.get("version") not in models:
-        raise ValueError("Select Gemini or Qwen for extraction.")
+        raise ValueError("Select Gemini, Qwen, or DeepSeek for extraction.")
     if not upload_slots.acquire(blocking=False):
         return jsonify(error="Both upload slots are busy. Please try again shortly."), 429
     job_id = str(uuid.uuid4())
@@ -801,8 +825,9 @@ def evaluate(v):
                 results = cached
         for c in calls[len(results) :]:
             jobs[v] = {"progress": len(results)}
+            publish(None, "scores")
             if results:
-                time.sleep(25 if v == "qwen" else 14)
+                time.sleep(25 if v == "qwen" else 14 if v == "gemini" else 1)
             results.append(
                 extract(
                     c,
@@ -828,15 +853,19 @@ def evaluate(v):
         }
 
 
+    finally:
+        publish(None, "scores")
+
+
 @app.route("/api/scores", methods=["GET", "POST"])
 def scores():
-    for name in ("gemini", "qwen"):
+    for name in models:
         cache = runtime / ("llm-" + name + ".json")
         if name not in jobs and cache.exists():
             jobs[name] = json.loads(cache.read_text())
     if request.method == "POST":
         v = request.json["version"]
-        if v not in ("qwen", "gemini"):
+        if v not in models:
             abort(400)
         with lock:
             if "progress" not in jobs.get(v, {}):

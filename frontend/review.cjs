@@ -22,7 +22,12 @@ const { chromium } = require("playwright");
     await p.route("**/api/clip/fixture/*", (route) =>
       route.fulfill({ body: wav, contentType: "audio/wav" }),
     );
+    let firstData = true;
     await p.route("**/api/data", async (route) => {
+      if (firstData) {
+        firstData = false;
+        await new Promise((r) => setTimeout(r, 250));
+      }
       const response = await route.fetch();
       const people = await response.json();
       for (const person of people)
@@ -30,6 +35,7 @@ const { chromium } = require("playwright");
       await route.fulfill({ response, json: people });
     });
     await p.goto("http://127.0.0.1:" + process.argv[2]);
+    await p.locator('.skeleton[aria-busy="true"]').waitFor();
     await p.getByText("Recent calls").waitFor();
     if (!(await p.title()).includes("Cambridge Wealth"))
       throw Error("Unexpected application title");
@@ -180,22 +186,27 @@ const { chromium } = require("playwright");
     await p.getByRole("option", { name: "New investor" }).click();
     await p.fill("input[name=name]", "Test Caller");
     await click('button:text-is("Extract call signals")');
-    await click('button:text-is("Calls")');
+    await click('button:text-is("View call")');
     await p.getByText("₹30,00,000", { exact: false }).first().waitFor();
     await p.keyboard.press("Escape");
-    await p.route("**/api/upload", (route) =>
+    await p.route("**/api/uploads", (route) =>
+      route.fulfill({ status: 202, json: { job: "fixture-job" } }),
+    );
+    await p.route("**/api/uploads/fixture-job", (route) =>
       route.fulfill({
         json: {
-          key: "fixture",
-          reviews: [
-            {
-              turn: 1,
-              text: "Fifteen lakh",
-              label: "Amount",
-              choices: [1500000, 5000000],
-            },
-          ],
-          turns: [],
+          result: {
+            key: "fixture",
+            reviews: [
+              {
+                turn: 1,
+                text: "Fifteen lakh",
+                label: "Amount",
+                choices: [1500000, 5000000],
+              },
+            ],
+            turns: [],
+          },
         },
       }),
     );

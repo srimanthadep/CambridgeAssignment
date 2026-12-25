@@ -9,6 +9,7 @@ for key in [
     "SUPABASE_ANON_KEY",
     "GEMINI_API_KEY",
     "GROQ_API_KEY",
+    "DEEPSEEK_API_KEY",
 ]:
     os.environ[key] = ""
 import server

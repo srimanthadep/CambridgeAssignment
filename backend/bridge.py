@@ -22,6 +22,7 @@ from mcp.server.auth.middleware.client_auth import (
 )
 
 import server
+import realtime
 from mcp_auth import ORIGIN, RESOURCE, SCOPE, Provider, consent
 
 provider = Provider()
@@ -46,7 +47,7 @@ mcp = FastMCP(
 read = ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=False)
 write = ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=True)
 change = ToolAnnotations(readOnlyHint=False, destructiveHint=True, openWorldHint=False)
-Model = Literal["qwen", "gemini"]
+Model = Literal["qwen", "gemini", "deepseek"]
 
 
 def api(endpoint, body=None, upload=None):
@@ -173,6 +174,7 @@ def workspace_settings():
         "models": config["models"],
         "qwen": config["groq"],
         "gemini": config["gemini"],
+        "deepseek": config["deepseek"],
     }
 
 
@@ -330,7 +332,9 @@ workspace = WSGIMiddleware(server.app)
 async def app(scope, receive, send):
     # Keep the existing REST API and its Supabase authentication independent of MCP OAuth.
     path = scope.get("path", "")
-    if path.startswith("/api/") or path == "/healthz":
+    if scope["type"] == "websocket" and path == "/api/live":
+        await realtime.serve(scope, receive, send, server.live_user)
+    elif path.startswith("/api/") or path == "/healthz":
         await workspace(scope, receive, send)
     else:
         await remote(scope, receive, send)

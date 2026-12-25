@@ -8,3 +8,4 @@ a2wsgi>=1.10,<2
 mcp==1.30.0
 cryptography>=46
 uvicorn>=0.35
+websockets>=13,<18

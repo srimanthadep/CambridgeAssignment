@@ -301,6 +301,29 @@ header {
   box-shadow: 0 1px 3px #1018280b;
   min-width: 0;
 }
+.skeleton {
+  pointer-events: none;
+}
+.skeleton span {
+  display: block;
+  height: 14px;
+  margin: 14px 0;
+  border-radius: 6px;
+  background: linear-gradient(100deg, var(--quiet) 25%, var(--line) 48%, var(--quiet) 70%);
+  background-size: 240% 100%;
+  animation: loading-sheen 1.6s ease-in-out infinite;
+}
+.skeleton span:first-child { width: 46%; margin-top: 3px; }
+.skeleton span:nth-child(3n) { width: 76%; }
+.skeleton .metrics span:last-child { width: 32%; height: 30px; }
+.skeleton .reports span:not(:first-child) { height: 32px; }
+@keyframes loading-sheen {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton span { animation: none; }
+}
 .metrics,
 .reports,
 .tasks,
