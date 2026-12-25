@@ -670,54 +670,58 @@ function Change({ p, s, date }) {
       : /life|family|retir/i.test(label)
         ? ["purple", CalendarDays]
         : ["green", CalendarClock];
-  const beforeRow =
-    s.before && p.rows.find((x) => x.call.call_id === s.before.call);
   const sameCall = s.before?.call === s.call;
-  const sources = [
-    s.before && [
-      sameCall ? "Earlier in this call" : fmt(beforeRow?.call.date),
-      s.before,
-    ],
-    [fmt(date), s],
-  ].filter(Boolean);
+  const beforeDate = p.rows.find((x) => x.call.call_id === s.before?.call)?.call.date;
+  const now = s.after_value || s.summary;
+  // Long values get smaller type, because a crossed-out paragraph in bold is hard to read. Both sides match.
+  const size = Math.max(now.length, s.before_value?.length || 0) > 32 ? "change-long" : "change-short";
   return (
-    <li className="change">
-      <i className={tone}>
+    <li className="card change">
+      <span className={tone + " pill"}>
         <Icon />
-      </i>
-      <div className="change-main">
-        <span className="change-label">
-          {label}
-          {!s.before && <span className="green pill">New</span>}
-        </span>
-        <b className="change-now">{s.after_value || s.summary}</b>
-        {s.before_value && (
-          <span className="change-was">
-            Was <b>{s.before_value}</b>
-            {s.before && (sameCall ? " earlier in this call" : ` on ${fmt(beforeRow?.call.date)}`)}
-          </span>
+        {label}
+      </span>
+      <div className="change-diff">
+        {s.before && (
+          <>
+            <div className="change-side change-before">
+              <small>Before · {sameCall ? "earlier in this call" : fmt(beforeDate)}</small>
+              {s.before_value ? (
+                <del className={size}>{s.before_value}</del>
+              ) : (
+                <q className="change-long">{s.before.quote}</q>
+              )}
+            </div>
+            <span className="change-arrow">
+              <ArrowRight aria-label="changed to" />
+            </span>
+          </>
         )}
-        {s.after_value && <p>{s.summary}</p>}
-        <details className="evidence">
-          <summary>
-            <MessageSquareQuote />
-            <span>{s.before ? "Compare quotes" : "Show quote"}</span>
-            <ChevronDown className="evidence-chevron" />
-          </summary>
-          {sources.map(([when, source], index) => {
+        <div className="change-side change-after">
+          <small>{s.before ? "Now" : "New"} · {fmt(date)}</small>
+          <b className={size}>{now}</b>
+        </div>
+      </div>
+      {s.after_value && <p>{s.summary}</p>}
+      <details className="evidence">
+        <summary>
+          <MessageSquareQuote />
+          <span>{s.before ? "Compare quotes" : "Show quote"}</span>
+          <ChevronDown className="evidence-chevron" />
+        </summary>
+        <div className="change-quotes">
+          {[s.before, s].filter(Boolean).map((source, index) => {
             const audio = p.rows.find((x) => x.call.call_id === source.call)?.audio;
             return (
               <div className="evidence-body" key={index}>
-                <small>
-                  {when} · Turn {source.turn}
-                </small>
+                <small>{s.before && (index ? "Now · " : "Before · ")}Turn {source.turn}</small>
                 <blockquote>“{source.quote}”</blockquote>
                 {audio && <Clip id={audio} turn={source.turn} />}
               </div>
             );
           })}
-        </details>
-      </div>
+        </div>
+      </details>
     </li>
   );
 }
@@ -737,7 +741,7 @@ function Changes({ p }) {
                 {items.length} {items.length === 1 ? "change" : "changes"}
               </small>
             </div>
-            <ol className="card">
+            <ol>
               {items.map((s, i) => (
                 <Change key={s.turn + "-" + i} p={p} s={s} date={call.date} />
               ))}

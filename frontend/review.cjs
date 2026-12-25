@@ -169,9 +169,9 @@ const { chromium } = require("playwright");
     await click("button.line");
     await click('button:text-is("Changes (2)")');
     const changes = p.locator(".change");
-    if ((await changes.locator(".change-now").allInnerTexts()).join() !== "Restart,Older change")
+    if ((await changes.locator(".change-after b").allInnerTexts()).join() !== "Restart,Older change")
       throw Error("Changes should list the newest call first");
-    await changes.first().getByText("Was Wait on").waitFor();
+    await changes.first().locator("del", { hasText: "Wait" }).waitFor();
     await changes.first().locator("summary").click();
     if ((await changes.first().getByRole("button", { name: "Play clip" }).count()) !== 2)
       throw Error("Both quotes should be playable");
