@@ -47,7 +47,7 @@ mcp = FastMCP(
 read = ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=False)
 write = ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=True)
 change = ToolAnnotations(readOnlyHint=False, destructiveHint=True, openWorldHint=False)
-Model = Literal["qwen", "gemini", "deepseek"]
+Model = Literal["deepseek", "qwen", "gemini"]
 
 
 def api(endpoint, body=None, upload=None):
@@ -161,12 +161,6 @@ def audio_evidence(recording_id: str, turn: int) -> AudioContent:
 
 
 @mcp.tool(annotations=read)
-def analytics():
-    """Read evaluation scores and progress on the synthetic sample dataset."""
-    return api("scores")
-
-
-@mcp.tool(annotations=read)
 def workspace_settings():
     """List available models. Appearance and default model preferences are browser-local."""
     config = api("config")
@@ -179,7 +173,7 @@ def workspace_settings():
 
 
 @mcp.tool(annotations=write)
-def generate_brief(investor_id: str, model: Model = "qwen"):
+def generate_brief(investor_id: str, model: Model = "deepseek"):
     """Send call history to the chosen model and save a new investor brief."""
     api("brief", {"id": investor_id, "version": model})
     return investor_brief(investor_id)
@@ -191,7 +185,7 @@ def add_transcript(
     investor_name: str,
     call_date: str,
     investor_id: str = "",
-    model: Model = "qwen",
+    model: Model = "deepseek",
 ):
     """Save a call. Use YYYY-MM-DD and one speaker per line. Omit investor_id for a new investor."""
     return api(
@@ -213,7 +207,7 @@ def upload_call_file(
     investor_name: str,
     call_date: str,
     investor_id: str = "",
-    model: Model = "qwen",
+    model: Model = "deepseek",
 ):
     """Import a base64 call JSON or recording. Audio uses Groq. Review detected amounts before confirmation."""
     raw = base64.b64decode(content_base64, validate=True)
@@ -285,19 +279,13 @@ def delete_record(
 
 
 @mcp.tool(annotations=write)
-def run_evaluation(model: Model):
-    """Start the synthetic evaluation. Uses model quota."""
-    return api("scores", {"version": model})
-
-
-@mcp.tool(annotations=write)
 def import_samples():
     """Load ten synthetic sample calls into an empty account."""
     return api("samples", {})
 
 
 @mcp.tool(annotations=write)
-def reprocess_call(call_id: str, model: Model = "qwen"):
+def reprocess_call(call_id: str, model: Model = "deepseek"):
     """Generate a summary for a legacy call that requires reprocessing."""
     return api("reprocess", {"call": call_id, "version": model})
 

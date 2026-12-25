@@ -1,5 +1,5 @@
 from contextlib import closing
-import unittest, io, os, tempfile, wave, json, sqlite3
+import base64, unittest, io, os, tempfile, wave, json, sqlite3
 import time
 from copy import deepcopy
 from unittest.mock import patch, Mock
@@ -72,6 +72,7 @@ class Checks(unittest.TestCase):
         dbpath = folder / "test.db"
         with closing(sqlite3.connect(dbpath)) as db, db:
             db.execute("create table calls(id text primary key,data text)")
+            db.execute("create table briefs(id text primary key,data text)")
         context = patch.multiple(server, url="", runtime=folder, dbpath=dbpath)
         context.start()
         self.addCleanup(context.stop)
@@ -204,7 +205,7 @@ class Checks(unittest.TestCase):
                 self.assertEqual(post("reprocess", version="qwen"), 200)
             saved = next(r for r in server.records() if r["call"]["call_id"] == "L1")
             self.assertEqual(saved["done"], done)
-            server.put(before, True)
+            server.put(before, update=True)
 
     def test_model_brief(self):
         r = server.samples[0]
@@ -308,84 +309,139 @@ class Checks(unittest.TestCase):
                     alias_payload["changes"][0][field] = original
             generate_brief([c1, c2], "deepseek")
 
-    @patch.dict(os.environ, GROQ_API_KEY="fixture")
-    def test_second_upload_auto_compares_changes(self):
-        brief_calls = []
+    def test_changes_are_compared_once_per_new_call(self):
+        prompts, broken = [], []
 
         def fake_model(prompt, version, check, output_schema=None):
             if "Current call: " in prompt:
                 return check(upload_fixture(prompt))
-            brief_calls.append(prompt)
-            data = json.loads(prompt.split("Data: ", 1)[1])
-            c1_id = data["calls"][0]["id"]
-            c2_id = data["calls"][1]["id"]
-            return check(
-                dict(
-                    overview=[dict(summary="Goal revised", evidence=dict(call=c2_id, turn=1, quote="Now I need thirty lakh."))],
-                    changes=[
-                        dict(
-                            label="Goal amount",
-                            summary="Budget increased",
-                            before_value="₹17,00,000",
-                            after_value="₹30,00,000",
-                            evidence=dict(call=c2_id, turn=1, quote="Now I need thirty lakh."),
-                            before=dict(call=c1_id, turn=1, quote="I need 17 lakh."),
-                        )
-                    ],
-                    current=[],
-                    task_updates=[],
-                )
-            )
+            prompts.append(prompt)
+            if broken:
+                raise broken.pop()
+            calls = json.loads(prompt.split("Data: ", 1)[1])["calls"]
+            cite = lambda c: dict(call=c["id"], turn=1, quote=c["turns"][0]["text"])
+            return check(dict(
+                overview=[dict(summary="Call", evidence=cite(c)) for c in calls],
+                changes=[dict(summary="Budget changed", evidence=cite(b), before=cite(a)) for a, b in zip(calls, calls[1:])],
+                current=["S1"], task_updates=[],
+            ))
+
+        def upload(date, words, **more):
+            saved = self.http.post("/api/upload", headers=self.headers, data=dict(
+                name="Auto Compare", date=date, version="deepseek",
+                file=(io.BytesIO(f"Investor: {words}\nCounsellor: Call soon.".encode()), "c.txt"), **more))
+            self.assertEqual(saved.status_code, 200, saved.json)
+            return saved.json
+
+        def person():
+            for _ in range(200):
+                found = next(p for p in self.http.get("/api/data").json if p["id"] == iid)
+                if not found["comparing"]:
+                    return found
+                time.sleep(0.02)
+            self.fail("The comparison never finished")
+
+        def manage(**body):
+            self.assertEqual(self.http.post("/api/manage", headers=self.headers, json=body).status_code, 200)
 
         with patch("engine.model_json", side_effect=fake_model):
-            first = self.http.post(
-                "/api/upload",
-                headers=self.headers,
-                data=dict(
-                    name="Auto Compare",
-                    date="2027-01-01",
-                    version="qwen",
-                    file=(io.BytesIO(b"Investor: I need 17 lakh.\nCounsellor: Call soon."), "c1.txt"),
-                ),
-            )
-            self.assertEqual(first.status_code, 200, first.json)
-            self.assertEqual(len(brief_calls), 0)
-            iid = first.json["id"]
+            first = upload("2027-01-01", "I need 17 lakh.")
+            iid = first["id"]
+            self.assertFalse(person()["brief_ready"])
+            self.assertEqual(len(prompts), 0)
+            # The first answer is unusable, so the server asks again by itself.
+            broken.append(ValueError("Model failed validation twice."))
+            upload("2027-02-01", "Now thirty lakh.", id=iid)
+            self.assertEqual((len(person()["changes"]), len(prompts)), (1, 2))
+            # Reading and editing never start another comparison.
+            manage(action="rename_investor", id=iid, name="Renamed")
+            self.assertFalse(person()["brief_outdated"])
+            signal = person()["rows"][0]["result"]["signals"][0]
+            manage(action="edit_signal", call=first["call"], signal_id=signal["id"], signal=dict(signal, amount_inr=5))
+            edited = person()
+            self.assertEqual((len(edited["changes"]), edited["brief_outdated"], len(prompts)), (1, True, 2))
+            self.assertEqual(edited["current"][0]["amount_inr"], 5)
+            # A new call replaces the saved comparison.
+            upload("2027-03-01", "Back to fifteen lakhs.", id=iid)
+            latest = person()
+            self.assertEqual((len(latest["changes"]), latest["brief_outdated"], len(prompts)), (2, False, 3))
+            # Deleting a call removes what cites it from storage too.
+            manage(action="delete_call", call=first["call"])
+            self.assertEqual((len(person()["changes"]), len(person()["overview"]), len(prompts)), (1, 2, 3))
+            self.assertNotIn(first["call"], json.dumps(server.saved_briefs({})[iid]["value"]))
+            # Two calls saved close together: the second waits, then the result covers both.
+            with server.app.test_request_context():
+                server.g.user = "local"
+                turn = server.compare_lock(iid)
+            turn.acquire()
+            upload("2027-04-01", "Now thirty lakh.", id=iid)
+            self.assertTrue(next(p for p in self.http.get("/api/data").json if p["id"] == iid)["comparing"])
+            turn.release()
+            for _ in range(200):
+                if len(server.saved_briefs({})[iid]["calls"]) == 3 and len(prompts) == 4:
+                    break
+                time.sleep(0.02)
+            self.assertEqual(len(person()["changes"]), 2)
+            manage(action="delete_investor", id=iid)
+            self.assertEqual(server.saved_briefs({}), {})
 
-            second = self.http.post(
-                "/api/upload",
-                headers=self.headers,
-                data=dict(
-                    id=iid,
-                    name="Auto Compare",
-                    date="2027-02-01",
-                    version="qwen",
-                    file=(io.BytesIO(b"Investor: Now I need thirty lakh.\nCounsellor: Noted."), "c2.txt"),
-                ),
-            )
-            self.assertEqual(second.status_code, 200, second.json)
-            self.assertEqual(len(brief_calls), 1)
-            person = next(p for p in self.http.get("/api/data").json if p["id"] == iid)
-            self.assertTrue(person["brief_ready"])
-            self.assertEqual(person["changes"][0]["before_value"], "₹17,00,000")
-            self.assertEqual(person["changes"][0]["after_value"], "₹30,00,000")
-            cached = self.http.post(
-                "/api/brief",
-                headers=self.headers,
-                json=dict(id=iid, version="qwen", auto=True),
-            )
-            self.assertEqual(cached.status_code, 200)
-            self.assertTrue(cached.json["cached"])
-            self.assertEqual(len(brief_calls), 1)
+    def test_deletes_stay_deleted(self):
+        def manage(**body):
+            return self.http.post("/api/manage", headers=self.headers, json=body).status_code
+        ids = lambda: {r["call"]["call_id"] for p in self.http.get("/api/data").json for r in p["rows"]}
+        everyone = ids()
+        # A blank ID must match nothing, never everything.
+        for action in ("delete_call", "delete_investor"):
+            self.assertEqual(manage(action=action, call="", id=""), 404)
+        self.assertEqual(ids(), everyone)
+        self.assertEqual(manage(action="delete_call", call="C01"), 200)
+        self.assertEqual(ids(), everyone - {"C01"})
+        self.assertEqual(manage(action="delete_call", call="C01"), 404)
+        vikram = {r["call"]["call_id"] for r in server.samples if r["call"]["investor_id"] == "INV-05"}
+        self.assertEqual(manage(action="delete_investor", id="INV-05"), 200)
+        self.assertEqual(ids(), everyone - {"C01"} - vikram)
+        server.put(deepcopy(server.sample_by_id["C01"]))
+        self.assertEqual(ids(), everyone - vikram)
+        # A rejected edit must not leak into the shared samples.
+        signal = server.sample_by_id["C02"]["result"]["signals"][0]
+        self.assertEqual(manage(action="edit_signal", call="C02", signal_id=signal["id"],
+                                signal=dict(signal, summary="Changed", evidence=dict(turn=1, quote="Not said"))), 400)
+        self.assertNotIn("Changed", json.dumps(self.http.get("/api/data").json))
+
+    def test_supabase_round_trips_are_saved(self):
+        store = server.Artifacts(self.temp.name, "owner", "https://example.test", "key")
+        with patch("artifacts.supabase") as web:
+            store.delete([str(n) for n in range(1500)])
+            self.assertEqual(web.delete.call_count, 2)
+        token = lambda exp: "Bearer x." + base64.urlsafe_b64encode(json.dumps({"exp": exp}).encode()).decode().rstrip("=") + ".y"
+        user = Mock(ok=True, json=lambda: dict(id="00000000-0000-0000-0000-000000000001", app_metadata=dict(username="a")))
+        with patch.object(server, "url", "https://example.test"), patch("server.supabase") as web, server.app.test_request_context():
+            web.get.return_value = user
+            server.g.headers = {}
+            for exp, calls in ((time.time() + 900, 1), (time.time() - 1, 2)):
+                web.get.reset_mock()
+                for _ in range(2):
+                    server.signed_in_user(token(exp))
+                self.assertEqual(web.get.call_count, calls)
+            web.get.return_value = Mock(ok=False)
+            with self.assertRaises(server.HTTPException):
+                server.signed_in_user(token(time.time() + 901))
 
     def test_amount_review_requires_a_money_cue(self):
         record = dict(call=dict(turns=[
             dict(turn=9, text="Good. Shall we begin with a monthly amount?"),
             dict(turn=10, text="I can invest fifteen lakhs."),
             dict(turn=11, text="It was ... lakhs."),
+            dict(turn=12, text="I'll show you what the difference is in rupees."),
+            dict(turn=13, text="So, roughly a crore from your side."),
+            dict(turn=14, text="It was ... rupees."),
+            dict(turn=15, text="Tell me the figure in lakhs."),
+            dict(turn=16, text="Three quarters of a crore."),
         ]), result=dict(signals=[]))
         reviews = server.review_items(record)
-        self.assertEqual([a["turn"] for a in reviews], [10, 11])
+        self.assertEqual([a["turn"] for a in reviews], [10, 11, 13, 14, 16])
+        self.assertEqual(reviews[2]["choices"], [10000000])
+        self.assertEqual([r["label"] for r in reviews[3:]], ["Unclear", "Unclear"])
         self.assertEqual(reviews[0]["choices"], [1500000, 5000000])
         self.assertEqual(reviews[1]["label"], "Unclear")
 
@@ -407,6 +463,8 @@ class Checks(unittest.TestCase):
 
     def test_rupees(self):
         self.assertEqual(amounts("one crore fifty lakh")[0][0], 15000000)
+        self.assertEqual([v[0] for v in amounts("half a crore, or a lakh")], [5000000, 100000])
+        self.assertEqual(amounts("a crore and a half, not a rupee more"), [])
         self.assertEqual(
             [
                 v[0]

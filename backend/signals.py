@@ -33,8 +33,10 @@ units = dict(
     rupee=1,
     rs=1,
 )
+# "a crore" and "half a crore" are amounts; "quarter of a crore" and "a crore and a half" are left for review.
+article = r"(?:half an?|(?<!of )(?<!half )an?)(?=\s+(?:lakh|lac|crore)s?\b(?!\s+and\s+(?:a\s+)?(?:half|quarter)))"
 money = re.compile(
-    rf"(?<!\w)(?:₹\s*|rs\.?\s*|inr\s*)?({num})\s*({'|'.join(units)})s?\b|(?:₹|rs\.?|inr)\s*({num})\b|\b(\d{{1,3}}(?:,\d{{2,3}})+|\d{{5,}})\b",
+    rf"(?<!\w)(?:₹\s*|rs\.?\s*|inr\s*)?({num}|{article})\s*({'|'.join(units)})s?\b|(?:₹|rs\.?|inr)\s*({num})\b|\b(\d{{1,3}}(?:,\d{{2,3}})+|\d{{5,}})\b",
     re.I,
 )
 
@@ -43,6 +45,8 @@ def number(s):
     s = s.lower().replace(",", "")
     if s[0].isdigit():
         return Decimal(s)
+    if s in ("a", "an", "half a", "half an"):
+        return Decimal("0.5" if s.startswith("half") else 1)
     return (
         Decimal(hindi[s])
         if s in hindi

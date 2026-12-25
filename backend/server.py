@@ -1,7 +1,11 @@
+from base64 import urlsafe_b64decode
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
+from copy import deepcopy
+from functools import wraps
 from io import BytesIO
 from tempfile import TemporaryDirectory
-from artifacts import Artifacts
+from artifacts import Artifacts, supabase
 from realtime import publish
 from engine import *
 import hashlib, sqlite3, subprocess, wave, uuid, threading, time
@@ -40,13 +44,47 @@ sample_by_id = {r["call"]["call_id"]: r for r in samples}
 dbpath = runtime / "calls.db"
 with closing(sqlite3.connect(dbpath)) as db, db:
     db.execute("create table if not exists calls(id text primary key,data text)")
-jobs = {}
+    db.execute("create table if not exists briefs(id text primary key,data text)")
 lock = threading.Lock()
-for v in models:
-    cache = runtime / ("llm-" + v + ".json")
-    if cache.exists():
-        jobs[v] = json.loads(cache.read_text())
+write_locks = {}
+sessions = {}
+compare_locks = {}
+readers = ThreadPoolExecutor(8)
 
+
+def signed_in_user(authorization):
+    """Supabase confirms a token, then it is trusted for up to a minute so each request skips that round trip."""
+    key = hashlib.sha256(authorization.encode()).digest()
+    known = sessions.get(key)
+    if known and known[1] > time.time():
+        return known[0]
+    r = supabase.get(url + "/auth/v1/user", headers=g.headers, timeout=15)
+    if not r.ok:
+        abort(401)
+    user = r.json()
+    if not user.get("app_metadata", {}).get("username"):
+        abort(401)
+    owner = str(uuid.UUID(user["id"]))
+    try:
+        payload = authorization.split(".")[1]
+        expires = json.loads(urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))["exp"]
+    except (IndexError, KeyError, TypeError, ValueError):
+        return owner
+    if len(sessions) > 1000:
+        sessions.clear()
+    sessions[key] = owner, min(expires, time.time() + 60)
+    return owner
+
+
+def one_write_at_a_time(view):
+    """Edits read a call, change it and write it back, so two at once could lose one."""
+    @wraps(view)
+    def wrapped():
+        with lock:
+            turn = write_locks.setdefault(g.user, threading.Lock())
+        with turn:
+            return view()
+    return wrapped
 
 @app.before_request
 def auth():
@@ -75,13 +113,7 @@ def auth():
             "apikey": anon,
             "Authorization": request.headers.get("Authorization", ""),
         }
-        r = requests.get(url + "/auth/v1/user", headers=g.headers, timeout=15)
-        if not r.ok:
-            abort(401)
-        user = r.json()
-        if not user.get("app_metadata", {}).get("username"):
-            abort(401)
-        g.user = str(uuid.UUID(user["id"]))
+        g.user = signed_in_user(g.headers["Authorization"])
 
 
 def live_user(token, origin):
@@ -130,26 +162,29 @@ def errors(e):
         and not isinstance(e, (requests.RequestException, UnicodeError))
         else "Check input format, service connection and configuration."
     )
-    return jsonify(error=msg[:250]), 400
+    # 502 tells the browser a retry may help.
+    return jsonify(error=msg[:250]), 502 if isinstance(e, requests.RequestException) else 400
 
 
-def records():
+def records(call_id=None):
     if url:
         return [
             with_ids(x["data"])
             for x in provider(
-                requests.get(
-                    url + "/rest/v1/recall_calls?select=data",
+                supabase.get(
+                    url + "/rest/v1/recall_calls",
+                    params={"select": "data", **({} if call_id is None else {"call_id": "eq." + call_id})},
                     headers=g.headers,
                     timeout=20,
                 )
             )
         ]
     with closing(sqlite3.connect(dbpath)) as db, db:
-        return [
-            *samples,
-            *[with_ids(json.loads(x[0])) for x in db.execute("select data from calls") if x[0]],
-        ]
+        saved = dict(db.execute("select id, data from calls"))
+    # A deleted sample keeps an empty row, so it does not come back.
+    found = [r for r in deepcopy(samples) if r["call"]["call_id"] not in saved]
+    found += [with_ids(json.loads(x)) for x in saved.values() if x]
+    return [r for r in found if call_id in (None, r["call"]["call_id"])]
 
 
 def display_call(row):
@@ -163,7 +198,7 @@ def display_call(row):
             if signal["id"] in row["done"] and signal["type"] == "follow_up"
         }
         return {
-            **sample,
+            **deepcopy(sample),
             "done": [
                 signal["id"]
                 for signal in sample["result"]["signals"]
@@ -178,41 +213,72 @@ def display_call(row):
     }
 
 
-def rows():
-    return [
-        display_call(r) for r in {x["call"]["call_id"]: x for x in records()}.values()
-    ]
+def rows(call_id=None):
+    return [display_call(r) for r in records(call_id)]
 
 
 def artifacts():
     return Artifacts(runtime, g.user, url, service_key)
 
 
-def brief_path(history):
+def saved_briefs(headers, investor_id=None):
+    if url:
+        found = provider(
+            supabase.get(
+                url + "/rest/v1/recall_briefs",
+                params={"select": "investor_id,data", **({} if investor_id is None else {"investor_id": "eq." + investor_id})},
+                headers=headers,
+                timeout=20,
+            )
+        )
+        return {x["investor_id"]: x["data"] for x in found}
+    with closing(sqlite3.connect(dbpath)) as db, db:
+        found = dict(db.execute("select id, data from briefs"))
+    return {k: json.loads(v) for k, v in found.items() if investor_id in (None, k)}
+
+
+def save_brief(investor_id, brief):
+    if url:
+        endpoint = url + "/rest/v1/recall_briefs"
+        if brief is None:
+            res = supabase.delete(endpoint, headers=g.headers, params={"investor_id": "eq." + investor_id}, timeout=20)
+        else:
+            res = supabase.post(endpoint, headers={**g.headers, "Prefer": "resolution=merge-duplicates"},
+                                json={"investor_id": investor_id, "data": brief}, timeout=20)
+        res.raise_for_status()
+        return
+    with closing(sqlite3.connect(dbpath)) as db, db:
+        if brief is None:
+            db.execute("delete from briefs where id=?", (investor_id,))
+        else:
+            db.execute("insert or replace into briefs values(?,?)", (investor_id, json.dumps(brief)))
+
+
+def revision(history):
+    """Changes when someone edits what a brief was written from."""
     source = [
-        {k: r[k] for k in ("call", "result", "version", "reviews")} for r in history
+        (r["call"]["call_id"], r["call"]["date"], r["result"]["signals"], [e.get("confirmed") for e in r["reviews"]])
+        for r in history
     ]
-    revision = hashlib.sha256(
-        json.dumps({"v": 3, "calls": source}, sort_keys=True).encode()
-    ).hexdigest()
-    return f"briefs/{revision}.json"
+    return hashlib.sha256(json.dumps(source, sort_keys=True).encode()).hexdigest()
 
 
-def saved_brief(history):
-    content = artifacts().read(brief_path(history))
-    return validate_brief(history, json.loads(content)) if content is not None else None
+def usable_brief(history, saved):
+    """A saved brief lasts through edits and deletions. Only a call it has not seen replaces it."""
+    if not saved or {r["call"]["call_id"] for r in history} - set(saved["calls"]):
+        return None
+    return still_valid(history, saved["value"])
 
 
-def put(r, update=False):
-    cid = r["call"]["call_id"]
+def put(*changed, update=False):
     if url:
         headers = {**g.headers, "Prefer": "return=minimal"}
         if update:
             headers["Prefer"] += ",resolution=merge-duplicates"
-        res = requests.post(
+        res = supabase.post(
             url + "/rest/v1/recall_calls",
             headers=headers,
-            json={"call_id": cid, "data": r},
+            json=[{"call_id": r["call"]["call_id"], "data": r} for r in changed],
             timeout=20,
         )
         if not res.ok:
@@ -221,11 +287,29 @@ def put(r, update=False):
             )
     else:
         with closing(sqlite3.connect(dbpath)) as db, db:
-            db.execute(
-                ("insert or replace" if update else "insert")
-                + " into calls values(?,?)",
-                (cid, json.dumps(r)),
-            )
+            for r in changed:
+                cid = r["call"]["call_id"]
+                db.execute("delete from calls where id=? and data is null", (cid,))
+                db.execute(
+                    ("insert or replace" if update else "insert")
+                    + " into calls values(?,?)",
+                    (cid, json.dumps(r)),
+                )
+
+
+def remove(call_ids):
+    if url:
+        for start in range(0, len(call_ids), 100):
+            batch = ",".join(f'"{cid}"' for cid in call_ids[start : start + 100])
+            supabase.delete(url + "/rest/v1/recall_calls", headers=g.headers,
+                            params={"call_id": f"in.({batch})"}, timeout=20).raise_for_status()
+        return
+    with closing(sqlite3.connect(dbpath)) as db, db:
+        for cid in call_ids:
+            if cid in sample_by_id:
+                db.execute("insert or replace into calls values(?,null)", (cid,))
+            else:
+                db.execute("delete from calls where id=?", (cid,))
 
 
 @app.get("/api/config")
@@ -256,7 +340,7 @@ def login():
     if not re.fullmatch(r"[a-z0-9_]{3,32}", username) or not 1 <= len(password) <= 1024:
         return jsonify(error=invalid[0]), invalid[1]
     matches = provider(
-        requests.get(
+        supabase.get(
             url + "/rest/v1/cambridge_usernames",
             headers={"apikey": service_key, "Authorization": "Bearer " + service_key},
             params={
@@ -269,7 +353,7 @@ def login():
     )
     if not matches:
         return jsonify(error=invalid[0]), invalid[1]
-    response = requests.post(
+    response = supabase.post(
         url + "/auth/v1/token",
         headers={"apikey": anon},
         params={"grant_type": "password"},
@@ -296,15 +380,19 @@ def login():
 
 @app.get("/api/data")
 def data():
-    return jsonify(grouped(rows(), saved_brief))
+    pending = readers.submit(saved_briefs, getattr(g, "headers", {}))
+    available = rows()
+    briefs = pending.result()
+    people = grouped(available, lambda h: usable_brief(h, briefs.get(h[0]["call"]["investor_id"])))
+    for p in people:
+        p["comparing"] = compare_lock(p["id"]).locked()
+        p["brief_outdated"] = p["brief_ready"] and briefs[p["id"]]["revision"] != revision(p["rows"])
+    return jsonify(people)
 
 
-MODEL_KEYS = {
-    "gemini": "GEMINI_API_KEY",
-    "qwen": "GROQ_API_KEY",
-    "deepseek": "DEEPSEEK_API_KEY",
-}
-brief_inflight = set()
+def compare_lock(investor_id):
+    with lock:
+        return compare_locks.setdefault((g.user, investor_id), threading.Lock())
 
 
 def investor_history(investor_id):
@@ -314,50 +402,46 @@ def investor_history(investor_id):
     )
 
 
-def ensure_brief(investor_id, version, *, auto=False, progress=None):
+def compare_calls(investor_id, version, auto=False):
+    """Write and save the brief, which holds the changes between calls. Hold compare_lock while calling."""
     history = investor_history(investor_id)
-    if not history:
-        return None
-    if auto and len(history) < 2:
-        return False
-    if version not in models or not os.getenv(MODEL_KEYS[version]):
-        if auto:
-            return False
-        raise RuntimeError(f"Configure {version} in .env and restart.")
-    path = brief_path(history)
-    if auto and saved_brief(history) is not None:
-        return True
-    key = (g.user, path)
-    with lock:
-        if key in brief_inflight:
-            return "pending"
-        brief_inflight.add(key)
-    try:
-        if progress:
-            progress("Comparing with previous calls")
-        generated = generate_brief(history, version)
-        artifacts().write_json(path, generated)
-        return True
-    finally:
-        with lock:
-            brief_inflight.discard(key)
-
-
-def schedule_auto_brief(investor_id, version):
-    history = investor_history(investor_id)
-    if len(history) < 2 or version not in models or not os.getenv(MODEL_KEYS[version]):
+    if auto and (
+        len(history) < 2
+        or usable_brief(history, saved_briefs(getattr(g, "headers", {}), investor_id).get(investor_id)) is not None
+    ):
         return
-    owner = g.user
-    headers = dict(getattr(g, "headers", {}))
+    try:
+        value = generate_brief(history, version)
+    except (ValueError, requests.RequestException):
+        if not auto:
+            raise
+        value = generate_brief(history, version)  # Nobody is watching to press the button again.
+    # Calls deleted while the model was writing must not come back through the brief.
+    left = investor_history(investor_id)
+    if left:
+        save_brief(investor_id, dict(
+            calls=[r["call"]["call_id"] for r in history], revision=revision(history), value=still_valid(left, value)
+        ))
+
+
+def compare_in_background(investor_id, version):
+    owner, headers = g.user, dict(getattr(g, "headers", {}))
+    turn = compare_lock(investor_id)
+    # Taken here so the next page load already shows the comparison as running.
+    held = turn.acquire(blocking=False)
 
     def worker():
         with app.app_context():
             g.user, g.headers = owner, headers
+            if not held:
+                turn.acquire()  # An earlier comparison has not seen this call.
             try:
-                if ensure_brief(investor_id, version, auto=True) is True:
-                    publish(owner, "workspace")
+                compare_calls(investor_id, version, auto=True)
             except Exception as exc:
-                app.logger.warning("Auto-brief failed for %s: %s", investor_id, exc)
+                app.logger.warning("Comparison failed for %s: %s", investor_id, exc)
+            finally:
+                turn.release()
+                publish(owner, "workspace")
 
     threading.Thread(target=worker, daemon=True).start()
 
@@ -365,16 +449,17 @@ def schedule_auto_brief(investor_id, version):
 @app.post("/api/brief")
 def create_brief():
     body = request.json
-    history = investor_history(body["id"])
-    if not history:
+    if not investor_history(body["id"]):
         abort(404)
     if body["version"] not in models:
         abort(400)
-    if body.get("auto") and saved_brief(history) is not None:
-        return jsonify(ok=True, cached=True)
-    outcome = ensure_brief(body["id"], body["version"], auto=bool(body.get("auto")))
-    if outcome == "pending":
+    turn = compare_lock(body["id"])
+    if not turn.acquire(blocking=False):
         return jsonify(ok=True, pending=True)
+    try:
+        compare_calls(body["id"], body["version"])
+    finally:
+        turn.release()
     return jsonify(ok=True)
 
 
@@ -382,7 +467,7 @@ def create_brief():
 def load_samples():
     if not url or rows():
         abort(409)
-    response = requests.post(
+    response = supabase.post(
         url + "/rest/v1/recall_calls",
         headers=g.headers,
         json=[{"call_id": r["call"]["call_id"], "data": r} for r in samples],
@@ -393,9 +478,10 @@ def load_samples():
 
 
 @app.post("/api/done")
+@one_write_at_a_time
 def done():
     j = request.json
-    r = next((r for r in rows() if r["call"]["call_id"] == j["call"]), None)
+    r = next(iter(rows(str(j["call"]))), None)
     signal = next((s for s in r["result"]["signals"] if s["id"] == j["id"]), None) if r else None
     if signal is None:
         abort(404, "This promise has changed. Refresh and try again.")
@@ -404,47 +490,44 @@ def done():
     r["done"] = [i for i in r["done"] if i != signal["id"]]
     if j["done"]:
         r["done"].append(signal["id"])
-    put(r, True)
+    put(r, update=True)
     return jsonify(ok=True)
 
 
 @app.post("/api/manage")
+@one_write_at_a_time
 def manage():
     body = request.json
     action = body["action"]
-    available = rows()
+    if action in ("rename_investor", "delete_investor"):
+        affected = [r for r in rows() if r["call"]["investor_id"] == body["id"]]
+    else:
+        affected = rows(str(body["call"]))
+    if not affected:
+        abort(404)
     if action == "rename_investor":
         name = body["name"].strip()
         if not name or len(name) > 150:
             raise ValueError("Enter an investor name.")
-        affected = [r for r in available if r["call"]["investor_id"] == body["id"]]
-        if not affected:
-            abort(404)
         for row in affected:
             row["call"]["investor_name"] = name
-            put(row, True)
+        put(*affected, update=True)
         return jsonify(ok=True)
-    if action == "delete_investor":
-        affected = [r for r in available if r["call"]["investor_id"] == body["id"]]
-        if not affected:
-            abort(404)
-    else:
-        affected = [r for r in available if r["call"]["call_id"] == body["call"]]
-        if not affected:
-            abort(404)
     if action in ("delete_investor", "delete_call"):
+        files = []
         for row in affected:
             if row.get("audio"):
                 key = str(uuid.UUID(row["audio"]))
                 clips = [f'{key}/{turn["turn"]}.wav' for turn in row["call"]["turns"]]
-                artifacts().delete(clips + [f"{key}/amounts.json", f"{key}/pending.json"])
-            if url:
-                response = requests.delete(url + "/rest/v1/recall_calls", headers=g.headers,
-                                           params={"call_id": "eq." + row["call"]["call_id"]}, timeout=20)
-                response.raise_for_status()
-            else:
-                with closing(sqlite3.connect(dbpath)) as db, db:
-                    db.execute("delete from calls where id=?", (row["call"]["call_id"],))
+                files += clips + [f"{key}/amounts.json", f"{key}/pending.json"]
+        if files:
+            artifacts().delete(files)
+        investor_id, gone = affected[0]["call"]["investor_id"], {r["call"]["call_id"] for r in affected}
+        left = [r for r in investor_history(investor_id) if r["call"]["call_id"] not in gone]
+        brief = saved_briefs(getattr(g, "headers", {}), investor_id).get(investor_id)
+        if brief:
+            save_brief(investor_id, dict(brief, value=still_valid(left, brief["value"])) if left else None)
+        remove([row["call"]["call_id"] for row in affected])
         return jsonify(ok=True)
     row = affected[0]
     if action == "edit_call":
@@ -465,7 +548,7 @@ def manage():
         verify(row["call"], row["result"])
     else:
         abort(400)
-    put(row, True)
+    put(row, update=True)
     return jsonify(ok=True)
 
 
@@ -473,7 +556,7 @@ def manage():
 def reprocess():
     body = request.json
     existing = next(
-        (r for r in records() if r["call"]["call_id"] == body["call"]), None
+        iter(records(str(body["call"]))), None
     )
     if existing is None:
         abort(404)
@@ -514,7 +597,7 @@ def reprocess():
         for i in indices:
             fresh[i]["amount_inr"] = review.get("confirmed")
     verify(call, replacement["result"])
-    put(replacement, True)
+    put(replacement, update=True)
     return jsonify(ok=True)
 
 
@@ -620,8 +703,9 @@ def review_items(r):
         for _, a in linked:
             if a not in [v[0] for v in vals]:
                 vals.append((a, "Extracted value", 1))
+        # "in rupees" names a unit, not an amount; "... rupees" is a number the transcript lost.
         if not vals and re.search(
-            r"(?i)\b(lakhs?|lacs?|crores?|rupees?|thousand|INR)\b|₹", t["text"]
+            r"(?i)(?<!\bin )\b(lakhs?|lacs?|crores?|thousand|INR)\b|₹|(?:\.\.|…)\s*rupees?\b", t["text"]
         ):
             vals = [(None, "Unclear", 1)]
         used = set()
@@ -822,10 +906,7 @@ def process_upload(folder, file, f, progress=lambda stage: None, job_id=None):
         )
     progress("Saving call")
     put(r)
-    try:
-        ensure_brief(c["investor_id"], f["version"], auto=True, progress=progress)
-    except Exception as exc:
-        app.logger.warning("Auto-brief failed for %s: %s", c["investor_id"], exc)
+    compare_in_background(c["investor_id"], f["version"])
     return jsonify(id=c["investor_id"], call=c["call_id"])
 
 
@@ -871,7 +952,7 @@ def confirm():
             s["amount_inr"] = v
     verify(r["call"], r["result"])
     existing = next(
-        (row for row in records() if row["call"]["call_id"] == r["call"]["call_id"]),
+        iter(records(r["call"]["call_id"])),
         None,
     )
     if existing is not None and existing != r:
@@ -883,73 +964,8 @@ def confirm():
     with lock:
         if key in upload_jobs and upload_jobs[key]["owner"] == g.user:
             del upload_jobs[key]
-    schedule_auto_brief(r["call"]["investor_id"], r["version"])
+    compare_in_background(r["call"]["investor_id"], r["version"])
     return jsonify(id=r["call"]["investor_id"])
-
-
-def evaluate(v):
-    checkpoint = runtime / ("llm-" + v + "-partial.json")
-    try:
-        results = []
-        calls = read_folder(ROOT / "transcripts")
-        if checkpoint.exists():
-            cached = json.loads(checkpoint.read_text(encoding="utf8"))
-            if all(
-                r["model"] == models[v] and r["call"] == c
-                for r, c in zip(cached, calls)
-            ):
-                for r in cached:
-                    verify(r["call"], r["result"])
-                results = cached
-        for c in calls[len(results) :]:
-            jobs[v] = {"progress": len(results)}
-            publish(None, "scores")
-            if results:
-                time.sleep(25 if v == "qwen" else 14 if v == "gemini" else 1)
-            results.append(
-                extract(
-                    c,
-                    [
-                        r
-                        for r in results
-                        if r["call"]["investor_id"] == c["investor_id"]
-                    ],
-                    v,
-                )
-            )
-            save(checkpoint, results)
-        jobs[v] = dict(**score(results), model=models[v])
-        save(runtime / ("llm-" + v + ".json"), jobs[v])
-        checkpoint.unlink(missing_ok=True)
-    except Exception as e:
-        jobs[v] = {
-            "error": (
-                str(e)
-                if isinstance(e, RuntimeError)
-                else "Extraction failed. Check provider and retry."
-            )
-        }
-
-
-    finally:
-        publish(None, "scores")
-
-
-@app.route("/api/scores", methods=["GET", "POST"])
-def scores():
-    for name in models:
-        cache = runtime / ("llm-" + name + ".json")
-        if name not in jobs and cache.exists():
-            jobs[name] = json.loads(cache.read_text())
-    if request.method == "POST":
-        v = request.json["version"]
-        if v not in models:
-            abort(400)
-        with lock:
-            if "progress" not in jobs.get(v, {}):
-                jobs[v] = {"progress": 0}
-                threading.Thread(target=evaluate, args=(v,), daemon=True).start()
-    return jsonify(jobs)
 
 
 @app.route("/")

@@ -484,6 +484,27 @@ def validate_brief(rows, value):
     return value
 
 
+def still_valid(rows, value):
+    """Drop the parts of a saved brief whose call or signal has since been deleted."""
+    calls = {r["call"]["call_id"] for r in rows}
+    signals = signal_items(rows)
+
+    def cited(item):
+        return all(e["call"] in calls for e in (item["evidence"], item.get("before")) if e)
+
+    return dict(
+        overview=[s for s in value["overview"] if cited(s)],
+        changes=[s for s in value["changes"] if cited(s)],
+        current=[
+            s for s in value["current"]
+            if signals.get((s["call"], s["id"]), {"type": "follow_up"})["type"] != "follow_up"
+        ],
+        task_updates=[
+            s for s in value["task_updates"] if (s["call"], s["id"]) in signals and cited(s)
+        ],
+    )
+
+
 def generate_brief(rows, version):
     items = signal_items(rows)
     call_map = {f"call_{i}": r["call"]["call_id"] for i, r in enumerate(rows, 1)}
@@ -774,7 +795,7 @@ if __name__ == "__main__":
 
     p = argparse.ArgumentParser()
     p.add_argument("folder")
-    p.add_argument("--version", choices=models, default="qwen")
+    p.add_argument("--version", choices=models, default="deepseek")
     p.add_argument("--out", default="output")
     args = p.parse_args()
     run(args.folder, args.version, args.out)

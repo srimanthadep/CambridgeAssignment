@@ -284,7 +284,7 @@ async def consent(request: Request):
     <h1>Connect your workspace</h1>
     <p><bdi>{html.escape(data["client_name"])}</bdi> at <strong>{html.escape(urlparse(callback).hostname)}</strong> requests access.</p>
     <p>Only approve a connection you started. This app will be able to read all your investors,
-    transcripts, briefs, audio clips, follow-ups and analytics.</p>
+    transcripts, briefs, audio clips and follow-ups.</p>
     <p>Return address<br><bdi>{html.escape(callback)}</bdi></p>
     <p role="alert">{error}</p>
     <label>Username<input name="username" autocomplete="username" required></label>

@@ -1,4 +1,4 @@
-import React, { useState as state, useEffect as effect, useRef } from "react";
+import React, { useState as state, useEffect as effect, useMemo, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { createPortal } from "react-dom";
 import WaveOnly, { playWithWave } from "./WaveOnly";
@@ -11,7 +11,6 @@ import {
   Users,
   PhoneCall,
   CalendarClock,
-  ChartNoAxesCombined,
   Settings,
   AudioLines,
   Play,
@@ -46,30 +45,22 @@ import {
   Mic,
   MessageSquareQuote,
   TriangleAlert,
+  Trash2,
   ArrowUpRight,
   SlidersHorizontal,
 } from "lucide-react";
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  CartesianGrid,
-  XAxis,
-  YAxis,
-  Tooltip,
-} from "recharts";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
 import "@fontsource/inter/700.css";
 import "./style.css";
 let cfg, client, token;
-const pages = ["Dashboard", "Investors", "Follow-ups", "Analytics", "Settings"],
+const ActivityChart = React.lazy(() => import("./ActivityChart"));
+const pages = ["Dashboard", "Investors", "Follow-ups", "Settings"],
   icons = [
     LayoutDashboard,
     Users,
     CalendarClock,
-    ChartNoAxesCombined,
     Settings,
   ];
 const types = {
@@ -133,6 +124,132 @@ async function api(path, body, signal) {
     throw error;
   }
   return data;
+}
+// Renews an expired session once, then repeats the request.
+async function signedApi(path, body, timeout = 30000) {
+  const requestToken = token;
+  try {
+    return await api(path, body, AbortSignal.timeout(timeout));
+  } catch (error) {
+    if (!client || error.status !== 401) throw error;
+    if (token === requestToken) {
+      const { data, error: refreshError } = await client.auth.refreshSession();
+      if (refreshError || !data.session) throw error;
+    }
+    return api(path, body, AbortSignal.timeout(timeout));
+  }
+}
+// Every edit sent this way gives the same result when repeated, so a dropped connection is retried.
+async function sendEdit(path, body) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await signedApi(path, body);
+    } catch (error) {
+      if (error.status === 404 && body.action?.startsWith("delete_")) return;
+      const permanent = error.status && error.status < 500 && error.status !== 429;
+      if (permanent || attempt === 2) throw error;
+      await new Promise((done) => setTimeout(done, 1000 * 3 ** attempt));
+    }
+  }
+}
+// What the server will return after an edit, so the screen can show it before the save finishes.
+function applyEdit(people, path, body) {
+  const signals = (row, change) => ({
+    ...row,
+    result: { ...row.result, signals: change(row.result.signals) },
+  });
+  if (path === "done") {
+    return people.map((p) => ({
+      ...p,
+      rows: p.rows.map((r) =>
+        r.call.call_id !== body.call
+          ? r
+          : { ...r, done: [...r.done.filter((id) => id !== body.id), ...(body.done ? [body.id] : [])] },
+      ),
+      tasks: p.tasks.map((t) =>
+        t.call !== body.call || t.id !== body.id
+          ? t
+          : { ...t, status: body.done ? "Done" : "Open", update: undefined },
+      ),
+    }));
+  }
+  if (body.action === "delete_investor") return people.filter((p) => p.id !== body.id);
+  return people.flatMap((p) => {
+    const affected =
+      body.action === "rename_investor"
+        ? p.id === body.id
+        : p.rows.some((r) => r.call.call_id === body.call);
+    if (!affected) return p;
+    const rows = p.rows
+      .filter((r) => body.action !== "delete_call" || r.call.call_id !== body.call)
+      .map((r) => {
+        if (body.action === "rename_investor")
+          return { ...r, call: { ...r.call, investor_name: body.name.trim() } };
+        if (r.call.call_id !== body.call) return r;
+        if (body.action === "edit_call") return { ...r, call: { ...r.call, date: body.date } };
+        if (body.action === "edit_signal")
+          return signals(r, (all) =>
+            all.map((s) => (s.id === body.signal_id ? { ...body.signal, id: s.id } : s)),
+          );
+        return {
+          ...signals(r, (all) => all.filter((s) => s.id !== body.signal_id)),
+          done: r.done.filter((id) => id !== body.signal_id),
+        };
+      })
+      .sort((a, b) => {
+        const [x, y] = [a, b].map((r) => r.call.date + r.call.call_id);
+        return x < y ? -1 : x > y ? 1 : 0;
+      });
+    if (!rows.length) return [];
+    const item = (r, s, index) => ({ ...s, ...s.evidence, call: r.call.call_id, index });
+    const has = (e) => !e || rows.some((r) => r.call.call_id === e.call);
+    const cited = (s) => has(s) && has(s.before);
+    // The saved comparison stays until a new call arrives. It only loses what cites something deleted.
+    return {
+      ...p,
+      name: rows.at(-1).call.investor_name,
+      rows,
+      brief_outdated: p.brief_ready && (p.brief_outdated || body.action !== "rename_investor"),
+      overview: p.overview.filter(cited),
+      changes: p.changes.filter(cited),
+      current: p.current.flatMap((old) => {
+        const r = rows.find((x) => x.call.call_id === old.call);
+        const index = r ? r.result.signals.findIndex((s) => s.id === old.id) : -1;
+        const s = r?.result.signals[index];
+        return s && s.type !== "follow_up" ? [item(r, s, index)] : [];
+      }),
+      tasks: rows.flatMap((r) =>
+        r.result.signals.flatMap((s, index) => {
+          if (s.type !== "follow_up") return [];
+          const old = p.tasks.find((t) => t.call === r.call.call_id && t.id === s.id);
+          const update = has(old?.update) ? old?.update : undefined;
+          const status = r.done.includes(s.id) ? "Done" : update ? old.status : "Open";
+          return [{ ...item(r, s, index), status, update }];
+        }),
+      ),
+    };
+  });
+}
+const clips = new Map();
+function loadClip(path) {
+  if (!clips.has(path)) {
+    const loading = api(path);
+    clips.set(path, loading);
+    loading.catch(() => clips.delete(path));
+  }
+  return clips.get(path);
+}
+// Investor data stays in this tab only, and goes when the tab closes or the user signs out.
+const workspaceKey = (user) => "workspace:" + (user?.id || "local");
+function recallWorkspace(user) {
+  const saved = JSON.parse(sessionStorage.getItem(workspaceKey(user)) || "null");
+  return saved?.build === import.meta.url ? saved.people : null; // A new release may expect different data.
+}
+function forgetWorkspace() {
+  for (const key of Object.keys(sessionStorage))
+    if (key.startsWith("workspace:")) sessionStorage.removeItem(key);
+  for (const clip of clips.values()) clip.then(URL.revokeObjectURL, () => {});
+  clips.clear();
 }
 function Brand() {
   return (
@@ -380,10 +497,7 @@ function ClipPlayer({ path }) {
   const [duration, setDuration] = state(0);
   effect(() => {
     const audio = ref.current;
-    return () => {
-      audio.pause();
-      if (audio.src) URL.revokeObjectURL(audio.src);
-    };
+    return () => audio.pause();
   }, []);
   async function toggle() {
     const audio = ref.current;
@@ -391,9 +505,8 @@ function ClipPlayer({ path }) {
     if (status !== "ready") {
       setStatus("loading");
       try {
-        const src = await api(path);
-        if (!audio.isConnected) return URL.revokeObjectURL(src);
-        if (audio.src) URL.revokeObjectURL(audio.src);
+        const src = await loadClip(path);
+        if (!audio.isConnected) return;
         audio.src = src;
         setStatus("ready");
       } catch {
@@ -450,6 +563,7 @@ function ClipPlayer({ path }) {
           type="button"
           className="outline"
           disabled={status === "loading"}
+          onPointerEnter={() => loadClip(path).catch(() => {})}
           onClick={toggle}
         >
           <Headphones />
@@ -547,11 +661,7 @@ function Signal({ p, s, toggle, edit }) {
     </article>
   );
 }
-function ChangeCard({ p, s }) {
-  const callDate = (cid) =>
-    p.rows.find((x) => x.call.call_id === cid)?.call.date;
-  const beforeDate = s.before && callDate(s.before.call);
-  const afterDate = callDate(s.call);
+function Change({ p, s, date }) {
   const label = s.label || (s.before ? "Updated" : "New");
   const [tone, Icon] = /objection|concern|risk/i.test(label)
     ? ["orange", TriangleAlert]
@@ -560,108 +670,122 @@ function ChangeCard({ p, s }) {
       : /life|family|retir/i.test(label)
         ? ["purple", CalendarDays]
         : ["green", CalendarClock];
-  const beforeText = s.before_value || s.before?.quote;
-  const afterText = s.after_value || s.quote;
-  const hasStructuredValues = !!(s.before_value || s.after_value);
+  const beforeRow =
+    s.before && p.rows.find((x) => x.call.call_id === s.before.call);
+  const sameCall = s.before?.call === s.call;
+  const sources = [
+    s.before && [
+      sameCall ? "Earlier in this call" : fmt(beforeRow?.call.date),
+      s.before,
+    ],
+    [fmt(date), s],
+  ].filter(Boolean);
   return (
-    <article className="card stack change-card">
-      <div className="between wrap change-head">
-        <span className={tone + " pill"}>
-          <Icon />
+    <li className="change">
+      <i className={tone}>
+        <Icon />
+      </i>
+      <div className="change-main">
+        <span className="change-label">
           {label}
+          {!s.before && <span className="green pill">New</span>}
         </span>
-        <span className="change-dates">
-          {beforeDate ? `${fmt(beforeDate)} → ${fmt(afterDate)}` : fmt(afterDate)}
-        </span>
-      </div>
-      {hasStructuredValues && <p className="change-summary">{s.summary}</p>}
-      <div className={s.before ? "change-diff" : "change-diff is-new"}>
-        {s.before && (
-          <div className="change-side change-before">
-            <span className="change-eyebrow">
-              Before{beforeDate ? " · " + fmt(beforeDate) : ""}
-            </span>
-            <strong className={s.before_value ? "change-value" : "change-excerpt"}>
-              {beforeText}
-            </strong>
-            <Evidence p={p} s={s.before} />
-          </div>
-        )}
-        {s.before && (
-          <span className="change-arrow" aria-hidden="true">
-            <ArrowRight />
+        <b className="change-now">{s.after_value || s.summary}</b>
+        {s.before_value && (
+          <span className="change-was">
+            Was <b>{s.before_value}</b>
+            {s.before && (sameCall ? " earlier in this call" : ` on ${fmt(beforeRow?.call.date)}`)}
           </span>
         )}
-        <div className="change-side change-after">
-          <span className="change-eyebrow">
-            {s.before ? "After" : "New"}
-            {afterDate ? " · " + fmt(afterDate) : ""}
-          </span>
-          <strong className={s.after_value ? "change-value" : "change-excerpt"}>
-            {afterText}
-          </strong>
-          <Evidence p={p} s={s} />
-        </div>
+        {s.after_value && <p>{s.summary}</p>}
+        <details className="evidence">
+          <summary>
+            <MessageSquareQuote />
+            <span>{s.before ? "Compare quotes" : "Show quote"}</span>
+            <ChevronDown className="evidence-chevron" />
+          </summary>
+          {sources.map(([when, source], index) => {
+            const audio = p.rows.find((x) => x.call.call_id === source.call)?.audio;
+            return (
+              <div className="evidence-body" key={index}>
+                <small>
+                  {when} · Turn {source.turn}
+                </small>
+                <blockquote>“{source.quote}”</blockquote>
+                {audio && <Clip id={audio} turn={source.turn} />}
+              </div>
+            );
+          })}
+        </details>
       </div>
-      {!hasStructuredValues && <p className="change-summary">{s.summary}</p>}
-    </article>
+    </li>
   );
 }
-function Brief({ p, close, refresh, initial }) {
+function Changes({ p }) {
+  // Newest call first, so the latest news is what a counsellor reads before dialling.
+  return p.rows
+    .slice()
+    .reverse()
+    .map(({ call }) => {
+      const items = p.changes.filter((s) => s.call === call.call_id);
+      return (
+        items.length > 0 && (
+          <section className="changes" key={call.call_id}>
+            <div className="between">
+              <h3>{fmt(call.date)}</h3>
+              <small>
+                {items.length} {items.length === 1 ? "change" : "changes"}
+              </small>
+            </div>
+            <ol className="card">
+              {items.map((s, i) => (
+                <Change key={s.turn + "-" + i} p={p} s={s} date={call.date} />
+              ))}
+            </ol>
+          </section>
+        )
+      );
+    });
+}
+function Brief({ p, close, refresh, initial, draft, save, saved }) {
   let [tab, T] = state(initial ? 1 : 0),
     [call, C] = state(initial || p.rows.at(-1).call.call_id),
     [msg, M] = state(""),
     [generating, G] = state(false),
-    [editing, Edit] = state(null);
-  const autoAttempted = useRef(new Set());
-  const pollTimer = useRef(null);
-  const r = p.rows.find((x) => x.call.call_id === call);
-  const briefRevision = p.rows
-    .map((x) => `${x.call.call_id}:${x.call.date}:${x.version}:${x.reviews?.length || 0}:${x.result?.signals?.length || 0}`)
-    .join("|");
-  async function runBrief(version, auto = false) {
-    if (!auto) M("");
+    [editing, Edit] = state(draft || null);
+  const r = p.rows.find((x) => x.call.call_id === call) || p.rows.at(-1);
+  const comparing = generating || p.comparing;
+  async function runBrief(version) {
+    M("");
     G(true);
     try {
-      const res = await api("brief", { id: p.id, version, auto });
-      if (res.pending) {
-        clearTimeout(pollTimer.current);
-        pollTimer.current = setTimeout(async () => {
-          await refresh();
-          G(false);
-        }, 2500);
-        return;
-      }
+      await saved();
+      await api("brief", { id: p.id, version });
       await refresh();
-      G(false);
     } catch (error) {
       M(error.message);
+    } finally {
       G(false);
     }
   }
-  effect(() => () => clearTimeout(pollTimer.current), []);
+  // The server announces the end of a comparison. This covers a lost live connection.
   effect(() => {
-    if (tab !== 2 || p.brief_ready || p.rows.length < 2 || !hasModel() || generating)
-      return;
-    const key = p.id + "|" + briefRevision;
-    if (autoAttempted.current.has(key)) return;
-    autoAttempted.current.add(key);
-    runBrief(autoBriefModel(p), true);
-  }, [tab, p.brief_ready, p.rows.length, briefRevision, p.id]);
+    if (!p.comparing) return;
+    const timer = setInterval(refresh, 5000);
+    return () => clearInterval(timer);
+  }, [p.comparing]);
+  const outdated = p.brief_outdated && !comparing && (
+    <small role="status">
+      Calls were edited after this comparison. Choose Regenerate brief on the Brief tab to include the edits.
+    </small>
+  );
   const render = (s, i) => (
     <Signal
       key={s.call + "-" + s.turn + i}
       p={p}
       s={s}
       edit={Edit}
-      toggle={async (s) => {
-        try {
-          await api("done", { call: s.call, id: s.id, done: s.status !== "Done" });
-          await refresh();
-        } catch (e) {
-          M(e.message);
-        }
-      }}
+      toggle={(s) => save("done", { call: s.call, id: s.id, done: s.status !== "Done" })}
     />
   );
   const briefForm = (
@@ -673,8 +797,8 @@ function Brief({ p, close, refresh, initial }) {
       }}
     >
       <ModelSelect />
-      <button className="primary" disabled={generating || !hasModel()}>
-        {generating
+      <button className="primary" disabled={comparing || !hasModel()}>
+        {comparing
           ? "Generating brief…"
           : p.brief_ready
             ? "Regenerate brief"
@@ -717,18 +841,19 @@ function Brief({ p, close, refresh, initial }) {
           item={editing}
           person={p}
           close={() => Edit(null)}
-          finished={async (removed) => {
+          save={(body) => {
             Edit(null);
-            await refresh();
-            if (removed) close();
+            save("manage", body);
+            if (["delete_investor", "delete_call"].includes(body.action)) close();
           }}
         />
       )}
       {tab === 0 && (
         <>
           {briefForm}
-          {generating && <Skeleton />}
-          {!generating && !p.brief_ready && (
+          {outdated}
+          {comparing && <Skeleton />}
+          {!comparing && !p.brief_ready && (
             <small>Generate a brief for the latest call history.</small>
           )}
           {p.overview.map((item, index) => (
@@ -749,7 +874,7 @@ function Brief({ p, close, refresh, initial }) {
       )}
       {tab === 1 && (
         <>
-          <Dropdown aria-label="Recent calls" value={call} onValueChange={C}>
+          <Dropdown aria-label="Recent calls" value={r.call.call_id} onValueChange={C}>
             {p.rows
               .slice()
               .reverse()
@@ -764,7 +889,7 @@ function Brief({ p, close, refresh, initial }) {
             <div className="record-actions">
               <button
                 className="outline"
-                onClick={() => Edit({ kind: "call", call })}
+                onClick={() => Edit({ kind: "call", call: r.call.call_id })}
               >
                 <Pencil /> Edit call
               </button>
@@ -779,7 +904,8 @@ function Brief({ p, close, refresh, initial }) {
                     M("");
                     G(true);
                     try {
-                      await api("reprocess", { call, version });
+                      await saved();
+                      await api("reprocess", { call: r.call.call_id, version });
                       await refresh();
                     } catch (error) {
                       M(error.message);
@@ -807,7 +933,7 @@ function Brief({ p, close, refresh, initial }) {
           </div>
           {generating && <Skeleton />}
           {r.result.signals.map((s, i) =>
-            render({ ...s, ...s.evidence, call }, i),
+            render({ ...s, ...s.evidence, call: r.call.call_id }, i),
           )}
           {r.model !== "Reprocessing needed" &&
             !r.result.signals.length &&
@@ -842,31 +968,20 @@ function Brief({ p, close, refresh, initial }) {
             </small>
           </div>
         ) : p.brief_ready ? (
-          p.changes.length ? (
-            <>
-              <div className="card between wrap changes-summary">
-                <strong>
-                  {p.changes.length}{" "}
-                  {p.changes.length === 1 ? "change" : "changes"} across{" "}
-                  {p.rows.length} calls
-                </strong>
+          <>
+            {outdated}
+            {p.changes.length ? (
+              <Changes p={p} />
+            ) : (
+              <div className="card changes-empty">
+                <b>No changes detected between calls</b>
                 <small>
-                  {fmt(p.rows[0].call.date)} → {fmt(p.rows.at(-1).call.date)}
+                  All {p.rows.length} calls align with the previous plan and goals.
                 </small>
               </div>
-              {p.changes.map((item, i) => (
-                <ChangeCard key={item.call + "-" + item.turn + "-" + i} p={p} s={item} />
-              ))}
-            </>
-          ) : (
-            <div className="card changes-empty">
-              <b>No changes detected between calls</b>
-              <small>
-                All {p.rows.length} calls align with the previous plan and goals.
-              </small>
-            </div>
-          )
-        ) : generating || (!msg && hasModel()) ? (
+            )}
+          </>
+        ) : comparing ? (
           <>
             <small role="status">Comparing calls for changes…</small>
             <Skeleton />
@@ -876,7 +991,17 @@ function Brief({ p, close, refresh, initial }) {
             <b>No extraction model configured</b>
             <small>Add an API key in .env to automatically compare calls.</small>
           </div>
-        ) : null)}
+        ) : (
+          <div className="card changes-empty">
+            <b>These calls haven’t been compared yet</b>
+            <small>
+              This normally happens when a call is saved. Compare them once and the result is kept until the next call.
+            </small>
+            <button className="primary" onClick={() => runBrief(defaultModel())}>
+              Compare calls
+            </button>
+          </div>
+        ))}
       {tab === 3 &&
         (p.tasks.length ? p.tasks.map(render) : "No promises detected.")}
     </Modal>
@@ -957,17 +1082,22 @@ function DatePicker({ name, defaultValue, required }) {
   );
 }
 
-function ManageEditor({ item, person, close, finished }) {
+function validTimeframe(value) {
+  if (!/^\d{4}(-\d{2}(-\d{2})?)?$/.test(value)) return false;
+  const day = (value + "-01-01").slice(0, 10);
+  const parsed = new Date(day + "T00:00:00Z");
+  return !isNaN(parsed) && parsed.toISOString().slice(0, 10) === day;
+}
+function ManageEditor({ item, person, close, save }) {
   const [error, setError] = state("");
-  const [busy, setBusy] = state(false);
   const isInvestor = item.kind === "investor";
   const isCall = item.kind === "call";
   const row = person.rows.find(
     (r) => r.call.call_id === (item.call || item.call_id),
   );
   // Kept from opening, so a background refresh cannot swap or remove the signal being edited.
-  const [original] = state(() => row?.result.signals.find((s) => s.id === item.id));
-  async function submit(event, remove = false) {
+  const [original] = state(() => item.draft || row?.result.signals.find((s) => s.id === item.id));
+  function submit(event, remove = false) {
     event?.preventDefault();
     if (
       remove &&
@@ -1015,16 +1145,17 @@ function ManageEditor({ item, person, close, finished }) {
               },
             },
         };
-    setBusy(true);
-    setError("");
-    try {
-      await api("manage", payload);
-      await finished(remove && (isInvestor || isCall));
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setBusy(false);
+    // Checked here because the dialog closes before the server replies.
+    if (!remove && isInvestor && !payload.name.trim()) return setError("Enter an investor name.");
+    if (payload.signal) {
+      const { evidence, timeframe } = payload.signal;
+      const turn = row?.call.turns.find((t) => t.turn === evidence.turn);
+      if (!turn?.text.includes(evidence.quote) || !evidence.quote.trim())
+        return setError(`The quote must match turn ${evidence.turn} word for word`);
+      if (timeframe && !validTimeframe(timeframe))
+        return setError("Use a real date as YYYY, YYYY-MM or YYYY-MM-DD.");
     }
+    save(payload);
   }
   return (
     <Modal
@@ -1101,15 +1232,13 @@ function ManageEditor({ item, person, close, finished }) {
         <div className="between wrap">
           <button
             type="button"
-            className="outline danger"
-            disabled={busy}
+            className="danger"
             onClick={() => submit(null, true)}
           >
+            <Trash2 />
             Delete {isInvestor ? "investor" : isCall ? "call" : "signal"}
           </button>
-          <button className="primary" disabled={busy}>
-            {busy ? "Saving…" : "Save changes"}
-          </button>
+          <button className="primary">Save changes</button>
         </div>
       </form>
     </Modal>
@@ -1278,10 +1407,10 @@ function CallFilePicker({ file, onChange, disabled }) {
   );
 }
 
-function UploadCall({ people, close, finish, start, review }) {
+function UploadCall({ people, close, confirm, start, review }) {
   let [id, I] = state(""),
     [pending, P] = state(review || null),
-    [vals, V] = state(() => review ? review.reviews.map(() => "") : []),
+    [vals, V] = state(() => review ? review.vals || review.reviews.map(() => "") : []),
     [error, E] = state(""),
     [busy, B] = state(false),
     [file, setFile] = state(null);
@@ -1289,22 +1418,14 @@ function UploadCall({ people, close, finish, start, review }) {
   async function submit(e) {
     e.preventDefault();
     if (!pending && !file) return E("Choose a recording or transcript first.");
+    if (pending) return confirm({ ...pending, vals });
     E("");
     B(true);
     try {
       const form = new FormData(e.currentTarget);
-      if (!pending) {
-        form.set("file", file);
-        const { job } = await api("uploads", form);
-        start(job, file.name);
-        return;
-      }
-      const result = await api("confirm", {
-        key: pending.key,
-        extra: pending.extra || [],
-        values: vals.map((v) => (v === "?" ? null : Number(v))),
-      });
-      await finish(result.id);
+      form.set("file", file);
+      const { job } = await api("uploads", form);
+      start(job, file.name);
     } catch (e) {
       E(e.message);
     } finally {
@@ -1466,28 +1587,14 @@ function UploadCall({ people, close, finish, start, review }) {
 const hasModel = () => cfg.groq || cfg.gemini || cfg.deepseek;
 const modelEnabled = (key) =>
   key === "qwen" ? cfg.groq : key === "deepseek" ? cfg.deepseek : cfg.gemini;
-const autoBriefModel = (p) => {
-  const last = p.rows.at(-1)?.version;
-  if (last && cfg.models[last] && modelEnabled(last)) return last;
-  const saved = localStorage.model;
-  if (saved && cfg.models[saved] && modelEnabled(saved)) return saved;
-  return cfg.deepseek ? "deepseek" : cfg.groq ? "qwen" : "gemini";
-};
+const defaultModel = () =>
+  [localStorage.model, "deepseek", "qwen", "gemini"].find((k) => cfg.models[k] && modelEnabled(k));
 function ModelSelect({ persist }) {
-  const saved = localStorage.model;
   return (
     <Dropdown
       name="version"
       aria-label="Language model"
-      defaultValue={
-        cfg.models[saved] && modelEnabled(saved)
-          ? saved
-          : cfg.groq
-            ? "qwen"
-            : cfg.deepseek
-              ? "deepseek"
-              : "gemini"
-      }
+      defaultValue={defaultModel()}
       onValueChange={(next) => {
         if (persist) localStorage.model = next;
       }}
@@ -1574,105 +1681,6 @@ function useLiveWorkspace(refresh) {
   return online;
 }
 
-function Analytics({ online }) {
-  const [scores, S] = state(null),
-    [error, E] = state("");
-  effect(() => {
-    function get() {
-      api("scores")
-        .then(S)
-        .catch((e) => E(e.message));
-    }
-    get();
-    function update({ detail }) {
-      if (["scores", "sync"].includes(detail.event)) get();
-    }
-    window.addEventListener("workspace-live", update);
-    const timer = !online && setInterval(get, 4000);
-    return () => {
-      clearInterval(timer);
-      window.removeEventListener("workspace-live", update);
-    };
-  }, [online]);
-  if (!scores) return error ? <p role="alert">{error}</p> : <Skeleton />;
-  return (
-    <>
-      <p>
-        10 synthetic calls · 36 manual signals. Detection matches type and turn
-        once per signal and requires the correct follow-up owner. Strict F1 also checks subject, rupees and date.
-        Field scores include missed signals with labelled values.
-        Summary quality is unscored. These calls informed development.
-      </p>
-      {error}
-      <div className="models">
-        {Object.entries(cfg.models).map(([v, name]) => {
-          let a = scores[v],
-            ready = modelEnabled(v);
-          return (
-            <section key={v} className="card stack">
-              <h3>{a?.model || name}</h3>
-              {a?.total ? (
-                <>
-                  <strong className="big">{a.strictF1}%</strong>Strict F1
-                  <progress max="100" value={a.strictF1} />
-                  <div>Detection F1 · {a.f1}%</div>
-                  {a.callAccuracy != null && (
-                    <div>Exact call accuracy · {a.callAccuracy}%</div>
-                  )}
-                  <div>
-                    Precision ·{" "}
-                    {(
-                      a.precision ?? (100 * a.hits) / Math.max(1, a.pred)
-                    ).toFixed(1)}
-                    %
-                  </div>
-                  <div>
-                    Recall · {(a.recall ?? (100 * a.hits) / a.total).toFixed(1)}
-                    %
-                  </div>
-                  {Object.entries(a.fields).map(([k, t]) => (
-                    <div key={k}>
-                      {k} · {t.join("/")}
-                    </div>
-                  ))}
-                  <details>
-                    <summary>Strict matches by call</summary>
-                    {a.breakdown.map(([id, h, n, p]) => (
-                      <p key={id}>
-                        {id} · {h}/{n} · {p} predicted
-                      </p>
-                    ))}
-                  </details>
-                </>
-              ) : (
-                <p>
-                  {a?.error ??
-                    (a?.progress != null
-                      ? "Evaluating " + a.progress + "/10"
-                      : ready
-                        ? "Ready to evaluate"
-                        : "API key required")}
-                </p>
-              )}
-              <button
-                className="outline"
-                disabled={!ready || a?.progress != null}
-                onClick={() =>
-                  api("scores", { version: v })
-                    .then(S)
-                    .catch((e) => E(e.message))
-                }
-              >
-                Run 10 calls
-              </button>
-            </section>
-          );
-        })}
-      </div>
-    </>
-  );
-}
-
 function Chart({ calls }) {
   let [period, P] = state(6);
   let months = Array.from({ length: period }, (_, i) => {
@@ -1709,59 +1717,14 @@ function Chart({ calls }) {
         <em /> Calls <em /> Follow-ups
       </div>
       <div style={{ height: 218 }}>
-        <ResponsiveContainer>
-          <AreaChart
-            data={months}
-            margin={{ left: -28, right: 14, top: 8, bottom: 0 }}
-          >
-            <CartesianGrid
-              vertical={false}
-              strokeDasharray="4 4"
-              stroke="var(--line)"
-            />
-            <XAxis
-              dataKey="month"
-              tickMargin={10}
-              axisLine={false}
-              tickLine={false}
-            />
-            <YAxis axisLine={false} tickLine={false} allowDecimals={false} />
-            <Tooltip
-              contentStyle={{
-                background: "var(--card)",
-                borderRadius: 12,
-                borderColor: "var(--line)",
-              }}
-            />
-            {["Calls", "Follow-ups"].map((name, i) => {
-              let color = i ? "#12b981" : "var(--brand)";
-              return (
-                <React.Fragment key={name}>
-                  <defs>
-                    <linearGradient id={"fill" + i} x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={color} stopOpacity=".22" />
-                      <stop offset="100%" stopColor={color} stopOpacity=".01" />
-                    </linearGradient>
-                  </defs>
-                  <Area
-                    isAnimationActive={false}
-                    type="monotone"
-                    dataKey={name}
-                    stroke={color}
-                    strokeWidth={2.6}
-                    fill={"url(#fill" + i + ")"}
-                    dot={{ r: 3.5, fill: "var(--card)", strokeWidth: 2 }}
-                  />
-                </React.Fragment>
-              );
-            })}
-          </AreaChart>
-        </ResponsiveContainer>
+        <React.Suspense fallback={null}>
+          <ActivityChart months={months} />
+        </React.Suspense>
       </div>
     </section>
   );
 }
-function UploadStatus({ job, remove, ready, open, online }) {
+function UploadStatus({ job, remove, ready, open, online, loaded }) {
   const [status, setStatus] = state({ stage: "Reading file" });
   const onReady = useRef(ready);
   const finished = useRef(false);
@@ -1803,14 +1766,20 @@ function UploadStatus({ job, remove, ready, open, online }) {
       window.removeEventListener("workspace-live", update);
     };
   }, [job.id, online]);
-  const { stage, result, error } = status;
+  const { stage, result, error } = job.saving
+    ? { stage: "Saving reviewed call" }
+    : job.saved
+      ? { result: job.saved }
+      : job.review
+        ? { result: loaded(job.review.call) ? { id: job.review.id, call: job.review.call } : job.review }
+        : status;
   const clips = stage?.match(/clip (\d+) of (\d+)/);
   return (
     <section className="card row upload-status">
       <div>
         <strong>{job.name || "Call upload"}</strong>
         <small role="status">
-          {error || (result ? (result.key ? "Ready for review" : "Call saved") : stage)}
+          {error || (result ? (result.key ? job.failure || "Ready for review" : "Call saved") : stage)}
         </small>
         {!result && !error && (
           <progress aria-label="Call processing" value={clips ? Number(clips[1]) - 1 : undefined}
@@ -1818,7 +1787,11 @@ function UploadStatus({ job, remove, ready, open, online }) {
         )}
       </div>
       {result && (
-        <button className="outline" onClick={() => open(result)}>
+        <button
+          className="outline"
+          disabled={!result.key && !loaded(result.call)}
+          onClick={() => open(result)}
+        >
           {result.key ? "Review" : "View call"}
         </button>
       )}
@@ -1835,13 +1808,21 @@ function Workspace({ user }) {
     JSON.parse(sessionStorage.getItem(storageKey) || "[]").map((id) => ({ id })),
   );
   effect(() => {
-    sessionStorage.setItem(storageKey, JSON.stringify(uploads.map((job) => job.id)));
+    sessionStorage.setItem(storageKey, JSON.stringify(uploads.filter((job) => !job.saved).map((job) => job.id)));
   }, [uploads, storageKey]);
   function removeUpload(id) {
     setUploads((jobs) => jobs.filter((job) => job.id !== id));
   }
-  let [people, Data] = state(null),
-    [page, Page] = state(0),
+  // `base` is the last confirmed data. Edits still being saved are drawn on top, so a failed one simply lifts off.
+  const [base, setBase] = state(() => recallWorkspace(user));
+  const [pending, setPending] = state([]);
+  const [failures, setFailures] = state([]);
+  const people = useMemo(
+    () => base && pending.reduce((data, edit) => applyEdit(data, edit.path, edit.body), base),
+    [base, pending],
+  );
+  const saves = useRef({ last: Promise.resolve(), running: 0, version: 0 }).current;
+  let [page, Page] = state(0),
     [modal, M] = state(null),
     [query, Q] = state(""),
     [sort, S] = state("Latest call"),
@@ -1857,6 +1838,8 @@ function Workspace({ user }) {
   const loading = useRef(false);
   const refreshAgain = useRef(false);
   const online = useLiveWorkspace(refresh);
+  const live = useRef(online);
+  live.current = online;
   const accents = {
     "Ocean Blue": "#1a6dff",
     "Emerald Green": "#07865e",
@@ -1876,25 +1859,18 @@ function Workspace({ user }) {
     localStorage.accent = accent;
   }, [theme, accent]);
   async function refresh() {
-    if (loading.current) {
+    if (loading.current || saves.running) {
       refreshAgain.current = true;
       return;
     }
     loading.current = true;
-    E("");
-    const signal = AbortSignal.timeout(30000);
+    const version = saves.version;
     try {
-      const requestToken = token;
-      try {
-        Data(await api("data", undefined, signal));
-      } catch (error) {
-        if (!client || error.status !== 401) throw error;
-        if (token === requestToken) {
-          const { data, error: refreshError } = await client.auth.refreshSession();
-          if (refreshError || !data.session) throw error;
-        }
-        Data(await api("data", undefined, signal));
-      }
+      const data = await signedApi("data");
+      // An edit made meanwhile is missing from this copy, so fetch again rather than undo it on screen.
+      if (saves.version !== version) refreshAgain.current = true;
+      else setBase(data);
+      E("");
     } catch (e) {
       E(
         e.status === 401
@@ -1903,14 +1879,71 @@ function Workspace({ user }) {
       );
     } finally {
       loading.current = false;
-      if (refreshAgain.current) {
-        refreshAgain.current = false;
-        refresh();
-      }
+      catchUp();
     }
   }
+  function catchUp() {
+    if (!refreshAgain.current || saves.running) return;
+    refreshAgain.current = false;
+    refresh();
+  }
+  // Shows the edit now and saves it in the background, one at a time and in order.
+  function save(path, body) {
+    const edit = { path, body, person: people.find((p) =>
+      p.id === body.id || p.rows.some((r) => r.call.call_id === body.call)) };
+    saves.running++;
+    saves.version++;
+    setPending((edits) => [...edits, edit]);
+    saves.last = saves.last.then(async () => {
+      try {
+        await sendEdit(path, body);
+        setBase((data) => applyEdit(data, path, body));
+      } catch (error) {
+        setFailures((all) => [...all, { ...edit, error }]);
+        refreshAgain.current = true;
+      }
+      setPending((edits) => edits.filter((x) => x !== edit));
+      saves.running--;
+      if (!live.current) refreshAgain.current = true; // Otherwise the server announces the change.
+      catchUp();
+    });
+  }
+  async function confirmReview(review) {
+    const update = (change) =>
+      setUploads((jobs) => jobs.map((job) => (job.id === review.key ? { ...job, ...change } : job)));
+    M(null);
+    update({ saving: true, review });
+    try {
+      const { id } = await signedApi("confirm", {
+        key: review.key,
+        extra: review.extra || [],
+        values: review.vals.map((v) => (v === "?" ? null : Number(v))),
+      }, 60000);
+      update({ saving: false, saved: { id, call: review.call } });
+      refresh();
+    } catch (error) {
+      update({ saving: false, failure: "Not saved. " + error.message });
+      refresh(); // The save may have worked even though its reply was lost.
+    }
+  }
+  effect(() => {
+    if (!base) return;
+    try {
+      sessionStorage.setItem(workspaceKey(user), JSON.stringify({ build: import.meta.url, people: base }));
+    } catch {
+      sessionStorage.removeItem(workspaceKey(user)); // Too large to keep. The next load comes from the server.
+    }
+  }, [base]);
+  const unsaved = pending.length > 0 || uploads.some((job) => job.saving);
+  effect(() => {
+    if (!unsaved) return;
+    const warn = (event) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [unsaved]);
   async function signOut() {
     setSignOutError("");
+    await saves.last;
     try {
       const { error } = await client.auth.signOut({ scope: "local" });
       if (error && token) setSignOutError("Could not sign out. Please try again.");
@@ -1991,14 +2024,8 @@ function Workspace({ user }) {
                 : active(t) && t.subject === filter.toLowerCase())),
   );
   let chosen = investors.find((p) => p.id === modal?.id);
-  async function toggle(t) {
-    try {
-      await api("done", { call: t.call, id: t.id, done: t.status !== "Done" });
-      await refresh();
-    } catch (e) {
-      E(e.message);
-    }
-  }
+  const toggle = (t) =>
+    save("done", { call: t.call, id: t.id, done: t.status !== "Done" });
   const nav = pages.map((x, i) => {
     let I = icons[i];
     return (
@@ -2119,13 +2146,13 @@ function Workspace({ user }) {
                     "Your investor calls and commitments at a glance.",
                     "Review call history and prepare for your next conversation.",
                     "Track promises made by you and your investors.",
-                    "Compare extraction versions against manual labels.",
                     "Manage workspace appearance and extraction preferences.",
                   ][page]
                 }
               </p>
             </div>
             <div className="row tools">
+              {pending.length > 0 && <small role="status">Saving…</small>}
               {themeBtn}
               {bell}
               {people && page < 3 && add}
@@ -2137,6 +2164,7 @@ function Workspace({ user }) {
               key={job.id}
               job={job}
               remove={() => removeUpload(job.id)}
+              loaded={(id) => calls.some((row) => row.call.call_id === id)}
               ready={(result) => {
                 if (result.key) {
                   M((current) => current ?? { review: result });
@@ -2144,9 +2172,8 @@ function Workspace({ user }) {
                   refresh();
                 }
               }}
-              open={async (result) => {
+              open={(result) => {
                 if (result.key) return M({ review: result });
-                await refresh();
                 M({ id: result.id, call: result.call });
                 removeUpload(job.id);
               }}
@@ -2217,7 +2244,7 @@ function Workspace({ user }) {
                     signals.length,
                     AudioLines,
                     "purple",
-                    3,
+                    1,
                     signals.filter((x) => x.type === "goal").length +
                     " goals identified",
                   ],
@@ -2376,8 +2403,7 @@ function Workspace({ user }) {
               )}
             </>
           )}
-          {page === 3 && <Analytics online={online} />}
-          {page === 4 && (
+          {page === 3 && (
             <div className="tasks">
               <section className="card stack">
                 <h2>Appearance</h2>
@@ -2439,9 +2465,13 @@ function Workspace({ user }) {
       {chosen && (
         <Brief
           p={chosen}
+          key={modal.draft ? "draft" : "brief"}
           initial={modal.call}
+          draft={modal.draft}
           close={() => M(null)}
           refresh={refresh}
+          save={save}
+          saved={() => saves.last}
         />
       )}
       {people && (modal === "add" || modal?.review) && (
@@ -2453,39 +2483,95 @@ function Workspace({ user }) {
             M(null);
           }}
           close={() => M(null)}
-          finish={async (id) => {
-            removeUpload(modal.review.key);
-            await refresh();
-            M({ id, call: modal.review.call });
-          }}
+          confirm={confirmReview}
+        />
+      )}
+      {failures.length > 0 && (
+        <SaveFailures
+          failures={failures}
+          dismiss={(failure) => setFailures((all) => all.filter((x) => x !== failure))}
+          retry={({ path, body }) => save(path, body)}
+          edit={({ body, person }) =>
+            M({ id: person.id, call: body.call, draft: { call: body.call, id: body.signal_id, draft: body.signal } })
+          }
         />
       )}
     </div>
   );
 }
-const root = createRoot(document.querySelector("#root"));
-api("config")
-  .then((c) => {
-    cfg = {
-      ...c,
-      models: {
-        gemini: c.models.gemini,
-        qwen: c.models.qwen,
-        deepseek: c.models.deepseek,
-      },
-    };
-    if (c.url) {
-      client = createClient(c.url, c.key);
-      client.auth.onAuthStateChange((_, s) => {
-        token = s?.access_token;
-        root.render(
-          s?.user.app_metadata.username ? (
-            <Workspace key={s.user.id} user={s.user} />
-          ) : (
-            <Auth />
-          ),
+function SaveFailures({ failures, dismiss, retry, edit }) {
+  const node = useRef();
+  const [target, setTarget] = state(document.body);
+  // An open dialog blocks clicks outside it, so the message lives inside the dialog while there is one.
+  effect(() => {
+    setTarget([...document.querySelectorAll("dialog[open]")].at(-1) || document.body);
+  });
+  effect(() => {
+    node.current.hidePopover?.();
+    node.current.showPopover?.();
+  }, [failures, target]);
+  return createPortal(
+    <div className="save-failures" popover="manual" ref={node}>
+      {failures.map((failure, i) => {
+        const { action } = failure.body;
+        const verb = action?.startsWith("delete_") ? "delete" : "save";
+        return (
+          <div className="card row" role="alert" key={i}>
+            <div>
+              <strong>
+                Couldn’t {verb} {action?.endsWith("_investor") ? failure.person?.name : `the change for ${failure.person?.name}`}
+              </strong>
+              <small>
+                {failure.error.status ? failure.error.message.replace(/\.?$/, ".") : "The connection was lost."} It has been put back.
+              </small>
+            </div>
+            <button
+              className="outline"
+              onClick={() => {
+                dismiss(failure);
+                (action === "edit_signal" ? edit : retry)(failure);
+              }}
+            >
+              {action === "edit_signal" ? "Edit again" : "Retry"}
+            </button>
+            <button aria-label="Dismiss" onClick={() => dismiss(failure)}><X /></button>
+          </div>
         );
-      });
-    } else root.render(<Workspace />);
+      })}
+    </div>,
+    target,
+  );
+}
+const root = createRoot(document.querySelector("#root"));
+function start(c) {
+  cfg = c;
+  if (!c.url) return root.render(<Workspace />);
+  client = createClient(c.url, c.key);
+  client.auth.onAuthStateChange((_, s) => {
+    token = s?.access_token;
+    if (!s) forgetWorkspace();
+    root.render(
+      s?.user.app_metadata.username ? (
+        <Workspace key={s.user.id} user={s.user} />
+      ) : (
+        <Auth />
+      ),
+    );
+  });
+}
+// These settings are public and rarely change, so start from the last copy while a sleeping server wakes up.
+const known = localStorage.config;
+if (known) start(JSON.parse(known));
+api("config")
+  .then(({ models: { deepseek, qwen, gemini }, ...rest }) => {
+    const c = { ...rest, models: { deepseek, qwen, gemini } };
+    const latest = JSON.stringify(c);
+    localStorage.config = latest;
+    if (!known) start(c);
+    else if (known !== latest) {
+      const old = JSON.parse(known);
+      if (old.url !== c.url || old.key !== c.key) location.reload();
+      else cfg = c;
+    }
   })
-  .catch((e) => root.render(<p>{e.message}</p>));
+  .catch((e) => known || root.render(<p>{e.message}</p>));

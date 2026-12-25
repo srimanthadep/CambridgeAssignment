@@ -32,6 +32,17 @@ const { chromium } = require("playwright");
       const people = await response.json();
       for (const person of people)
         for (const row of person.rows) row.audio = "fixture";
+      const vikram = people.find((person) => person.name.startsWith("Vikram"));
+      const [older, newer] = vikram.rows.map(({ call }) => ({
+        call: call.call_id,
+        turn: call.turns[0].turn,
+        quote: call.turns[0].text,
+      }));
+      vikram.brief_ready = true;
+      vikram.changes = [
+        { ...older, summary: "Older change", label: "Plan" },
+        { ...newer, summary: "Newer change", label: "Objection", before: older, before_value: "Wait", after_value: "Restart" },
+      ];
       await route.fulfill({ response, json: people });
     });
     await p.goto("http://127.0.0.1:" + process.argv[2]);
@@ -100,9 +111,13 @@ const { chromium } = require("playwright");
     await click("aside [title=Investors]");
     await p.fill("input[type=search]", "meera");
     await click("button.line");
+    let comparisons = 0;
+    p.on("request", (r) => (comparisons += r.url().endsWith("/api/brief")));
     await click('button:text-is("Changes")');
-    if (await p.locator('dialog button:text-is("Generate brief")').count())
-      throw Error("Changes tab should not show a Generate brief button");
+    await p.getByText("These calls haven’t been compared yet").waitFor();
+    await p.waitForTimeout(300);
+    if (comparisons) throw Error("Opening Changes must not start a comparison");
+    await click('button:text-is("Compare calls")');
     await p.getByText("No changes detected between calls").waitFor();
     await click('button:text-is("Brief")');
     await p.getByText("Model overview fixture").waitFor();
@@ -127,10 +142,43 @@ const { chromium } = require("playwright");
     }
     await p.setViewportSize({ width: 1360, height: 790 });
     await click('button:text-is("Changes")');
+    await p.getByText("No changes detected between calls").waitFor();
+    if (comparisons !== 1) throw Error("A saved comparison must not run again");
+    await p.keyboard.press("Escape");
+    if (await p.getByRole("button", { name: "Analytics" }).count())
+      throw Error("Analytics should be gone");
+    // The screen changes while the save is still waiting, and a refused save puts the investor back.
+    await p.fill("input[type=search]", "vikram");
+    let answer;
+    const answered = new Promise((resolve) => (answer = resolve));
+    await p.route("**/api/manage", async (route) => {
+      await answered;
+      await route.fulfill({ status: 400, json: { error: "Refused." } });
+    });
+    await click("button.line");
+    await click('button:text-is("Edit investor")');
+    p.once("dialog", (d) => d.accept());
+    await click('button:text-is("Delete investor")');
+    await p.getByText("No matching investors.").waitFor({ timeout: 500 });
+    await p.getByText("Saving…").waitFor();
+    answer();
+    await p.getByText("Couldn’t delete Vikram Nair").waitFor();
+    await p.locator("button.line").first().waitFor();
+    await p.unroute("**/api/manage");
+    await click('[aria-label="Dismiss"]');
+    await click("button.line");
+    await click('button:text-is("Changes (2)")');
+    const changes = p.locator(".change");
+    if ((await changes.locator(".change-now").allInnerTexts()).join() !== "Restart,Older change")
+      throw Error("Changes should list the newest call first");
+    await changes.first().getByText("Was Wait on").waitFor();
+    await changes.first().locator("summary").click();
+    if ((await changes.first().getByRole("button", { name: "Play clip" }).count()) !== 2)
+      throw Error("Both quotes should be playable");
     await p.unroute("**/api/data");
     console.log((await p.locator("dialog").innerText()).slice(0, 440));
     await p.keyboard.press("Escape");
-    for (let x of ["Follow-ups", "Analytics", "Settings"])
+    for (let x of ["Follow-ups", "Settings"])
       await click('aside [title="' + x + '"]');
     await p.getByRole("combobox", { name: "Accent" }).click();
     await p.getByRole("option", { name: "Cambridge Gold" }).waitFor();
@@ -245,6 +293,7 @@ const { chromium } = require("playwright");
     await click('button:text-is("₹50,00,000")');
     const sent = p.waitForRequest("**/api/confirm");
     await click('button:text-is("Save reviewed call")');
+    await p.locator("dialog").waitFor({ state: "detached", timeout: 500 });
     if ((await sent).postDataJSON().values[0] !== 5000000)
       throw Error("Confirmation mismatch");
     console.log("OK");

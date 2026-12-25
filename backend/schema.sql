@@ -9,6 +9,17 @@ drop policy if exists own_calls on public.recall_calls;
 create policy own_calls on public.recall_calls for all to authenticated
  using (auth.uid()=owner_id) with check (auth.uid()=owner_id);
 
+create table if not exists public.recall_briefs (
+ owner_id uuid not null default auth.uid() references auth.users on delete cascade,
+ investor_id text not null, data jsonb not null, primary key(owner_id,investor_id)
+);
+alter table public.recall_briefs enable row level security;
+revoke all on public.recall_briefs from public, anon;
+grant select,insert,update,delete on public.recall_briefs to authenticated;
+drop policy if exists own_briefs on public.recall_briefs;
+create policy own_briefs on public.recall_briefs for all to authenticated
+ using (auth.uid()=owner_id) with check (auth.uid()=owner_id);
+
 create table if not exists public.cambridge_usernames (
  username text primary key check (username ~ '^[a-z0-9_]{3,32}$'),
  user_id uuid not null unique references auth.users(id) on delete cascade,

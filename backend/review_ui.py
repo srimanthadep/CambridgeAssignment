@@ -48,6 +48,7 @@ with tempfile.TemporaryDirectory() as folder:
     server.dbpath = server.runtime / "test.db"
     with closing(sqlite3.connect(server.dbpath)) as db, db:
         db.execute("create table calls(id text primary key, data text)")
+        db.execute("create table briefs(id text primary key, data text)")
     instance = make_server("127.0.0.1", 0, server.app)
     threading.Thread(target=instance.serve_forever, daemon=True).start()
     try:
