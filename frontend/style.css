@@ -1328,31 +1328,70 @@ progress {
   width: 100%;
   justify-content: flex-start;
 }
-.calendar-popover {
+dialog.calendar-popover {
+  width: min(360px, 96vw);
+  max-height: 96dvh;
+}
+.calendar-popover .inner {
+  position: relative;
+  padding: 12px;
+  gap: 0;
+}
+.calendar-selectors {
   position: absolute;
-  z-index: 12;
-  top: calc(100% + 5px);
-  left: 0;
-  max-width: min(340px, 82vw);
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--card);
-  box-shadow: 0 12px 30px #0003;
+  display: grid;
+  grid-template-columns: 1fr 84px;
+  gap: 5px;
+  left: 12px;
+  right: 86px;
+  z-index: 1;
+}
+.calendar-popover .calendar-selectors .select-trigger {
+  padding: 0 7px;
+  font-size: 13px;
+  min-height: 36px;
+}
+.calendar-popover .rdp-caption_label {
+  visibility: hidden;
 }
 .calendar-popover .rdp-root {
+  --rdp-day-width: min(46px, 12.3vw);
+  --rdp-day-height: clamp(26px, calc((90dvh - 166px) / 6), 40px);
+  --rdp-day_button-height: var(--rdp-day-height);
+  --rdp-day_button-width: min(var(--rdp-day-width), var(--rdp-day-height));
+  --rdp-nav-height: 40px;
   --rdp-accent-color: var(--brand);
   --rdp-accent-background-color: var(--quiet);
   font-size: 13px;
 }
-.calendar-popover select {
-  min-height: 32px;
-  padding: 0;
-  border: 0;
+.calendar-popover .rdp-months {
+  margin: auto;
 }
 .calendar-popover button {
-  min-height: 32px;
+  min-height: 0;
   padding: 0;
+}
+.upload-status {
+  padding: 12px 16px;
+  gap: 12px;
+}
+.upload-status > div {
+  flex: 1;
+  min-width: 0;
+}
+.upload-status strong {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+}
+.upload-status progress {
+  width: 100%;
+  display: block;
+  height: 6px;
+  margin-top: 6px;
+  accent-color: var(--brand);
 }
 .date-required {
   position: absolute;

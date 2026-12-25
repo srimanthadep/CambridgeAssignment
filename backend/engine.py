@@ -238,8 +238,10 @@ def review_life_events(call, signals, version):
     return model_json(prompt, version, checked)
 
 
-def extract(c, history, version, *, audio=False):
+def extract(c, history, version, *, audio=False, progress=None):
     check_call(c)
+    if progress:
+        progress("Extracting call signals")
     continuations = [] if audio else None
     result = llm(c, history, version, continuations)
     if continuations:
@@ -256,6 +258,8 @@ def extract(c, history, version, *, audio=False):
         for signal in result["signals"]:
             evidence = signal["evidence"]
             evidence["turn"] = mapping[evidence["turn"]]
+    if progress and any(s["type"] == "life_event" for s in result["signals"]):
+        progress("Checking life events")
     result["signals"] = review_life_events(c, result["signals"], version)
     verify(c, result)
     return dict(

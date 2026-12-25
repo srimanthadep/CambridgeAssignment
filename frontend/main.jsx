@@ -1,5 +1,6 @@
 import React, { useState as state, useEffect as effect, useRef } from "react";
 import { createRoot } from "react-dom/client";
+import { createPortal } from "react-dom";
 import WaveOnly, { playWithWave } from "./WaveOnly";
 import * as Select from "@radix-ui/react-select";
 import { DayPicker } from "react-day-picker";
@@ -313,7 +314,7 @@ function Tabs({ items, value, set }) {
     </div>
   );
 }
-function Modal({ title, close, children }) {
+function Modal({ title, close, children, className }) {
   const node = useRef();
   effect(() => {
     let d = node.current;
@@ -322,8 +323,10 @@ function Modal({ title, close, children }) {
   }, []);
   return (
     <dialog
+      className={className}
       ref={node}
       onCancel={(e) => {
+        e.stopPropagation();
         e.preventDefault();
         close();
       }}
@@ -773,8 +776,30 @@ function DatePicker({ name, defaultValue, required }) {
           onChange={() => {}}
         />
       )}
-      {open && (
-        <div className="calendar-popover">
+      {open && createPortal(
+        <Modal className="calendar-popover" title="Choose date" close={() => setOpen(false)}>
+          <div className="calendar-selectors">
+            <Dropdown
+              aria-label="Month"
+              value={month.getMonth()}
+              onValueChange={(m) => setMonth(new Date(month.getFullYear(), Number(m), 1))}
+            >
+              {Array.from({ length: 12 }, (_, m) => (
+                <option key={m} value={m}>
+                  {new Date(2000, m, 1).toLocaleString("en", { month: "long" })}
+                </option>
+              ))}
+            </Dropdown>
+            <Dropdown
+              aria-label="Year"
+              value={month.getFullYear()}
+              onValueChange={(y) => setMonth(new Date(Number(y), month.getMonth(), 1))}
+            >
+              {Array.from({ length: 201 }, (_, i) => (
+                <option key={i} value={1900 + i}>{1900 + i}</option>
+              ))}
+            </Dropdown>
+          </div>
           <DayPicker
             mode="single"
             month={month}
@@ -786,11 +811,12 @@ function DatePicker({ name, defaultValue, required }) {
                 setOpen(false);
               }
             }}
-            captionLayout="dropdown"
+            fixedWeeks
             startMonth={new Date(1900, 0)}
             endMonth={new Date(2100, 11)}
           />
-        </div>
+        </Modal>,
+        document.body,
       )}
     </div>
   );
@@ -1117,10 +1143,10 @@ function CallFilePicker({ file, onChange, disabled }) {
   );
 }
 
-function UploadCall({ people, close, finish }) {
+function UploadCall({ people, close, finish, start, review }) {
   let [id, I] = state(""),
-    [pending, P] = state(null),
-    [vals, V] = state([]),
+    [pending, P] = state(review || null),
+    [vals, V] = state(() => review ? review.reviews.map(() => "") : []),
     [error, E] = state(""),
     [busy, B] = state(false),
     [file, setFile] = state(null);
@@ -1132,18 +1158,18 @@ function UploadCall({ people, close, finish }) {
     B(true);
     try {
       const form = new FormData(e.currentTarget);
-      if (!pending) form.set("file", file);
-      let r = pending
-        ? await api("confirm", {
-            key: pending.key,
-            extra: pending.extra || [],
-            values: vals.map((v) => (v === "?" ? null : Number(v))),
-          })
-        : await api("upload", form);
-      if (r.key) {
-        P(r);
-        V(r.reviews.map(() => ""));
-      } else await finish(r.id);
+      if (!pending) {
+        form.set("file", file);
+        const { job } = await api("uploads", form);
+        start(job, file.name);
+        return;
+      }
+      const result = await api("confirm", {
+        key: pending.key,
+        extra: pending.extra || [],
+        values: vals.map((v) => (v === "?" ? null : Number(v))),
+      });
+      await finish(result.id);
     } catch (e) {
       E(e.message);
     } finally {
@@ -1288,17 +1314,12 @@ function UploadCall({ people, close, finish }) {
               Extraction version
               <ModelSelect />
             </label>
-            <small>
-              Audio goes to Groq. Gemini and Qwen receive call text and prior
-              signals. Use authorised recordings only.{" "}
-              {cfg.url ? "Audio evidence is stored privately." : "Audio evidence is stored locally."}
-            </small>
           </>
         )}
         {error && <div role="alert">{error}</div>}
         <button className="primary" disabled={busy || (!pending && !file)}>
           {busy
-            ? "Processing…"
+            ? pending ? "Saving…" : "Uploading…"
             : pending
               ? "Save reviewed call"
               : "Extract call signals"}
@@ -1512,7 +1533,70 @@ function Chart({ calls }) {
     </section>
   );
 }
+function UploadStatus({ job, remove, ready, open }) {
+  const [status, setStatus] = state({ stage: "Reading file" });
+  const onReady = useRef(ready);
+  onReady.current = ready;
+  effect(() => {
+    let stopped = false;
+    let timer;
+    async function poll() {
+      try {
+        const next = await api("uploads/" + job.id, null, AbortSignal.timeout(20000));
+        if (stopped) return;
+        setStatus(next);
+        if (next.result) return onReady.current(next.result);
+        if (next.error) return;
+      } catch (error) {
+        if (stopped) return;
+        if (error.status === 404) return setStatus({ error: error.message });
+        setStatus({ stage: "Reconnecting to check progress…" });
+      }
+      timer = setTimeout(poll, 2000);
+    }
+    poll();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [job.id]);
+  const { stage, result, error } = status;
+  const clips = stage?.match(/clip (\d+) of (\d+)/);
+  return (
+    <section className="card row upload-status">
+      <div>
+        <strong>{job.name || "Call upload"}</strong>
+        <small role="status">
+          {error || (result ? (result.key ? "Ready for review" : "Call saved") : stage)}
+        </small>
+        {!result && !error && (
+          <progress aria-label="Call processing" value={clips ? Number(clips[1]) - 1 : undefined}
+            max={clips ? Number(clips[2]) : 1} />
+        )}
+      </div>
+      {result && (
+        <button className="outline" onClick={() => open(result)}>
+          {result.key ? "Review" : "View call"}
+        </button>
+      )}
+      {(error || (result && !result.key)) && (
+        <button aria-label="Dismiss upload" onClick={remove}><X /></button>
+      )}
+    </section>
+  );
+}
+
 function Workspace({ user }) {
+  const storageKey = "call-uploads:" + (user?.id || "local");
+  const [uploads, setUploads] = state(() =>
+    JSON.parse(sessionStorage.getItem(storageKey) || "[]").map((id) => ({ id })),
+  );
+  effect(() => {
+    sessionStorage.setItem(storageKey, JSON.stringify(uploads.map((job) => job.id)));
+  }, [uploads, storageKey]);
+  function removeUpload(id) {
+    setUploads((jobs) => jobs.filter((job) => job.id !== id));
+  }
   let [people, Data] = state(null),
     [page, Page] = state(0),
     [modal, M] = state(null),
@@ -1795,6 +1879,26 @@ function Workspace({ user }) {
               {people && page < 3 && add}
             </div>
           </div>
+          {uploads.map((job) => (
+            <UploadStatus
+              key={job.id}
+              job={job}
+              remove={() => removeUpload(job.id)}
+              ready={(result) => {
+                if (result.key) {
+                  M((current) => current ?? { review: result });
+                } else {
+                  refresh();
+                }
+              }}
+              open={async (result) => {
+                if (result.key) return M({ review: result });
+                await refresh();
+                M({ id: result.id, call: result.call });
+                removeUpload(job.id);
+              }}
+            />
+          ))}
           {error && (
             <section className="card stack">
               <p role="alert">{error}</p>
@@ -2088,13 +2192,19 @@ function Workspace({ user }) {
           refresh={refresh}
         />
       )}
-      {people && modal === "add" && (
+      {people && (modal === "add" || modal?.review) && (
         <UploadCall
           people={people}
+          review={modal.review}
+          start={(id, name) => {
+            setUploads((jobs) => [...jobs, { id, name }]);
+            M(null);
+          }}
           close={() => M(null)}
           finish={async (id) => {
+            removeUpload(modal.review.key);
             await refresh();
-            M({ id });
+            M({ id, call: modal.review.call });
           }}
         />
       )}

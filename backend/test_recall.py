@@ -1,5 +1,6 @@
 from contextlib import closing
 import unittest, io, os, tempfile, wave, json, sqlite3
+import time
 from copy import deepcopy
 from unittest.mock import patch, Mock
 from pathlib import Path
@@ -122,6 +123,33 @@ class Checks(unittest.TestCase):
             evidence["quote"] = "Fabricated citation"
             with self.assertRaises(ValueError):
                 generate_brief([r], "qwen")
+
+    def test_amount_review_requires_a_money_cue(self):
+        record = dict(call=dict(turns=[
+            dict(turn=9, text="Good. Shall we begin with a monthly amount?"),
+            dict(turn=10, text="I can invest fifteen lakhs."),
+            dict(turn=11, text="It was ... lakhs."),
+        ]), result=dict(signals=[]))
+        reviews = server.review_items(record)
+        self.assertEqual([a["turn"] for a in reviews], [10, 11])
+        self.assertEqual(reviews[0]["choices"], [1500000, 5000000])
+        self.assertEqual(reviews[1]["label"], "Unclear")
+
+    def test_background_upload(self):
+        with patch("engine.model_json", side_effect=lambda prompt, version, check, schema: check(upload_fixture(prompt))):
+            response = self.http.post("/api/uploads", headers=self.headers, data=dict(
+                name="Test", date="2027-01-01", version="qwen",
+                file=(io.BytesIO(b"I need 17 lakh.\nThen call me."), "call.txt"),
+            ))
+            self.assertEqual(response.status_code, 202)
+            path = "/api/uploads/" + response.json["job"]
+            for _ in range(100):
+                status = self.http.get(path).json
+                if "result" in status or "error" in status:
+                    break
+                time.sleep(0.02)
+            self.assertIn("result", status, status)
+            self.assertIn(status["result"]["id"], [p["id"] for p in self.http.get("/api/data").json])
 
     def test_rupees(self):
         self.assertEqual(amounts("one crore fifty lakh")[0][0], 15000000)

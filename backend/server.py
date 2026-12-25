@@ -528,7 +528,7 @@ def review_items(r):
             if a not in [v[0] for v in vals]:
                 vals.append((a, "Extracted value", 1))
         if not vals and re.search(
-            r"(?i)\b(lakh|crore|rupee|thousand|amount|lakhs|crores|INR)\b|₹", t["text"]
+            r"(?i)\b(lakhs?|lacs?|crores?|rupees?|thousand|INR)\b|₹", t["text"]
         ):
             vals = [(None, "Unclear", 1)]
         used = set()
@@ -556,19 +556,97 @@ def review_items(r):
 @app.post("/api/upload")
 def upload():
     with TemporaryDirectory() as folder:
-        return process_upload(Path(folder))
+        return process_upload(Path(folder), request.files["file"], request.form)
 
 
-def process_upload(folder):
-    file = request.files["file"]
-    f = request.form
+upload_jobs = {}
+upload_slots = threading.BoundedSemaphore(2)
+
+
+def run_upload(job_id, owner, headers, form, file):
+    def progress(stage):
+        with lock:
+            upload_jobs[job_id]["stage"] = stage
+
+    with app.app_context():
+        g.user, g.headers = owner, headers
+        try:
+            with TemporaryDirectory() as folder:
+                response = process_upload(Path(folder), file, form, progress, job_id)
+            outcome = {"result": response.get_json()}
+        except Exception as exc:
+            response, _ = errors(exc)
+            outcome = response.get_json()
+        finally:
+            file.close()
+            upload_slots.release()
+        with lock:
+            upload_jobs[job_id].update(outcome, finished=time.monotonic())
+
+
+def expire_uploads():
+    cutoff = time.monotonic() - 3600
+    for key in list(upload_jobs):
+        if upload_jobs[key].get("finished", float("inf")) < cutoff:
+            del upload_jobs[key]
+
+
+@app.post("/api/uploads")
+def start_upload():
+    from werkzeug.datastructures import FileStorage
+
+    source = request.files["file"]
+    form = request.form.to_dict()
+    if form.get("version") not in models:
+        raise ValueError("Select Gemini or Qwen for extraction.")
+    if not upload_slots.acquire(blocking=False):
+        return jsonify(error="Both upload slots are busy. Please try again shortly."), 429
+    job_id = str(uuid.uuid4())
+    try:
+        # The request's stream closes as soon as we return 202.
+        file = FileStorage(BytesIO(source.read()), filename=source.filename)
+        with lock:
+            expire_uploads()
+            upload_jobs[job_id] = {"owner": g.user, "stage": "Reading file"}
+        threading.Thread(
+            target=run_upload,
+            args=(job_id, g.user, getattr(g, "headers", {}), form, file),
+            daemon=True,
+        ).start()
+    except Exception:
+        upload_slots.release()
+        with lock:
+            upload_jobs.pop(job_id, None)
+        raise
+    return jsonify(job=job_id), 202
+
+
+@app.get("/api/uploads/<uuid:job_id>")
+def upload_status(job_id):
+    key = str(job_id)
+    with lock:
+        expire_uploads()
+        job = upload_jobs.get(key)
+        if job and job["owner"] == g.user:
+            return jsonify({k: job[k] for k in ("stage", "result", "error") if k in job})
+    # A completed recording can still be reviewed after a service restart.
+    pending = artifacts().read(f"{key}/pending.json")
+    if pending:
+        row = json.loads(pending)
+        return jsonify(result=dict(key=key, call=row["call"]["call_id"], reviews=row["reviews"], turns=row["call"]["turns"],
+                                   id=row["call"]["investor_id"]))
+    return jsonify(error="Upload status expired. Check recent calls before uploading again."), 404
+
+
+def process_upload(folder, file, f, progress=lambda stage: None, job_id=None):
     ext = Path(file.filename).suffix.lower()
-    key = str(uuid.uuid4())
+    key = job_id or str(uuid.uuid4())
     audio = ext not in (".txt", ".json")
     if ext == ".json":
         c = json.loads(file.read().decode("utf-8-sig"))
     else:
         if audio:
+            progress("Transcribing recording")
             turns, pcm = transcribe(file, folder)
         else:
             turns = []
@@ -603,6 +681,7 @@ def process_upload(folder):
             turns=turns,
         )
     check_call(c)
+    progress("Checking call history")
     history = rows()
     if any(x["call"]["call_id"] == c["call_id"] for x in history):
         raise ValueError("This call ID already exists.")
@@ -619,8 +698,10 @@ def process_upload(folder):
         ),
         f["version"],
         audio=audio,
+        progress=progress,
     )
     if audio:
+        progress("Preparing evidence clips")
         c = r["call"]
         save_turn_clips(c["turns"], pcm, folder)
         r["audio"] = key
@@ -629,7 +710,8 @@ def process_upload(folder):
         clips = sorted(folder.glob("*.wav"))
         uploaded = []
         try:
-            for clip_file in clips:
+            for number, clip_file in enumerate(clips, 1):
+                progress(f"Saving evidence clip {number} of {len(clips)}")
                 name = f"{key}/{clip_file.name}"
                 store.write(name, clip_file.read_bytes(), "audio/wav")
                 uploaded.append(name)
@@ -639,10 +721,11 @@ def process_upload(folder):
                 store.delete(uploaded)
             raise
         return jsonify(
-            key=key, reviews=r["reviews"], turns=c["turns"], id=c["investor_id"]
+            key=key, call=c["call_id"], reviews=r["reviews"], turns=c["turns"], id=c["investor_id"]
         )
+    progress("Saving call")
     put(r)
-    return jsonify(id=c["investor_id"])
+    return jsonify(id=c["investor_id"], call=c["call_id"])
 
 
 @app.get("/api/clip/<key>/<int:turn>")
@@ -696,6 +779,9 @@ def confirm():
     if existing is None:
         put(r)
     store.delete([path])
+    with lock:
+        if key in upload_jobs and upload_jobs[key]["owner"] == g.user:
+            del upload_jobs[key]
     return jsonify(id=r["call"]["investor_id"])
 
 
