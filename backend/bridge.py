@@ -93,7 +93,7 @@ def dashboard():
         investors=len(people),
         calls=len(calls),
         outstanding=sum(
-            t["status"] not in ("Done", "Likely done")
+            t["status"] != "Done"
             for p in people
             for t in p["tasks"]
         ),
@@ -141,13 +141,13 @@ def get_call(call_id: str):
 
 @mcp.tool(annotations=read)
 def follow_ups(investor_id: str = "", include_completed: bool = False):
-    """List promises, owners, deadlines and evidence. Signal indices start at zero."""
+    """List promises, owners, deadlines and evidence. Likely done is the model's guess and stays outstanding until a person confirms it."""
     return [
         dict(task, investor_id=p["id"], investor_name=p["name"])
         for p in api("data")
         if not investor_id or p["id"] == investor_id
         for task in p["tasks"]
-        if include_completed or task["status"] not in ("Done", "Likely done")
+        if include_completed or task["status"] != "Done"
     ]
 
 
@@ -238,11 +238,9 @@ def confirm_recording(key: str, values: list[int | None], extra_turns: list[int]
 
 
 @mcp.tool(annotations=change)
-def toggle_follow_up(call_id: str, index: int):
-    """Toggle a follow-up done or open once. Check the current status first."""
-    if index < 0:
-        raise ValueError("Use a nonnegative signal index.")
-    return api("done", {"call": call_id, "index": index})
+def set_follow_up(call_id: str, signal_id: str, done: bool):
+    """Mark a follow-up done or reopen it, using its signal ID from follow_ups or get_call."""
+    return api("done", {"call": call_id, "id": signal_id, "done": done})
 
 
 @mcp.tool(annotations=change)
@@ -251,12 +249,10 @@ def edit_record(
     record_id: str,
     name: str = "",
     date: str = "",
-    index: int = 0,
+    signal_id: str = "",
     signal: dict | None = None,
 ):
-    """Rename by investor ID, edit date by call ID or replace a zero-based signal using the complete get_call signal."""
-    if index < 0:
-        raise ValueError("Use a nonnegative signal index.")
+    """Rename by investor ID, edit date by call ID or replace a signal by its signal ID using the complete get_call signal."""
     return api(
         "manage",
         dict(
@@ -265,7 +261,7 @@ def edit_record(
             call=record_id,
             name=name,
             date=date,
-            index=index,
+            signal_id=signal_id,
             signal=signal,
         ),
     )
@@ -276,16 +272,16 @@ def delete_record(
     action: Literal["delete_investor", "delete_call", "delete_signal"],
     record_id: str,
     confirm_id: str,
-    index: int | None = None,
+    signal_id: str = "",
 ):
-    """Permanently delete only after explicit confirmation. Repeat the investor or call ID in confirm_id. Signals require a zero-based index."""
+    """Permanently delete only after explicit confirmation. Repeat the investor or call ID in confirm_id. Signals also require their signal ID."""
     if record_id != confirm_id or (
-        action == "delete_signal" and (index is None or index < 0)
+        action == "delete_signal" and not signal_id
     ):
         raise ValueError(
-            "Confirm the ID and specify the signal index when deleting a signal."
+            "Confirm the ID and specify the signal ID when deleting a signal."
         )
-    return api("manage", dict(action=action, id=record_id, call=record_id, index=index))
+    return api("manage", dict(action=action, id=record_id, call=record_id, signal_id=signal_id))
 
 
 @mcp.tool(annotations=write)

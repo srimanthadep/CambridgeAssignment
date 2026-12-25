@@ -25,6 +25,10 @@
           "evidence"
         ],
         "properties": {
+          "id": {
+            "type": "string",
+            "description": "Permanent identifier, assigned by the pipeline"
+          },
           "type": {
             "enum": [
               "goal",

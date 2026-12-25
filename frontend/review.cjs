@@ -100,7 +100,11 @@ const { chromium } = require("playwright");
     await click("aside [title=Investors]");
     await p.fill("input[type=search]", "meera");
     await click("button.line");
-    await click('button:text-is("Generate brief")');
+    await click('button:text-is("Changes")');
+    if (await p.locator('dialog button:text-is("Generate brief")').count())
+      throw Error("Changes tab should not show a Generate brief button");
+    await p.getByText("No changes detected between calls").waitFor();
+    await click('button:text-is("Brief")');
     await p.getByText("Model overview fixture").waitFor();
     await click("summary");
     await click('button:text-is("Calls")');

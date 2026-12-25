@@ -27,7 +27,7 @@ def upload_fixture(prompt):
     first_text, second_text = first["text"], second["text"]
     if "resolved_objections" in prompt:
         return dict(events=[], resolved_objections=[], actions=[
-            dict(turn=second["turn"], subject="counsellor", summary="Call the investor",
+            dict(turn=second["turn"], quote=second_text, subject="counsellor", summary="Call the investor",
                  timeframe=None, amount_inr=None)
         ])
     phrase = next(
@@ -93,21 +93,118 @@ class Checks(unittest.TestCase):
             dict(turn=1, text="My son just started high school."),
             dict(turn=2, text="I'll send the statement on 5 September. Call me after that."),
         ])
-        def item(turn, subject, summary):
-            return dict(turn=turn, subject=subject, summary=summary, amount_inr=None, timeframe=None)
+        def item(turn, quote, subject, summary):
+            return dict(turn=turn, quote=quote, subject=subject, summary=summary, amount_inr=None, timeframe=None)
         result = dict(
-            events=[dict(item(1, "son", "Son started high school"), category="education_start",
+            events=[dict(item(1, "My son just started high school.", "son", "Son started high school"), category="education_start",
                          impact="Starts the funding timeline")],
-            actions=[item(2, "investor", "Send statement"), item(2, "counsellor", "Call after receipt")],
+            actions=[
+                item(2, "I'll send the statement on 5 September.", "investor", "Send statement"),
+                item(2, "Call me after that.", "counsellor", "Call after receipt"),
+            ],
             resolved_objections=[],
         )
         with patch("engine.model_json", side_effect=lambda p, v, check, schema: check(deepcopy(result))):
             reviewed = server.review_signals(call, [], "qwen")
             self.assertEqual([s["timeframe"] for s in reviewed], ["2026-08", "2026-09-05", "2026-09-05"])
             self.assertEqual([s["subject"] for s in reviewed], ["son", "investor", "counsellor"])
+            self.assertEqual(reviewed[2]["evidence"], dict(turn=2, quote="Call me after that."))
+            for quote in ("Call me after this.", None):
+                result["actions"][1]["quote"] = quote
+                with self.assertRaises((ValueError, ValidationError)):
+                    server.review_signals(call, [], "qwen")
+            result["actions"][1].update(quote="Call me after that.", offer_turn=1, offer_quote="My son")
+            self.assertEqual(
+                server.review_signals(call, [], "qwen")[2]["evidence"], dict(turn=1, quote="My son")
+            )
+            # The promise can be the reply to a request, but only with that reply's own words.
+            result["actions"] = [dict(item(1, "My son", "investor", "Send statement"), offer_turn=2,
+                                      offer_quote="I'll send the statement on 5 September.")]
+            self.assertEqual(server.review_signals(call, [], "qwen")[1]["evidence"],
+                             dict(turn=2, quote="I'll send the statement on 5 September."))
+            result["actions"][0]["offer_quote"] = "My son"
+            with self.assertRaises(ValueError):
+                server.review_signals(call, [], "qwen")
+            result["actions"] = []
             result["events"][0]["turn"] = 99
             with self.assertRaises(ValueError):
                 server.review_signals(call, [], "qwen")
+
+    def test_audio_keeps_inferred_speakers(self):
+        texts = ["How are you?", "Fine.", "I need 17 lakh.", "I'll call you."]
+        call = dict(call_id="A", investor_id="I", investor_name="Test", date="2027-01-01", turns=[
+            dict(turn=i, text=t, speaker="unknown", start=i - 1, end=i) for i, t in enumerate(texts, 1)
+        ])
+        prompts = []
+
+        def fake_model(prompt, version, check, output_schema=None):
+            prompts.append(prompt)
+            if "resolved_objections" in prompt:
+                return check(dict(events=[], resolved_objections=[], actions=[
+                    dict(turn=3, quote="I'll call you.", subject="counsellor", summary="Call the investor",
+                         timeframe=None, amount_inr=None)
+                ]))
+            return check(dict(call_id="A", signals=[],
+                              speakers=["counsellor", "investor", "investor", "unknown"]))
+
+        with patch("engine.model_json", side_effect=fake_model):
+            row = extract(call, [], "qwen", audio=True)
+        self.assertEqual(
+            [(t["speaker"], t.get("speaker_inferred"), t["text"]) for t in row["call"]["turns"]],
+            [("counsellor", True, "How are you?"), ("investor", True, "Fine. I need 17 lakh."),
+             ("unknown", None, "I'll call you.")],
+        )
+        self.assertIn('"speaker_inferred": true', prompts[1])
+        self.assertTrue(row["result"]["signals"][0]["id"])
+
+    def test_follow_ups_keep_their_identity(self):
+        def signal(summary, **extra):
+            return dict(type="follow_up", subject="counsellor", summary=summary, amount_inr=None,
+                        timeframe=None, evidence=dict(turn=1, quote="I'll call and write."), **extra)
+        # Saved before IDs existed: completion is a position.
+        row = dict(
+            call=dict(call_id="L1", investor_id="L", investor_name="Legacy", date="2027-01-01",
+                      turns=[dict(turn=1, speaker="counsellor", text="I'll call and write.")]),
+            result=dict(call_id="L1", signals=[signal("Call"), signal("Write")]),
+            version="qwen", model="qwen", done=[1], reviews=[],
+        )
+        server.put(row)
+
+        def tasks():
+            person = next(p for p in self.http.get("/api/data").json if p["id"] == "L")
+            return {t["summary"]: t for t in person["tasks"]}
+
+        def post(path, **body):
+            return self.http.post("/api/" + path, headers=self.headers, json=dict(body, call="L1")).status_code
+
+        first = tasks()
+        self.assertEqual([first["Call"]["status"], first["Write"]["status"]], ["Open", "Done"])
+        for _ in range(2):  # A retry must not reverse the first request.
+            self.assertEqual(post("done", id=first["Call"]["id"], done=True), 200)
+            self.assertEqual(tasks()["Call"]["status"], "Done")
+        self.assertEqual(post("done", id=first["Call"]["id"], done=False), 200)
+        edited = signal("Write a letter")
+        self.assertEqual(post("manage", action="edit_signal", signal_id=first["Write"]["id"], signal=edited), 200)
+        self.assertEqual(post("manage", action="delete_signal", signal_id=first["Call"]["id"]), 200)
+        left = tasks()
+        self.assertEqual(list(left), ["Write a letter"])
+        self.assertEqual(left["Write a letter"]["id"], first["Write"]["id"])
+        self.assertEqual(left["Write a letter"]["status"], "Done")
+        self.assertEqual(post("done", id=first["Call"]["id"], done=True), 404)
+        self.assertEqual(post("done", index=0), 400)
+
+        # Regeneration finds two promises like the completed one, so neither is assumed complete.
+        fresh = deepcopy(row)
+        fresh["result"]["signals"] = [signal("Call", id="n1"), signal("Write", id="n2")]
+        for found, done in ((fresh["result"]["signals"], []), ([signal("Write", id="n3")], ["n3"])):
+            fresh.update(done=[], reviews=[])
+            fresh["result"]["signals"] = found
+            with patch("server.extract", return_value=deepcopy(fresh)):
+                before = deepcopy(next(r for r in server.records() if r["call"]["call_id"] == "L1"))
+                self.assertEqual(post("reprocess", version="qwen"), 200)
+            saved = next(r for r in server.records() if r["call"]["call_id"] == "L1")
+            self.assertEqual(saved["done"], done)
+            server.put(before, True)
 
     def test_model_brief(self):
         r = server.samples[0]
@@ -129,6 +226,157 @@ class Checks(unittest.TestCase):
             evidence["quote"] = "Fabricated citation"
             with self.assertRaises(ValueError):
                 generate_brief([r], "qwen")
+            evidence["quote"] = t["text"]
+            del evidence["quote"]
+            with self.assertRaisesRegex(ValueError, "word for word"):
+                generate_brief([r], "qwen")
+            evidence["quote"] = t["text"]
+            follow_up = next(s for s in r["result"]["signals"] if s["type"] == "follow_up")
+            payload["current"] = [dict(call=r["call"]["call_id"], id=follow_up["id"])]
+            with self.assertRaisesRegex(ValueError, "omit follow_up"):
+                generate_brief([r], "qwen")
+            payload["current"] = []
+            payload["task_updates"] = [
+                dict(
+                    call=r["call"]["call_id"],
+                    id=follow_up["id"],
+                    status="Check completion",
+                    evidence=dict(
+                        call=r["call"]["call_id"],
+                        **follow_up["evidence"],
+                    ),
+                )
+            ]
+            # The update cites the promise itself, so the brief survives and the promise stays open.
+            result = generate_brief([r], "qwen")
+            self.assertEqual(result["task_updates"], [])
+            view = grouped([r], lambda history: result)[0]
+            self.assertEqual({t["status"] for t in view["tasks"]}, {"Open"})
+
+        c1, c2 = server.samples[0], server.samples[4]
+        def cite(alias, row, turn):
+            text = next(t["text"] for t in row["call"]["turns"] if t["turn"] == turn)
+            return dict(call=alias, turn=turn, quote=text)
+
+        alias_payload = dict(
+            overview=[dict(summary="Plan updated", evidence=cite("call_2", c2, 4))],
+            changes=[
+                dict(
+                    summary="Budget raised",
+                    evidence=cite("call_2", c2, 4),
+                    before=cite("call_1", c1, 4),
+                )
+            ],
+            current=["S1"],
+            task_updates=[
+                dict(id="F1", status="Likely done", evidence=cite("call_2", c2, 1))
+            ],
+        )
+        with patch(
+            "engine.model_json",
+            side_effect=lambda prompt, version, check: check(deepcopy(alias_payload)),
+        ):
+            mapped = generate_brief([c1, c2], "deepseek")
+            self.assertEqual(mapped["changes"][0]["evidence"]["call"], c2["call"]["call_id"])
+            self.assertEqual(mapped["changes"][0]["before"]["call"], c1["call"]["call_id"])
+            self.assertEqual(mapped["current"][0]["call"], c1["call"]["call_id"])
+            self.assertEqual(mapped["task_updates"][0]["call"], c1["call"]["call_id"])
+
+            alias_payload["changes"][0]["label"] = "Goal amount"
+            alias_payload["changes"][0]["before_value"] = "₹50,00,000"
+            alias_payload["changes"][0]["after_value"] = "₹80,00,000"
+            # Bad updates beside a good one are dropped individually.
+            good = alias_payload["task_updates"][0]
+            alias_payload["task_updates"] = [
+                dict(good, evidence=dict(good["evidence"], quote="Not said")), dict(good, id="F99"),
+                dict(good, status="Finished"), "F1", good, dict(good, status="Missed"),
+            ]
+            kept = generate_brief([c1, c2], "deepseek")["task_updates"]
+            self.assertEqual([u["status"] for u in kept], ["Likely done"])
+            rich = grouped([c1, c2], lambda history: generate_brief([c1, c2], "deepseek"))[0]
+            self.assertEqual(rich["changes"][0]["label"], "Goal amount")
+            self.assertEqual(rich["changes"][0]["before_value"], "₹50,00,000")
+            self.assertEqual(rich["changes"][0]["after_value"], "₹80,00,000")
+
+            # The prompt suggests replacements, but every blocked phrase must still be rejected in every field.
+            for phrase in ("guaranteed", "assured return", "recommend investing", "should invest", "will earn"):
+                for field in ("summary", "label", "before_value", "after_value"):
+                    original = alias_payload["changes"][0][field]
+                    alias_payload["changes"][0][field] = f"Not {phrase}"
+                    with self.subTest(phrase=phrase, field=field), self.assertRaisesRegex(ValueError, f"advice or assurance: '{phrase}'"):
+                        generate_brief([c1, c2], "deepseek")
+                    alias_payload["changes"][0][field] = original
+            generate_brief([c1, c2], "deepseek")
+
+    @patch.dict(os.environ, GROQ_API_KEY="fixture")
+    def test_second_upload_auto_compares_changes(self):
+        brief_calls = []
+
+        def fake_model(prompt, version, check, output_schema=None):
+            if "Current call: " in prompt:
+                return check(upload_fixture(prompt))
+            brief_calls.append(prompt)
+            data = json.loads(prompt.split("Data: ", 1)[1])
+            c1_id = data["calls"][0]["id"]
+            c2_id = data["calls"][1]["id"]
+            return check(
+                dict(
+                    overview=[dict(summary="Goal revised", evidence=dict(call=c2_id, turn=1, quote="Now I need thirty lakh."))],
+                    changes=[
+                        dict(
+                            label="Goal amount",
+                            summary="Budget increased",
+                            before_value="₹17,00,000",
+                            after_value="₹30,00,000",
+                            evidence=dict(call=c2_id, turn=1, quote="Now I need thirty lakh."),
+                            before=dict(call=c1_id, turn=1, quote="I need 17 lakh."),
+                        )
+                    ],
+                    current=[],
+                    task_updates=[],
+                )
+            )
+
+        with patch("engine.model_json", side_effect=fake_model):
+            first = self.http.post(
+                "/api/upload",
+                headers=self.headers,
+                data=dict(
+                    name="Auto Compare",
+                    date="2027-01-01",
+                    version="qwen",
+                    file=(io.BytesIO(b"Investor: I need 17 lakh.\nCounsellor: Call soon."), "c1.txt"),
+                ),
+            )
+            self.assertEqual(first.status_code, 200, first.json)
+            self.assertEqual(len(brief_calls), 0)
+            iid = first.json["id"]
+
+            second = self.http.post(
+                "/api/upload",
+                headers=self.headers,
+                data=dict(
+                    id=iid,
+                    name="Auto Compare",
+                    date="2027-02-01",
+                    version="qwen",
+                    file=(io.BytesIO(b"Investor: Now I need thirty lakh.\nCounsellor: Noted."), "c2.txt"),
+                ),
+            )
+            self.assertEqual(second.status_code, 200, second.json)
+            self.assertEqual(len(brief_calls), 1)
+            person = next(p for p in self.http.get("/api/data").json if p["id"] == iid)
+            self.assertTrue(person["brief_ready"])
+            self.assertEqual(person["changes"][0]["before_value"], "₹17,00,000")
+            self.assertEqual(person["changes"][0]["after_value"], "₹30,00,000")
+            cached = self.http.post(
+                "/api/brief",
+                headers=self.headers,
+                json=dict(id=iid, version="qwen", auto=True),
+            )
+            self.assertEqual(cached.status_code, 200)
+            self.assertTrue(cached.json["cached"])
+            self.assertEqual(len(brief_calls), 1)
 
     def test_amount_review_requires_a_money_cue(self):
         record = dict(call=dict(turns=[
@@ -241,7 +489,7 @@ class Checks(unittest.TestCase):
         self.assertEqual(p["rows"][0]["result"]["signals"][0]["amount_inr"], 1700000)
         self.assertEqual(
             self.http.post(
-                "/api/done", headers=self.headers, json=p["tasks"][0]
+                "/api/done", headers=self.headers, json=dict(p["tasks"][0], done=True)
             ).status_code,
             200,
         )
@@ -331,7 +579,7 @@ class Checks(unittest.TestCase):
                     json.loads(ws.recv(timeout=5)),
                     {"event": "upload", "job": "job-1", "stage": "Extracting"},
                 )
-                done = self.http.post("/api/done", headers=self.headers, json={"call": "C01", "index": 3})
+                done = self.http.post("/api/done", headers=self.headers, json={"call": "C01", "id": "s3", "done": True})
                 self.assertEqual(done.status_code, 200)
                 self.assertEqual(json.loads(ws.recv(timeout=5)), {"event": "workspace"})
         finally:

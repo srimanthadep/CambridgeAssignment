@@ -86,13 +86,13 @@ const fmt = (s, year = true) =>
     : s.length === 4
       ? s
       : new Date(
-          s.length === 7 ? s + "-01T12:00" : s + "T12:00",
-        ).toLocaleDateString("en-GB", {
-          month: "short",
-          ...(s.length === 10 ? { day: "numeric" } : {}),
-          ...(year ? { year: "numeric" } : {}),
-        });
-const active = (t) => !["Done", "Likely done"].includes(t.status),
+        s.length === 7 ? s + "-01T12:00" : s + "T12:00",
+      ).toLocaleDateString("en-GB", {
+        month: "short",
+        ...(s.length === 10 ? { day: "numeric" } : {}),
+        ...(year ? { year: "numeric" } : {}),
+      });
+const active = (t) => t.status !== "Done",
   late = (t) =>
     active(t) &&
     t.timeframe &&
@@ -119,9 +119,9 @@ async function api(path, body, signal) {
     },
     ...(body
       ? {
-          method: "POST",
-          body: body instanceof FormData ? body : JSON.stringify(body),
-        }
+        method: "POST",
+        body: body instanceof FormData ? body : JSON.stringify(body),
+      }
       : {}),
   });
   if (path.startsWith("clip/") && r.ok)
@@ -483,7 +483,11 @@ function Evidence({ p, s }) {
   );
 }
 function Signal({ p, s, toggle, edit }) {
-  let [label, I, color] = types[s.type] || ["Review", CircleAlert, "orange"];
+  let [label, I, color] =
+    types[s.type] ||
+    ("before" in s
+      ? ["Change", ArrowRight, "blue"]
+      : ["Review", CircleAlert, "orange"]);
   return (
     <article className="card stack signal">
       <div className="row wrap signal-header">
@@ -543,13 +547,107 @@ function Signal({ p, s, toggle, edit }) {
     </article>
   );
 }
+function ChangeCard({ p, s }) {
+  const callDate = (cid) =>
+    p.rows.find((x) => x.call.call_id === cid)?.call.date;
+  const beforeDate = s.before && callDate(s.before.call);
+  const afterDate = callDate(s.call);
+  const label = s.label || (s.before ? "Updated" : "New");
+  const [tone, Icon] = /objection|concern|risk/i.test(label)
+    ? ["orange", TriangleAlert]
+    : /amount|budget|goal|destination|timeline/i.test(label)
+      ? ["blue", Target]
+      : /life|family|retir/i.test(label)
+        ? ["purple", CalendarDays]
+        : ["green", CalendarClock];
+  const beforeText = s.before_value || s.before?.quote;
+  const afterText = s.after_value || s.quote;
+  const hasStructuredValues = !!(s.before_value || s.after_value);
+  return (
+    <article className="card stack change-card">
+      <div className="between wrap change-head">
+        <span className={tone + " pill"}>
+          <Icon />
+          {label}
+        </span>
+        <span className="change-dates">
+          {beforeDate ? `${fmt(beforeDate)} → ${fmt(afterDate)}` : fmt(afterDate)}
+        </span>
+      </div>
+      {hasStructuredValues && <p className="change-summary">{s.summary}</p>}
+      <div className={s.before ? "change-diff" : "change-diff is-new"}>
+        {s.before && (
+          <div className="change-side change-before">
+            <span className="change-eyebrow">
+              Before{beforeDate ? " · " + fmt(beforeDate) : ""}
+            </span>
+            <strong className={s.before_value ? "change-value" : "change-excerpt"}>
+              {beforeText}
+            </strong>
+            <Evidence p={p} s={s.before} />
+          </div>
+        )}
+        {s.before && (
+          <span className="change-arrow" aria-hidden="true">
+            <ArrowRight />
+          </span>
+        )}
+        <div className="change-side change-after">
+          <span className="change-eyebrow">
+            {s.before ? "After" : "New"}
+            {afterDate ? " · " + fmt(afterDate) : ""}
+          </span>
+          <strong className={s.after_value ? "change-value" : "change-excerpt"}>
+            {afterText}
+          </strong>
+          <Evidence p={p} s={s} />
+        </div>
+      </div>
+      {!hasStructuredValues && <p className="change-summary">{s.summary}</p>}
+    </article>
+  );
+}
 function Brief({ p, close, refresh, initial }) {
   let [tab, T] = state(initial ? 1 : 0),
     [call, C] = state(initial || p.rows.at(-1).call.call_id),
     [msg, M] = state(""),
     [generating, G] = state(false),
     [editing, Edit] = state(null);
+  const autoAttempted = useRef(new Set());
+  const pollTimer = useRef(null);
   const r = p.rows.find((x) => x.call.call_id === call);
+  const briefRevision = p.rows
+    .map((x) => `${x.call.call_id}:${x.call.date}:${x.version}:${x.reviews?.length || 0}:${x.result?.signals?.length || 0}`)
+    .join("|");
+  async function runBrief(version, auto = false) {
+    if (!auto) M("");
+    G(true);
+    try {
+      const res = await api("brief", { id: p.id, version, auto });
+      if (res.pending) {
+        clearTimeout(pollTimer.current);
+        pollTimer.current = setTimeout(async () => {
+          await refresh();
+          G(false);
+        }, 2500);
+        return;
+      }
+      await refresh();
+      G(false);
+    } catch (error) {
+      M(error.message);
+      G(false);
+    }
+  }
+  effect(() => () => clearTimeout(pollTimer.current), []);
+  effect(() => {
+    if (tab !== 2 || p.brief_ready || p.rows.length < 2 || !hasModel() || generating)
+      return;
+    const key = p.id + "|" + briefRevision;
+    if (autoAttempted.current.has(key)) return;
+    autoAttempted.current.add(key);
+    runBrief(autoBriefModel(p), true);
+  }, [tab, p.brief_ready, p.rows.length, briefRevision, p.id]);
   const render = (s, i) => (
     <Signal
       key={s.call + "-" + s.turn + i}
@@ -558,13 +656,31 @@ function Brief({ p, close, refresh, initial }) {
       edit={Edit}
       toggle={async (s) => {
         try {
-          await api("done", { call: s.call, index: s.index });
+          await api("done", { call: s.call, id: s.id, done: s.status !== "Done" });
           await refresh();
         } catch (e) {
           M(e.message);
         }
       }}
     />
+  );
+  const briefForm = (
+    <form
+      className="row wrap"
+      onSubmit={(event) => {
+        event.preventDefault();
+        runBrief(new FormData(event.currentTarget).get("version"));
+      }}
+    >
+      <ModelSelect />
+      <button className="primary" disabled={generating || !hasModel()}>
+        {generating
+          ? "Generating brief…"
+          : p.brief_ready
+            ? "Regenerate brief"
+            : "Generate brief"}
+      </button>
+    </form>
   );
   return (
     <Modal close={close} title={p.name}>
@@ -586,7 +702,12 @@ function Brief({ p, close, refresh, initial }) {
         </div>
       </div>
       <Tabs
-        items={["Brief", "Calls", "Changes", "Promises"]}
+        items={[
+          "Brief",
+          "Calls",
+          p.changes.length ? `Changes (${p.changes.length})` : "Changes",
+          "Promises",
+        ]}
         value={tab}
         set={T}
       />
@@ -605,32 +726,7 @@ function Brief({ p, close, refresh, initial }) {
       )}
       {tab === 0 && (
         <>
-          <form
-            className="row wrap"
-            onSubmit={async (event) => {
-              event.preventDefault();
-              const version = new FormData(event.currentTarget).get("version");
-              M("");
-              G(true);
-              try {
-                await api("brief", { id: p.id, version });
-                await refresh();
-              } catch (error) {
-                M(error.message);
-              } finally {
-                G(false);
-              }
-            }}
-          >
-            <ModelSelect />
-            <button className="primary" disabled={generating || !hasModel()}>
-              {generating
-                ? "Generating brief…"
-                : p.brief_ready
-                  ? "Regenerate brief"
-                  : "Generate brief"}
-            </button>
-          </form>
+          {briefForm}
           {generating && <Skeleton />}
           {!generating && !p.brief_ready && (
             <small>Generate a brief for the latest call history.</small>
@@ -647,11 +743,6 @@ function Brief({ p, close, refresh, initial }) {
           )}
           {p.current.map(render)}
           <h3>Outstanding promises</h3>
-          {p.tasks.some((t) => t.status === "Likely done") && (
-            <button className="link" onClick={() => T(3)}>
-              Review likely completed promises <ChevronRight />
-            </button>
-          )}
           {p.tasks.filter(active).map(render)}
           {!p.tasks.some(active) && "No open promises."}
         </>
@@ -731,6 +822,7 @@ function Brief({ p, close, refresh, initial }) {
             <div key={t.turn}>
               <small>
                 Turn {t.turn} · {t.speaker}
+                {t.speaker_inferred && " (inferred)"}
               </small>
               {t.text}
               {r.audio && (
@@ -741,9 +833,50 @@ function Brief({ p, close, refresh, initial }) {
         </>
       )}
       {tab === 2 &&
-        (p.changes.length
-          ? p.changes.map(render)
-          : "No changes detected between calls.")}
+        (p.rows.length < 2 ? (
+          <div className="card changes-empty">
+            <b>Only one call recorded</b>
+            <small>
+              Upload a second conversation for {p.name} to automatically compare
+              changes across calls.
+            </small>
+          </div>
+        ) : p.brief_ready ? (
+          p.changes.length ? (
+            <>
+              <div className="card between wrap changes-summary">
+                <strong>
+                  {p.changes.length}{" "}
+                  {p.changes.length === 1 ? "change" : "changes"} across{" "}
+                  {p.rows.length} calls
+                </strong>
+                <small>
+                  {fmt(p.rows[0].call.date)} → {fmt(p.rows.at(-1).call.date)}
+                </small>
+              </div>
+              {p.changes.map((item, i) => (
+                <ChangeCard key={item.call + "-" + item.turn + "-" + i} p={p} s={item} />
+              ))}
+            </>
+          ) : (
+            <div className="card changes-empty">
+              <b>No changes detected between calls</b>
+              <small>
+                All {p.rows.length} calls align with the previous plan and goals.
+              </small>
+            </div>
+          )
+        ) : generating || (!msg && hasModel()) ? (
+          <>
+            <small role="status">Comparing calls for changes…</small>
+            <Skeleton />
+          </>
+        ) : !hasModel() ? (
+          <div className="card changes-empty">
+            <b>No extraction model configured</b>
+            <small>Add an API key in .env to automatically compare calls.</small>
+          </div>
+        ) : null)}
       {tab === 3 &&
         (p.tasks.length ? p.tasks.map(render) : "No promises detected.")}
     </Modal>
@@ -775,7 +908,7 @@ function DatePicker({ name, defaultValue, required }) {
           required
           aria-label="Date required"
           value=""
-          onChange={() => {}}
+          onChange={() => { }}
         />
       )}
       {open && createPortal(
@@ -832,8 +965,8 @@ function ManageEditor({ item, person, close, finished }) {
   const row = person.rows.find(
     (r) => r.call.call_id === (item.call || item.call_id),
   );
-  const original =
-    !isInvestor && !isCall ? row?.result.signals[item.index] : null;
+  // Kept from opening, so a background refresh cannot swap or remove the signal being edited.
+  const [original] = state(() => row?.result.signals.find((s) => s.id === item.id));
   async function submit(event, remove = false) {
     event?.preventDefault();
     if (
@@ -851,37 +984,37 @@ function ManageEditor({ item, person, close, finished }) {
     const data = form ? new FormData(form) : null;
     const payload = isInvestor
       ? {
-          action: remove ? "delete_investor" : "rename_investor",
-          id: person.id,
-          name: data?.get("name"),
-        }
+        action: remove ? "delete_investor" : "rename_investor",
+        id: person.id,
+        name: data?.get("name"),
+      }
       : isCall
         ? {
-            action: remove ? "delete_call" : "edit_call",
-            call: item.call,
-            date: data?.get("date"),
-          }
+          action: remove ? "delete_call" : "edit_call",
+          call: item.call,
+          date: data?.get("date"),
+        }
         : {
-            action: remove ? "delete_signal" : "edit_signal",
-            call: item.call,
-            index: item.index,
-            signal: remove
-              ? undefined
-              : {
-                  ...original,
-                  summary: data.get("summary"),
-                  subject: data.get("subject"),
-                  amount_inr:
-                    data.get("amount") === ""
-                      ? null
-                      : Number(data.get("amount")),
-                  timeframe: data.get("timeframe") || null,
-                  evidence: {
-                    turn: Number(data.get("turn")),
-                    quote: data.get("quote"),
-                  },
-                },
-          };
+          action: remove ? "delete_signal" : "edit_signal",
+          call: item.call,
+          signal_id: item.id,
+          signal: remove
+            ? undefined
+            : {
+              ...original,
+              summary: data.get("summary"),
+              subject: data.get("subject"),
+              amount_inr:
+                data.get("amount") === ""
+                  ? null
+                  : Number(data.get("amount")),
+              timeframe: data.get("timeframe") || null,
+              evidence: {
+                turn: Number(data.get("turn")),
+                quote: data.get("quote"),
+              },
+            },
+        };
     setBusy(true);
     setError("");
     try {
@@ -1333,6 +1466,13 @@ function UploadCall({ people, close, finish, start, review }) {
 const hasModel = () => cfg.groq || cfg.gemini || cfg.deepseek;
 const modelEnabled = (key) =>
   key === "qwen" ? cfg.groq : key === "deepseek" ? cfg.deepseek : cfg.gemini;
+const autoBriefModel = (p) => {
+  const last = p.rows.at(-1)?.version;
+  if (last && cfg.models[last] && modelEnabled(last)) return last;
+  const saved = localStorage.model;
+  if (saved && cfg.models[saved] && modelEnabled(saved)) return saved;
+  return cfg.deepseek ? "deepseek" : cfg.groq ? "qwen" : "gemini";
+};
 function ModelSelect({ persist }) {
   const saved = localStorage.model;
   return (
@@ -1818,8 +1958,8 @@ function Workspace({ user }) {
     .flatMap((p) => p.rows.map((r) => ({ ...r, p })))
     .sort((a, b) => b.call.date.localeCompare(a.call.date));
   let tasks = investors
-      .flatMap((p) => p.tasks.map((t) => ({ ...t, p })))
-      .sort((a, b) => (a.timeframe || "z").localeCompare(b.timeframe || "z")),
+    .flatMap((p) => p.tasks.map((t) => ({ ...t, p })))
+    .sort((a, b) => (a.timeframe || "z").localeCompare(b.timeframe || "z")),
     open = tasks.filter(active),
     over = open.filter(late),
     signals = calls.flatMap((x) => x.result.signals);
@@ -1853,7 +1993,7 @@ function Workspace({ user }) {
   let chosen = investors.find((p) => p.id === modal?.id);
   async function toggle(t) {
     try {
-      await api("done", { call: t.call, index: t.index });
+      await api("done", { call: t.call, id: t.id, done: t.status !== "Done" });
       await refresh();
     } catch (e) {
       E(e.message);
@@ -2079,7 +2219,7 @@ function Workspace({ user }) {
                     "purple",
                     3,
                     signals.filter((x) => x.type === "goal").length +
-                      " goals identified",
+                    " goals identified",
                   ],
                 ].map(([name, n, I, color, to, hint]) => (
                   <button
@@ -2180,14 +2320,14 @@ function Workspace({ user }) {
                   {(page === 1
                     ? ["Latest call", "Name A–Z", "Most calls", "Open promises"]
                     : [
-                        "Outstanding",
-                        "Overdue",
-                        "Counsellor",
-                        "Investor",
-                        "Review",
-                        "Done",
-                        "All",
-                      ]
+                      "Outstanding",
+                      "Overdue",
+                      "Counsellor",
+                      "Investor",
+                      "Review",
+                      "Done",
+                      "All",
+                    ]
                   ).map((x) => (
                     <option key={x}>{x}</option>
                   ))}

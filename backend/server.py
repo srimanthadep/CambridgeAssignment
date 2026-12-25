@@ -20,7 +20,7 @@ service_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
 url = f"https://{refid}.supabase.co" if refid and anon else ""
 sample_models = json.loads((ROOT / "sample_summaries/models.json").read_text())
 samples = [
-    dict(
+    with_ids(dict(
         call=c,
         result=verify(
             c,
@@ -33,7 +33,7 @@ samples = [
         **sample_models.get(c["call_id"], {"version": "gemini", "model": "gemini-3.5-flash"}),
         done=[],
         reviews=[],
-    )
+    ))
     for c in read_folder(ROOT / "transcripts")
 ]
 sample_by_id = {r["call"]["call_id"]: r for r in samples}
@@ -136,7 +136,7 @@ def errors(e):
 def records():
     if url:
         return [
-            x["data"]
+            with_ids(x["data"])
             for x in provider(
                 requests.get(
                     url + "/rest/v1/recall_calls?select=data",
@@ -148,7 +148,7 @@ def records():
     with closing(sqlite3.connect(dbpath)) as db, db:
         return [
             *samples,
-            *[json.loads(x[0]) for x in db.execute("select data from calls") if x[0]],
+            *[with_ids(json.loads(x[0])) for x in db.execute("select data from calls") if x[0]],
         ]
 
 
@@ -159,14 +159,14 @@ def display_call(row):
     if sample and row["call"] == sample["call"] and not row.get("audio"):
         done_evidence = {
             (signal["subject"], signal["evidence"]["turn"])
-            for index, signal in enumerate(row["result"]["signals"])
-            if index in row["done"] and signal["type"] == "follow_up"
+            for signal in row["result"]["signals"]
+            if signal["id"] in row["done"] and signal["type"] == "follow_up"
         }
         return {
             **sample,
             "done": [
-                index
-                for index, signal in enumerate(sample["result"]["signals"])
+                signal["id"]
+                for signal in sample["result"]["signals"]
                 if signal["type"] == "follow_up"
                 and (signal["subject"], signal["evidence"]["turn"]) in done_evidence
             ],
@@ -192,7 +192,9 @@ def brief_path(history):
     source = [
         {k: r[k] for k in ("call", "result", "version", "reviews")} for r in history
     ]
-    revision = hashlib.sha256(json.dumps(source, sort_keys=True).encode()).hexdigest()
+    revision = hashlib.sha256(
+        json.dumps({"v": 3, "calls": source}, sort_keys=True).encode()
+    ).hexdigest()
     return f"briefs/{revision}.json"
 
 
@@ -297,19 +299,82 @@ def data():
     return jsonify(grouped(rows(), saved_brief))
 
 
+MODEL_KEYS = {
+    "gemini": "GEMINI_API_KEY",
+    "qwen": "GROQ_API_KEY",
+    "deepseek": "DEEPSEEK_API_KEY",
+}
+brief_inflight = set()
+
+
+def investor_history(investor_id):
+    return sorted(
+        (r for r in rows() if r["call"]["investor_id"] == investor_id),
+        key=lambda r: (r["call"]["date"], r["call"]["call_id"]),
+    )
+
+
+def ensure_brief(investor_id, version, *, auto=False, progress=None):
+    history = investor_history(investor_id)
+    if not history:
+        return None
+    if auto and len(history) < 2:
+        return False
+    if version not in models or not os.getenv(MODEL_KEYS[version]):
+        if auto:
+            return False
+        raise RuntimeError(f"Configure {version} in .env and restart.")
+    path = brief_path(history)
+    if auto and saved_brief(history) is not None:
+        return True
+    key = (g.user, path)
+    with lock:
+        if key in brief_inflight:
+            return "pending"
+        brief_inflight.add(key)
+    try:
+        if progress:
+            progress("Comparing with previous calls")
+        generated = generate_brief(history, version)
+        artifacts().write_json(path, generated)
+        return True
+    finally:
+        with lock:
+            brief_inflight.discard(key)
+
+
+def schedule_auto_brief(investor_id, version):
+    history = investor_history(investor_id)
+    if len(history) < 2 or version not in models or not os.getenv(MODEL_KEYS[version]):
+        return
+    owner = g.user
+    headers = dict(getattr(g, "headers", {}))
+
+    def worker():
+        with app.app_context():
+            g.user, g.headers = owner, headers
+            try:
+                if ensure_brief(investor_id, version, auto=True) is True:
+                    publish(owner, "workspace")
+            except Exception as exc:
+                app.logger.warning("Auto-brief failed for %s: %s", investor_id, exc)
+
+    threading.Thread(target=worker, daemon=True).start()
+
+
 @app.post("/api/brief")
 def create_brief():
     body = request.json
-    history = sorted(
-        (r for r in rows() if r["call"]["investor_id"] == body["id"]),
-        key=lambda r: (r["call"]["date"], r["call"]["call_id"]),
-    )
+    history = investor_history(body["id"])
     if not history:
         abort(404)
     if body["version"] not in models:
         abort(400)
-    generated = generate_brief(history, body["version"])
-    artifacts().write_json(brief_path(history), generated)
+    if body.get("auto") and saved_brief(history) is not None:
+        return jsonify(ok=True, cached=True)
+    outcome = ensure_brief(body["id"], body["version"], auto=bool(body.get("auto")))
+    if outcome == "pending":
+        return jsonify(ok=True, pending=True)
     return jsonify(ok=True)
 
 
@@ -330,14 +395,15 @@ def load_samples():
 @app.post("/api/done")
 def done():
     j = request.json
-    r = next(r for r in rows() if r["call"]["call_id"] == j["call"])
-    i = j["index"]
-    if r["result"]["signals"][i]["type"] != "follow_up":
+    r = next((r for r in rows() if r["call"]["call_id"] == j["call"]), None)
+    signal = next((s for s in r["result"]["signals"] if s["id"] == j["id"]), None) if r else None
+    if signal is None:
+        abort(404, "This promise has changed. Refresh and try again.")
+    if signal["type"] != "follow_up" or type(j["done"]) is not bool:
         abort(400)
-    if i in r["done"]:
-        r["done"].remove(i)
-    else:
-        r["done"].append(i)
+    r["done"] = [i for i in r["done"] if i != signal["id"]]
+    if j["done"]:
+        r["done"].append(signal["id"])
     put(r, True)
     return jsonify(ok=True)
 
@@ -385,14 +451,15 @@ def manage():
         row["call"]["date"] = body["date"]
         check_call(row["call"])
     elif action in ("edit_signal", "delete_signal"):
-        index = body["index"]
-        if type(index) is not int or index < 0 or index >= len(row["result"]["signals"]):
-            abort(400)
+        sid = body["signal_id"]
+        index = next((i for i, s in enumerate(row["result"]["signals"]) if s["id"] == sid), None)
+        if index is None:
+            abort(404, "This signal has changed. Refresh and try again.")
         if action == "edit_signal":
-            row["result"]["signals"][index] = body["signal"]
+            row["result"]["signals"][index] = dict(body["signal"], id=sid)
         else:
             row["result"]["signals"].pop(index)
-            row["done"] = [i - (i > index) for i in row["done"] if i != index]
+            row["done"] = [i for i in row["done"] if i != sid]
             for entry in row.get("reviews", []):
                 entry["indices"] = [i - (i > index) for i in entry["indices"] if i != index]
         verify(row["call"], row["result"])
@@ -432,7 +499,13 @@ def reprocess():
         targets = {identity(old[i]) for i in old_indices}
         return [i for i, signal in enumerate(fresh) if identity(signal) in targets]
 
-    replacement["done"] = matching(existing["done"])
+    # Two promises can share an owner and turn. Completion carries over only when the match is certain.
+    before, after = [identity(s) for s in old], [identity(s) for s in fresh]
+    replacement["done"] = [
+        fresh[after.index(key)]["id"]
+        for s, key in zip(old, before)
+        if s["id"] in existing["done"] and before.count(key) == after.count(key) == 1
+    ]
     if existing.get("audio"):
         replacement["audio"] = existing["audio"]
     for review in existing.get("reviews", []):
@@ -749,6 +822,10 @@ def process_upload(folder, file, f, progress=lambda stage: None, job_id=None):
         )
     progress("Saving call")
     put(r)
+    try:
+        ensure_brief(c["investor_id"], f["version"], auto=True, progress=progress)
+    except Exception as exc:
+        app.logger.warning("Auto-brief failed for %s: %s", c["investor_id"], exc)
     return jsonify(id=c["investor_id"], call=c["call_id"])
 
 
@@ -769,7 +846,7 @@ def confirm():
     content = store.read(path)
     if content is None:
         abort(404)
-    r = json.loads(content)
+    r = with_ids(json.loads(content))
     for n in j.get("extra", []):
         turn = next(t for t in r["call"]["turns"] if t["turn"] == n)
         r["reviews"].append(
@@ -806,6 +883,7 @@ def confirm():
     with lock:
         if key in upload_jobs and upload_jobs[key]["owner"] == g.user:
             del upload_jobs[key]
+    schedule_auto_brief(r["call"]["investor_id"], r["version"])
     return jsonify(id=r["call"]["investor_id"])
 
 

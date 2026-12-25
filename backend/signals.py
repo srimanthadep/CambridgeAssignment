@@ -173,7 +173,7 @@ def verify(c, result):
             or not e["quote"].strip()
             or e["quote"] not in turns.get(e["turn"], "")
         ):
-            raise ValueError("Evidence mismatch")
+            raise ValueError(f"The quote must match turn {e['turn']} word for word")
         if s["type"] == "follow_up" and s["subject"] not in (
             "investor",
             "counsellor",
