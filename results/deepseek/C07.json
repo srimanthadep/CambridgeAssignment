@@ -1,0 +1,53 @@
+{
+  "call_id": "C07",
+  "signals": [
+    {
+      "type": "goal",
+      "summary": "Set aside forty lakhs in a safe allocation first.",
+      "subject": "investor",
+      "amount_inr": 4000000,
+      "timeframe": null,
+      "evidence": {
+        "turn": 4,
+        "quote": "So put the forty lakhs somewhere safe first."
+      },
+      "id": "6328498c74b54b61831a69ee2e236bc5"
+    },
+    {
+      "type": "goal",
+      "summary": "Use the remaining eighty lakhs to fund a two-year break and restart if the company fails.",
+      "subject": "investor",
+      "amount_inr": 8000000,
+      "timeframe": null,
+      "evidence": {
+        "turn": 8,
+        "quote": "If the company goes to zero, I want to be able to take two years off and start again."
+      },
+      "id": "027cb44146584ed9937739a61c3d146e"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Investor instructs the counsellor to place the safe-allocation amount first.",
+      "timeframe": null,
+      "amount_inr": 4000000,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 4,
+        "quote": "put the forty lakhs somewhere safe first"
+      },
+      "id": "b1b57b9e980145ddacf51608d98a6efe"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Counsellor commits to draft and send an allocation split by the following Wednesday.",
+      "timeframe": "2026-09-16",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 9,
+        "quote": "I'll draft a split and send it across by next Wednesday."
+      },
+      "id": "cc2e5c3a6db6448087d208a7cba8f1ba"
+    }
+  ]
+}

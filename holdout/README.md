@@ -1,6 +1,6 @@
 # Synthetic holdout evaluation
 
-These recorded results use the earlier extraction pipeline. The current app uses Gemini or Qwen for all summaries and omits the retired Python rules extractor.
+These recorded results use the earlier extraction pipeline. The current app uses DeepSeek, Qwen or Gemini for all summaries and omits the retired Python rules extractor. The project [README](../README.md#results) has current results on the ten supplied calls.
 
 This run uses ten new text conversations across eight synthetic investors, with 30 manually specified signals. Two investors return for follow-up calls. The cases cover different phrasing, an absence of signals, relative dates, Indian amount formats, Hinglish, and changed commitments. The labels were written and checked against the schema before running any extractor on the new conversations. The extraction rules and prompts were held fixed. No reference labels were sent to model providers. Each model's score uses only that model's own predictions.
 

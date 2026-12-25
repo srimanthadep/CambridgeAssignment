@@ -1,0 +1,53 @@
+{
+  "call_id": "C01",
+  "signals": [
+    {
+      "type": "goal",
+      "summary": "Investor aims to fund daughter's design education in India with a budget of 50 lakhs, needed in two years.",
+      "subject": "daughter",
+      "amount_inr": 5000000,
+      "timeframe": "2028",
+      "evidence": {
+        "turn": 4,
+        "quote": "fifty lakhs should cover it, two years from now"
+      },
+      "id": "e49479c5c3d244379358d39c0cb76b42"
+    },
+    {
+      "type": "objection",
+      "summary": "Investor refuses to move funds from FDs due to fear of market volatility affecting the specific year fees are due.",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 8,
+        "quote": "If the market falls the year she needs the fees, I can't tell her to wait. That's what stops me."
+      },
+      "id": "6a0bfe41907447b393e05d9ea66417d3"
+    },
+    {
+      "subject": "daughter",
+      "summary": "Daughter began eleventh standard.",
+      "timeframe": "2026-06",
+      "amount_inr": null,
+      "type": "life_event",
+      "evidence": {
+        "turn": 2,
+        "quote": "Tara just started eleventh standard"
+      },
+      "id": "625abc6373f6473eb12c677b319600cd"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Counsellor to send a note comparing lower-volatility options via WhatsApp by Friday.",
+      "timeframe": "2026-06-12",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 9,
+        "quote": "I'll send you a note comparing lower-volatility options by Friday"
+      },
+      "id": "859e8c9339324b6cab44b22e1e21a28f"
+    }
+  ]
+}

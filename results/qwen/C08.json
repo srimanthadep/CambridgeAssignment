@@ -1,0 +1,53 @@
+{
+  "call_id": "C08",
+  "signals": [
+    {
+      "type": "goal",
+      "summary": "Investor requires a monthly income of 70,000 INR starting from April to cover expenses after retirement.",
+      "subject": "investor",
+      "amount_inr": 70000,
+      "timeframe": "2027-04",
+      "evidence": {
+        "turn": 6,
+        "quote": "Thoda zyada rakh lo, seventy."
+      },
+      "id": "9221c60912a141969d0195ea7a44e78f"
+    },
+    {
+      "type": "objection",
+      "summary": "Investor refuses to use digital apps or phone-based transactions due to a previous fraud incident.",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 8,
+        "quote": "Main phone pe kuch nahi karungi."
+      },
+      "id": "ff31e773bf0245d0a09173b627ecd142"
+    },
+    {
+      "subject": "investor",
+      "summary": "Investor is retiring from her job in April.",
+      "timeframe": "2026-04",
+      "amount_inr": null,
+      "type": "life_event",
+      "evidence": {
+        "turn": 2,
+        "quote": "April mein retire ho rahi hoon"
+      },
+      "id": "b365ac916b874936a0d76fe0b6eaeea5"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Counsellor will bring the paper form to the investor's home on Saturday.",
+      "timeframe": "2026-09-26",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 9,
+        "quote": "Main form lekar Saturday ko aata hoon"
+      },
+      "id": "5e01fbfd28154836a56496dae96a5963"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "call_id": "C05",
+  "signals": [
+    {
+      "type": "goal",
+      "summary": "Fund the daughter's design studies in Milan, with a total budget of eighty lakhs.",
+      "subject": "daughter",
+      "amount_inr": 8000000,
+      "timeframe": "2028",
+      "evidence": {
+        "turn": 4,
+        "quote": "Tara went to a portfolio workshop and now it's Milan or nothing. I looked at the fees, and with living costs we're looking at more like eighty lakhs."
+      },
+      "id": "58e0175fa41d4a6e829b310b783556ce"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Call the investor after the FD matures on 5 September.",
+      "timeframe": "2026-09-05",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 10,
+        "quote": "Call me after that."
+      },
+      "id": "c0d6d454f0454673b1bccdff83b7a778"
+    }
+  ]
+}

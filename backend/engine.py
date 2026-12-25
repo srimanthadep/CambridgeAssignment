@@ -32,6 +32,9 @@ def provider(response):
     return response.json()
 
 
+usage_log = None  # The batch command sets a list here to count tokens, retries included.
+
+
 def model_json(prompt, version, validate_response, output_schema=None):
     if version not in models:
         raise ValueError("Select Gemini, Qwen, or DeepSeek for extraction.")
@@ -87,6 +90,11 @@ def model_json(prompt, version, validate_response, output_schema=None):
                     )
                 )
                 raw = data["choices"][0]["message"]["content"]
+            if usage_log is not None:
+                used = data.get("usage") or data.get("usageMetadata") or {}
+                output = used.get("completion_tokens", used.get("candidatesTokenCount", 0) + used.get("thoughtsTokenCount", 0))
+                cached = used.get("prompt_cache_hit_tokens") or (used.get("prompt_tokens_details") or {}).get("cached_tokens", 0)
+                usage_log.append(dict(input=used.get("prompt_tokens", used.get("promptTokenCount", 0)), cached=cached, output=output))
             return validate_response(json.loads(raw))
         except (
             ValidationError,
@@ -704,7 +712,15 @@ def read_folder(folder):
     return sorted(calls, key=lambda c: c["date"])
 
 
-def run(folder, version, out=None):
+def run(folder, version, out=None, labels=None):
+    global usage_log
+    usage_log = []
+    spent = {}
+
+    def count(name):
+        spent[name] = dict(requests=len(usage_log), **{k: sum(u[k] for u in usage_log) for k in ("input", "cached", "output")})
+        usage_log.clear()
+
     rows = []
     if out:
         out = Path(out)
@@ -718,11 +734,16 @@ def run(folder, version, out=None):
             version,
         )
         rows.append(row)
+        count(c["call_id"])
         if out:
             save(out / (c["call_id"] + ".json"), row["result"])
     if out:
+        report = dict(model=models[version], tokens=spent, **({"score": score(rows, labels)} if labels else {}))
+        save(out / "report.json", report)  # Saved before the briefs too, so a quota error there loses nothing.
         for b in grouped(rows, lambda group: generate_brief(group, version)):
             save(out / "briefs" / (b["id"] + ".json"), b)
+        count("briefs")
+        save(out / "report.json", report)
     return rows
 
 
@@ -797,5 +818,6 @@ if __name__ == "__main__":
     p.add_argument("folder")
     p.add_argument("--version", choices=models, default="deepseek")
     p.add_argument("--out", default="output")
+    p.add_argument("--labels", help="score against these labels and add the result to report.json")
     args = p.parse_args()
-    run(args.folder, args.version, args.out)
+    run(args.folder, args.version, args.out, args.labels)

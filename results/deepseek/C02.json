@@ -1,0 +1,65 @@
+{
+  "call_id": "C02",
+  "signals": [
+    {
+      "type": "goal",
+      "summary": "Keep one year of expenses aside from the secondary proceeds.",
+      "subject": "investor",
+      "amount_inr": 4000000,
+      "timeframe": null,
+      "evidence": {
+        "turn": 6,
+        "quote": "Keep a year of expenses aside, call it forty lakhs."
+      },
+      "id": "188fb1cbbaf4462387c9c58fe5079b2f"
+    },
+    {
+      "type": "objection",
+      "summary": "Questions paying regular-plan commission when a co-founder uses commission-free direct plans.",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 8,
+        "quote": "My co-founder uses direct plans on an app and pays no commission. Why would I go regular through you?"
+      },
+      "id": "590ac93891b348efbd9862874aaa8a6a"
+    },
+    {
+      "subject": "investor",
+      "summary": "Secondary sale proceeds were received.",
+      "timeframe": "2026-06",
+      "amount_inr": 12000000,
+      "type": "life_event",
+      "evidence": {
+        "turn": 4,
+        "quote": "One point two crore landed last week."
+      },
+      "id": "0c9f271e181c499389f09e092af59f5f"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Show the investor the rupee difference and what the regular plan provides.",
+      "timeframe": "2026-07",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 9,
+        "quote": "I'll show you what the difference is in rupees and what you get for it"
+      },
+      "id": "bfc73b412ded4ec9b0904907ad19de43"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Talk again with the investor after the July board meeting.",
+      "timeframe": "2026-07",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 9,
+        "quote": "I'll show you what the difference is in rupees and what you get for it"
+      },
+      "id": "b854f2062ed045b6becae7392e8b1c04"
+    }
+  ]
+}

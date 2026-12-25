@@ -1,0 +1,53 @@
+{
+  "call_id": "C07",
+  "signals": [
+    {
+      "type": "goal",
+      "summary": "Allocate 40 lakhs to a safe instrument as a priority.",
+      "subject": "investor",
+      "amount_inr": 4000000,
+      "timeframe": null,
+      "evidence": {
+        "turn": 4,
+        "quote": "put the forty lakhs somewhere safe first"
+      },
+      "id": "c02703faf855441f931cb006e6871acd"
+    },
+    {
+      "type": "goal",
+      "summary": "Use the remaining 80 lakhs as a reserve to fund two years of expenses if the company fails.",
+      "subject": "investor",
+      "amount_inr": 8000000,
+      "timeframe": null,
+      "evidence": {
+        "turn": 8,
+        "quote": "If the company goes to zero, I want to be able to take two years off and start again. That's what it's for."
+      },
+      "id": "3c3e2c05569e44c983b715dff6a0732e"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Allocate 40 lakhs to a safe instrument as a priority.",
+      "timeframe": null,
+      "amount_inr": 4000000,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 4,
+        "quote": "put the forty lakhs somewhere safe first"
+      },
+      "id": "e9d3c13143204d18bc50aa1ff0188043"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Draft and send a split proposal for the remaining 80 lakhs reserve.",
+      "timeframe": "2026-09-16",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 9,
+        "quote": "I'll draft a split and send it across by next Wednesday"
+      },
+      "id": "8cc3698492c34251b8bf14e559b64f94"
+    }
+  ]
+}

@@ -1,0 +1,636 @@
+{
+  "id": "INV-01",
+  "name": "Meera Joshi",
+  "rows": [
+    {
+      "call": {
+        "call_id": "C01",
+        "investor_id": "INV-01",
+        "investor_name": "Meera Joshi",
+        "date": "2026-06-08",
+        "language_note": null,
+        "turns": [
+          {
+            "turn": 1,
+            "speaker": "counsellor",
+            "text": "Good morning Meera ji, thanks for making time. How have things been?"
+          },
+          {
+            "turn": 2,
+            "speaker": "investor",
+            "text": "Good, busy. Tara just started eleventh standard so the house is full of coaching schedules."
+          },
+          {
+            "turn": 3,
+            "speaker": "counsellor",
+            "text": "That's a big year. Has she thought about what comes after?"
+          },
+          {
+            "turn": 4,
+            "speaker": "investor",
+            "text": "She wants to study design. We're assuming somewhere in India, so I've been telling myself fifty lakhs should cover it, two years from now."
+          },
+          {
+            "turn": 5,
+            "speaker": "counsellor",
+            "text": "Understood. And is that money sitting anywhere today?"
+          },
+          {
+            "turn": 6,
+            "speaker": "investor",
+            "text": "Mostly FDs. My father always said FDs, so, FDs."
+          },
+          {
+            "turn": 7,
+            "speaker": "counsellor",
+            "text": "Any concern about moving a part of it?"
+          },
+          {
+            "turn": 8,
+            "speaker": "investor",
+            "text": "Honestly yes. If the market falls the year she needs the fees, I can't tell her to wait. That's what stops me."
+          },
+          {
+            "turn": 9,
+            "speaker": "counsellor",
+            "text": "Fair. I'll send you a note comparing lower-volatility options by Friday, and we can look at it together."
+          },
+          {
+            "turn": 10,
+            "speaker": "investor",
+            "text": "Please do. WhatsApp is better, I don't open email."
+          }
+        ]
+      },
+      "result": {
+        "call_id": "C01",
+        "signals": [
+          {
+            "type": "goal",
+            "summary": "Fund the daughter's design studies in India, with a total budget of fifty lakhs.",
+            "subject": "daughter",
+            "amount_inr": 5000000,
+            "timeframe": "2028",
+            "evidence": {
+              "turn": 4,
+              "quote": "She wants to study design. We're assuming somewhere in India, so I've been telling myself fifty lakhs should cover it, two years from now."
+            },
+            "id": "78c4588feb9344b5bb0e5c01977f1041"
+          },
+          {
+            "type": "objection",
+            "summary": "The investor is unwilling to move money out of FDs because a market fall in the fee year would leave no time to wait.",
+            "subject": "investor",
+            "amount_inr": null,
+            "timeframe": null,
+            "evidence": {
+              "turn": 8,
+              "quote": "If the market falls the year she needs the fees, I can't tell her to wait. That's what stops me."
+            },
+            "id": "62d4aff099784b8a8c7a2fae75ee11e7"
+          },
+          {
+            "subject": "daughter",
+            "summary": "The daughter has started eleventh standard, beginning the two-year stage before higher education.",
+            "timeframe": "2026-06",
+            "amount_inr": null,
+            "type": "life_event",
+            "evidence": {
+              "turn": 2,
+              "quote": "Tara just started eleventh standard"
+            },
+            "id": "abfb54f17f34482bb002ccc6e19162e4"
+          },
+          {
+            "subject": "counsellor",
+            "summary": "The counsellor will send a note comparing lower-volatility options by Friday.",
+            "timeframe": "2026-06-12",
+            "amount_inr": null,
+            "type": "follow_up",
+            "evidence": {
+              "turn": 9,
+              "quote": "I'll send you a note comparing lower-volatility options by Friday"
+            },
+            "id": "130ac834b1154f5b9dd3a8e05dd168d1"
+          }
+        ]
+      },
+      "version": "deepseek",
+      "model": "deepseek-chat",
+      "done": [],
+      "reviews": []
+    },
+    {
+      "call": {
+        "call_id": "C05",
+        "investor_id": "INV-01",
+        "investor_name": "Meera Joshi",
+        "date": "2026-08-20",
+        "language_note": null,
+        "turns": [
+          {
+            "turn": 1,
+            "speaker": "counsellor",
+            "text": "Hi Meera ji, did the note I sent help?"
+          },
+          {
+            "turn": 2,
+            "speaker": "investor",
+            "text": "It did. I showed it to my husband also. But the plan has changed a little."
+          },
+          {
+            "turn": 3,
+            "speaker": "counsellor",
+            "text": "Tell me."
+          },
+          {
+            "turn": 4,
+            "speaker": "investor",
+            "text": "Tara went to a portfolio workshop and now it's Milan or nothing. I looked at the fees, and with living costs we're looking at more like eighty lakhs."
+          },
+          {
+            "turn": 5,
+            "speaker": "counsellor",
+            "text": "Same timeline?"
+          },
+          {
+            "turn": 6,
+            "speaker": "investor",
+            "text": "Same, 2028. She finishes twelfth that March."
+          },
+          {
+            "turn": 7,
+            "speaker": "counsellor",
+            "text": "And the worry about markets we discussed?"
+          },
+          {
+            "turn": 8,
+            "speaker": "investor",
+            "text": "Less than before. Your note made sense, keeping the first year's fees in something steady. I'm okay to start with a part of it."
+          },
+          {
+            "turn": 9,
+            "speaker": "counsellor",
+            "text": "Good. Shall we begin with a monthly amount?"
+          },
+          {
+            "turn": 10,
+            "speaker": "investor",
+            "text": "Let me break one FD first, it matures on the fifth of September. Call me after that."
+          }
+        ]
+      },
+      "result": {
+        "call_id": "C05",
+        "signals": [
+          {
+            "type": "goal",
+            "summary": "Fund the daughter's design studies in Milan, with a total budget of eighty lakhs.",
+            "subject": "daughter",
+            "amount_inr": 8000000,
+            "timeframe": "2028",
+            "evidence": {
+              "turn": 4,
+              "quote": "Tara went to a portfolio workshop and now it's Milan or nothing. I looked at the fees, and with living costs we're looking at more like eighty lakhs."
+            },
+            "id": "58e0175fa41d4a6e829b310b783556ce"
+          },
+          {
+            "subject": "counsellor",
+            "summary": "Call the investor after the FD matures on 5 September.",
+            "timeframe": "2026-09-05",
+            "amount_inr": null,
+            "type": "follow_up",
+            "evidence": {
+              "turn": 10,
+              "quote": "Call me after that."
+            },
+            "id": "c0d6d454f0454673b1bccdff83b7a778"
+          }
+        ]
+      },
+      "version": "deepseek",
+      "model": "deepseek-chat",
+      "done": [],
+      "reviews": []
+    },
+    {
+      "call": {
+        "call_id": "C10",
+        "investor_id": "INV-01",
+        "investor_name": "Meera Joshi",
+        "date": "2026-11-05",
+        "language_note": null,
+        "turns": [
+          {
+            "turn": 1,
+            "speaker": "counsellor",
+            "text": "Meera ji, sorry I missed you in September. Did the FD mature?"
+          },
+          {
+            "turn": 2,
+            "speaker": "investor",
+            "text": "It did, and I renewed it, because nobody called."
+          },
+          {
+            "turn": 3,
+            "speaker": "counsellor",
+            "text": "That's on us, I apologise."
+          },
+          {
+            "turn": 4,
+            "speaker": "investor",
+            "text": "It's okay. But I must say it made me wonder whether I'd be chasing you when it matters."
+          },
+          {
+            "turn": 5,
+            "speaker": "counsellor",
+            "text": "That's fair to raise. I'll put fixed review dates in your calendar today so it doesn't depend on memory."
+          },
+          {
+            "turn": 6,
+            "speaker": "investor",
+            "text": "Good. The renewed one is for six months, so May."
+          },
+          {
+            "turn": 7,
+            "speaker": "counsellor",
+            "text": "And Tara, is Milan still the plan?"
+          },
+          {
+            "turn": 8,
+            "speaker": "investor",
+            "text": "Oh yes. She's even learning Italian. God knows what happens if she doesn't get in, but we'll keep the eighty ready."
+          },
+          {
+            "turn": 9,
+            "speaker": "counsellor",
+            "text": "Then we can start with a monthly amount without touching the FD."
+          },
+          {
+            "turn": 10,
+            "speaker": "investor",
+            "text": "Start with thirty thousand. From December."
+          },
+          {
+            "turn": 11,
+            "speaker": "counsellor",
+            "text": "Done. I'll send the SIP link on WhatsApp this evening."
+          }
+        ]
+      },
+      "result": {
+        "call_id": "C10",
+        "signals": [
+          {
+            "type": "goal",
+            "summary": "Keep eighty lakhs ready for the daughter's design studies in Milan.",
+            "subject": "daughter",
+            "amount_inr": 8000000,
+            "timeframe": null,
+            "evidence": {
+              "turn": 8,
+              "quote": "we'll keep the eighty ready"
+            },
+            "id": "c78c386117e9424e94381efbd4e56b72"
+          },
+          {
+            "type": "objection",
+            "summary": "The investor is concerned about being hard to reach when it matters, after the missed September call.",
+            "subject": "investor",
+            "amount_inr": null,
+            "timeframe": null,
+            "evidence": {
+              "turn": 4,
+              "quote": "it made me wonder whether I'd be chasing you when it matters"
+            },
+            "id": "a10f0f44ac91407b940d893fb8348717"
+          },
+          {
+            "subject": "investor",
+            "summary": "The matured fixed deposit was renewed.",
+            "timeframe": "2026-11",
+            "amount_inr": null,
+            "type": "life_event",
+            "evidence": {
+              "turn": 2,
+              "quote": "It did, and I renewed it, because nobody called."
+            },
+            "id": "90bf6b780f3a43bbb1fc10fae8ffa28e"
+          },
+          {
+            "subject": "counsellor",
+            "summary": "Put fixed review dates in the investor's calendar.",
+            "timeframe": "2026-11-05",
+            "amount_inr": null,
+            "type": "follow_up",
+            "evidence": {
+              "turn": 5,
+              "quote": "I'll put fixed review dates in your calendar today"
+            },
+            "id": "f7663a8eea5e48889cbc38d65230fef3"
+          },
+          {
+            "subject": "counsellor",
+            "summary": "Start a monthly SIP of thirty thousand rupees from December.",
+            "timeframe": "2026-12",
+            "amount_inr": 30000,
+            "type": "follow_up",
+            "evidence": {
+              "turn": 10,
+              "quote": "Start with thirty thousand. From December."
+            },
+            "id": "4b47346f59584c538b7b95b26372c30e"
+          },
+          {
+            "subject": "counsellor",
+            "summary": "Send the SIP link on WhatsApp this evening.",
+            "timeframe": "2026-11-05",
+            "amount_inr": null,
+            "type": "follow_up",
+            "evidence": {
+              "turn": 11,
+              "quote": "I'll send the SIP link on WhatsApp this evening."
+            },
+            "id": "70cf35cbb3f44d0f999cd739aed553d9"
+          }
+        ]
+      },
+      "version": "deepseek",
+      "model": "deepseek-chat",
+      "done": [],
+      "reviews": []
+    }
+  ],
+  "overview": [
+    {
+      "summary": "In June, the investor described a goal to fund her daughter's design studies in India with a budget of fifty lakhs by 2028, while holding most savings in fixed deposits and hesitating to move money because of market-fall risk in the fee year.",
+      "before": null,
+      "call": "C01",
+      "turn": 4,
+      "quote": "She wants to study design. We're assuming somewhere in India, so I've been telling myself fifty lakhs should cover it, two years from now."
+    },
+    {
+      "summary": "By August, the destination had changed to Milan and the budget to eighty lakhs, still for 2028; the investor's concern about market risk had eased, and she planned to break an FD maturing on 5 September before starting a monthly amount.",
+      "before": null,
+      "call": "C05",
+      "turn": 4,
+      "quote": "Tara went to a portfolio workshop and now it's Milan or nothing. I looked at the fees, and with living costs we're looking at more like eighty lakhs."
+    },
+    {
+      "summary": "In November, the investor said the FD had matured and been renewed because nobody called, and raised a concern about being hard to reach when it matters; Milan remained the plan and she agreed to start a monthly amount of thirty thousand from December without touching the FD.",
+      "before": null,
+      "call": "C10",
+      "turn": 10,
+      "quote": "Start with thirty thousand. From December."
+    },
+    {
+      "summary": "The counsellor said fixed review dates would be put in the investor's calendar and that the SIP link would be sent on WhatsApp that evening.",
+      "before": null,
+      "call": "C10",
+      "turn": 11,
+      "quote": "Done. I'll send the SIP link on WhatsApp this evening."
+    }
+  ],
+  "current": [
+    {
+      "subject": "daughter",
+      "summary": "The daughter has started eleventh standard, beginning the two-year stage before higher education.",
+      "timeframe": "2026-06",
+      "amount_inr": null,
+      "type": "life_event",
+      "evidence": {
+        "turn": 2,
+        "quote": "Tara just started eleventh standard"
+      },
+      "id": "abfb54f17f34482bb002ccc6e19162e4",
+      "call": "C01",
+      "turn": 2,
+      "quote": "Tara just started eleventh standard",
+      "index": 2
+    },
+    {
+      "type": "goal",
+      "summary": "Fund the daughter's design studies in Milan, with a total budget of eighty lakhs.",
+      "subject": "daughter",
+      "amount_inr": 8000000,
+      "timeframe": "2028",
+      "evidence": {
+        "turn": 4,
+        "quote": "Tara went to a portfolio workshop and now it's Milan or nothing. I looked at the fees, and with living costs we're looking at more like eighty lakhs."
+      },
+      "id": "58e0175fa41d4a6e829b310b783556ce",
+      "call": "C05",
+      "turn": 4,
+      "quote": "Tara went to a portfolio workshop and now it's Milan or nothing. I looked at the fees, and with living costs we're looking at more like eighty lakhs.",
+      "index": 0
+    },
+    {
+      "type": "objection",
+      "summary": "The investor is concerned about being hard to reach when it matters, after the missed September call.",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 4,
+        "quote": "it made me wonder whether I'd be chasing you when it matters"
+      },
+      "id": "a10f0f44ac91407b940d893fb8348717",
+      "call": "C10",
+      "turn": 4,
+      "quote": "it made me wonder whether I'd be chasing you when it matters",
+      "index": 1
+    },
+    {
+      "subject": "investor",
+      "summary": "The matured fixed deposit was renewed.",
+      "timeframe": "2026-11",
+      "amount_inr": null,
+      "type": "life_event",
+      "evidence": {
+        "turn": 2,
+        "quote": "It did, and I renewed it, because nobody called."
+      },
+      "id": "90bf6b780f3a43bbb1fc10fae8ffa28e",
+      "call": "C10",
+      "turn": 2,
+      "quote": "It did, and I renewed it, because nobody called.",
+      "index": 2
+    }
+  ],
+  "changes": [
+    {
+      "summary": "The daughter's study destination changed from India to Milan.",
+      "before": {
+        "call": "C01",
+        "turn": 4,
+        "quote": "somewhere in India"
+      },
+      "call": "C05",
+      "turn": 4,
+      "quote": "now it's Milan or nothing",
+      "label": "Destination",
+      "before_value": "India",
+      "after_value": "Milan"
+    },
+    {
+      "summary": "The budget for the daughter's studies increased from fifty lakhs to eighty lakhs.",
+      "before": {
+        "call": "C01",
+        "turn": 4,
+        "quote": "fifty lakhs should cover it"
+      },
+      "call": "C05",
+      "turn": 4,
+      "quote": "more like eighty lakhs",
+      "label": "Goal amount",
+      "before_value": "₹50,00,000",
+      "after_value": "₹80,00,000"
+    },
+    {
+      "summary": "The investor's concern about market risk in the fee year eased; she was willing to start with part of the money while keeping the first year's fees in something steady.",
+      "before": {
+        "call": "C01",
+        "turn": 8,
+        "quote": "That's what stops me."
+      },
+      "call": "C05",
+      "turn": 8,
+      "quote": "Less than before.",
+      "label": "Objection",
+      "before_value": "Unwilling to move money out of FDs",
+      "after_value": "Willing to start with part of it"
+    },
+    {
+      "summary": "The investor planned to break an FD maturing on 5 September before starting a monthly amount; in November she said the FD had been renewed because nobody called, and she agreed to start a monthly amount without touching the FD.",
+      "before": {
+        "call": "C05",
+        "turn": 10,
+        "quote": "Let me break one FD first"
+      },
+      "call": "C10",
+      "turn": 9,
+      "quote": "Then we can start with a monthly amount without touching the FD.",
+      "label": "Plan",
+      "before_value": "Break FD before starting",
+      "after_value": "Start monthly amount without touching FD"
+    },
+    {
+      "summary": "A new concern arose about being hard to reach when it matters, after the missed September call.",
+      "before": null,
+      "call": "C10",
+      "turn": 4,
+      "quote": "it made me wonder whether I'd be chasing you when it matters.",
+      "label": "Objection",
+      "after_value": "Concern about being hard to reach when it matters"
+    },
+    {
+      "summary": "The matured fixed deposit was renewed.",
+      "before": null,
+      "call": "C10",
+      "turn": 2,
+      "quote": "It did, and I renewed it, because nobody called.",
+      "label": "Life event",
+      "after_value": "FD renewed"
+    }
+  ],
+  "tasks": [
+    {
+      "subject": "counsellor",
+      "summary": "The counsellor will send a note comparing lower-volatility options by Friday.",
+      "timeframe": "2026-06-12",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 9,
+        "quote": "I'll send you a note comparing lower-volatility options by Friday"
+      },
+      "id": "130ac834b1154f5b9dd3a8e05dd168d1",
+      "call": "C01",
+      "turn": 9,
+      "quote": "I'll send you a note comparing lower-volatility options by Friday",
+      "index": 3,
+      "status": "Likely done",
+      "update": {
+        "call": "C05",
+        "turn": 2,
+        "quote": "It did."
+      }
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Call the investor after the FD matures on 5 September.",
+      "timeframe": "2026-09-05",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 10,
+        "quote": "Call me after that."
+      },
+      "id": "c0d6d454f0454673b1bccdff83b7a778",
+      "call": "C05",
+      "turn": 10,
+      "quote": "Call me after that.",
+      "index": 1,
+      "status": "Missed",
+      "update": {
+        "call": "C10",
+        "turn": 2,
+        "quote": "It did, and I renewed it, because nobody called."
+      }
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Put fixed review dates in the investor's calendar.",
+      "timeframe": "2026-11-05",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 5,
+        "quote": "I'll put fixed review dates in your calendar today"
+      },
+      "id": "f7663a8eea5e48889cbc38d65230fef3",
+      "call": "C10",
+      "turn": 5,
+      "quote": "I'll put fixed review dates in your calendar today",
+      "index": 3,
+      "status": "Open"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Start a monthly SIP of thirty thousand rupees from December.",
+      "timeframe": "2026-12",
+      "amount_inr": 30000,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 10,
+        "quote": "Start with thirty thousand. From December."
+      },
+      "id": "4b47346f59584c538b7b95b26372c30e",
+      "call": "C10",
+      "turn": 10,
+      "quote": "Start with thirty thousand. From December.",
+      "index": 4,
+      "status": "Open"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Send the SIP link on WhatsApp this evening.",
+      "timeframe": "2026-11-05",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 11,
+        "quote": "I'll send the SIP link on WhatsApp this evening."
+      },
+      "id": "70cf35cbb3f44d0f999cd739aed553d9",
+      "call": "C10",
+      "turn": 11,
+      "quote": "I'll send the SIP link on WhatsApp this evening.",
+      "index": 5,
+      "status": "Open"
+    }
+  ],
+  "warnings": [],
+  "brief_ready": true
+}

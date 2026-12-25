@@ -1,0 +1,53 @@
+{
+  "call_id": "C06",
+  "signals": [
+    {
+      "type": "goal",
+      "summary": "Investor needs to provide 15 lakhs for son's clinic equipment by January 2027.",
+      "subject": "son",
+      "amount_inr": 1500000,
+      "timeframe": "2027-01",
+      "evidence": {
+        "turn": 4,
+        "quote": "I promised him fifteen lakhs for the equipment."
+      },
+      "id": "e7fb58201518489e9819d45429fa35a6"
+    },
+    {
+      "type": "objection",
+      "summary": "Investor refuses to invest in new products until the portfolio stabilizes.",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 12,
+        "quote": "don't put me in anything new right now"
+      },
+      "id": "67e65df7bcf94a85bf1290f1a6a485f2"
+    },
+    {
+      "subject": "investor",
+      "summary": "Investor reversed retirement plan and will continue working.",
+      "timeframe": null,
+      "amount_inr": null,
+      "type": "life_event",
+      "evidence": {
+        "turn": 10,
+        "quote": "I'll keep consulting as long as they'll have me."
+      },
+      "id": "39a630b682f54b129a051c91b8059fb9"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Counsellor to calculate tax-efficient redemption units and share the plan.",
+      "timeframe": "2026-09-07",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 11,
+        "quote": "I'll work out which units to redeem with the least tax and share it on Monday."
+      },
+      "id": "17c32fb7cc8c4b15a3ab7c58a6f96c23"
+    }
+  ]
+}

@@ -18,6 +18,14 @@ Check the investor identity, amounts, dates, goal details and every commitment a
 
 ## 5. What would 2,000 calls per month cost?
 
-Budget **about $30/month in API usage ($0.015 per call)** for one illustrative Qwen and Whisper scenario. Assume 2,000 five-minute recordings and an average of 4,000 input and 600 output tokens per call across extraction and brief generation. At $0.111 per audio hour, transcription is about $18.50. At $0.80 per million input tokens and $4 per million output tokens, Qwen is about $11.20. These are planning assumptions. The prototype did not capture actual per-call token counts. Hosting, storage, retries, taxes and human review are separate. [Groq model rates](https://console.groq.com/docs/models)
+Budget **about $30/month in API usage ($0.015 per call)** with DeepSeek, or about $50 with Qwen. This assumes 2,000 five-minute recordings, each followed by a new comparison with that investor's earlier calls.
 
-At that volume, move uploads into a retryable background queue, reuse briefs until the evidence changes, and log audio minutes, tokens and retry costs per job. Establish access and retention rules before collecting real recordings at scale.
+| | DeepSeek | Qwen |
+| --- | ---: | ---: |
+| Transcription, 167 hours at $0.111 | $18.50 | $18.50 |
+| Extraction and brief | $10 | $30 |
+| **Total** | **about $29** | **about $48** |
+
+The [README](README.md#tokens-and-cost-per-call) has the tokens we measured on the sample calls, which last under a minute. For five-minute calls we scaled those up to 9,100 input and 1,900 output tokens per call. That is an estimate, to be replaced with measurements from the pilot. DeepSeek is priced at its peak rate. Hosting, storage, taxes and human review are separate, and review time will cost far more than the models.
+
+Uploads already run in the background, and a saved comparison is reused until a new call arrives. At this volume, move uploads from server memory into a durable queue so a restart cannot lose one, and log audio minutes, tokens and retries for each job. Also use a paid Groq plan, because the free one allows only 8,000 Qwen tokens a minute. Establish access and retention rules before collecting real recordings at scale.

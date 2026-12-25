@@ -1,0 +1,53 @@
+{
+  "call_id": "C06",
+  "signals": [
+    {
+      "type": "goal",
+      "summary": "Provide funds for the son's clinic equipment purchase.",
+      "subject": "son",
+      "amount_inr": 1500000,
+      "timeframe": "2027-01",
+      "evidence": {
+        "turn": 4,
+        "quote": "My son's clinic. I promised him fifteen lakhs for the equipment."
+      },
+      "id": "b2c6c658fb1548e0a4f701fff74c0f3d"
+    },
+    {
+      "type": "objection",
+      "summary": "Investor does not want any new investments until the market feels calmer.",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 12,
+        "quote": "don't put me in anything new right now. I want to see calm first."
+      },
+      "id": "d3f9d65ce3a64dac8d146b5de73d7c17"
+    },
+    {
+      "subject": "investor",
+      "summary": "Investor reversed the earlier retirement plan and will continue consulting work.",
+      "timeframe": null,
+      "amount_inr": null,
+      "type": "life_event",
+      "evidence": {
+        "turn": 10,
+        "quote": "I'll keep consulting as long as they'll have me."
+      },
+      "id": "0b22a9f72cd34669ac486f912ea0f4fd"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Counsellor will identify the units to redeem with the least tax and share the plan on Monday.",
+      "timeframe": "2026-09-07",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 11,
+        "quote": "I'll work out which units to redeem with the least tax and share it on Monday."
+      },
+      "id": "34bbd8550eeb4b19942a33875ccd3ef7"
+    }
+  ]
+}

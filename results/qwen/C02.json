@@ -1,0 +1,53 @@
+{
+  "call_id": "C02",
+  "signals": [
+    {
+      "type": "goal",
+      "summary": "Set aside 40 lakhs as a one-year expense reserve.",
+      "subject": "investor",
+      "amount_inr": 4000000,
+      "timeframe": null,
+      "evidence": {
+        "turn": 6,
+        "quote": "Keep a year of expenses aside, call it forty lakhs."
+      },
+      "id": "44c18320951840f997b11a337e15698c"
+    },
+    {
+      "type": "objection",
+      "summary": "Prefers direct plans with no commission over regular plans.",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 8,
+        "quote": "My co-founder uses direct plans on an app and pays no commission. Why would I go regular through you?"
+      },
+      "id": "91a0cd04cf254742bd8db192dbb4a20b"
+    },
+    {
+      "subject": "investor",
+      "summary": "Received proceeds from a secondary sale.",
+      "timeframe": "2026-06",
+      "amount_inr": 12000000,
+      "type": "life_event",
+      "evidence": {
+        "turn": 4,
+        "quote": "One point two crore landed last week"
+      },
+      "id": "e8c94ca48e8e457fb5f14756a669ded6"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Prepare a comparison of direct vs regular plan costs and benefits.",
+      "timeframe": "2026-07",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 9,
+        "quote": "I'll show you what the difference is in rupees and what you get for it"
+      },
+      "id": "488168b416be4e259021fc8a37d57978"
+    }
+  ]
+}

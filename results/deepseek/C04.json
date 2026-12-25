@@ -1,0 +1,29 @@
+{
+  "call_id": "C04",
+  "signals": [
+    {
+      "subject": "investor",
+      "summary": "Investor sends the KYC acknowledgement to the counsellor.",
+      "timeframe": "2026-07-09",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 5,
+        "quote": "Sending it now."
+      },
+      "id": "2b8abecb093847139321385606eea292"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Counsellor will confirm on WhatsApp once the address is updated.",
+      "timeframe": null,
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 6,
+        "quote": "I'll confirm on WhatsApp once it's updated."
+      },
+      "id": "c3c2cbd4793f411a8efdd20d5677faf9"
+    }
+  ]
+}

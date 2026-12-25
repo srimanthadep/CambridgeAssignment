@@ -1,0 +1,89 @@
+{
+  "call_id": "C10",
+  "signals": [
+    {
+      "type": "goal",
+      "summary": "Investor aims to fund daughter's design education in Milan with a budget of 80 lakhs, needed in 2028.",
+      "subject": "daughter",
+      "amount_inr": 8000000,
+      "timeframe": "2028",
+      "evidence": {
+        "turn": 8,
+        "quote": "we'll keep the eighty ready"
+      },
+      "id": "c5bdbc1a3670471c82e0daaf64b81989"
+    },
+    {
+      "type": "goal",
+      "summary": "Investor aims to start a monthly SIP of 30,000 rupees in December 2026 to fund the daughter's education.",
+      "subject": "investor",
+      "amount_inr": 30000,
+      "timeframe": "2026-12",
+      "evidence": {
+        "turn": 10,
+        "quote": "Start with thirty thousand. From December."
+      },
+      "id": "f0df94663b0544fbb36fe8ac44c7a0af"
+    },
+    {
+      "subject": "investor",
+      "summary": "Investor renewed a matured fixed deposit.",
+      "timeframe": "2026-09",
+      "amount_inr": null,
+      "type": "life_event",
+      "evidence": {
+        "turn": 2,
+        "quote": "It did, and I renewed it"
+      },
+      "id": "347f05b8eaa54335b849bffcabb4ad2c"
+    },
+    {
+      "subject": "investor",
+      "summary": "The renewed fixed deposit matures in May.",
+      "timeframe": "2027-05",
+      "amount_inr": null,
+      "type": "life_event",
+      "evidence": {
+        "turn": 6,
+        "quote": "The renewed one is for six months, so May"
+      },
+      "id": "55dfc949f0934527952581786efc9f88"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Counsellor will add fixed review dates to the investor's calendar.",
+      "timeframe": "2026-11-05",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 5,
+        "quote": "I'll put fixed review dates in your calendar today"
+      },
+      "id": "0901392d56fb49f4866744997f7115d7"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Counsellor will start a monthly SIP of 30,000 INR in December.",
+      "timeframe": "2026-12",
+      "amount_inr": 30000,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 10,
+        "quote": "Start with thirty thousand. From December."
+      },
+      "id": "eb528dee6b784d468b298628006a9613"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Counsellor will send the SIP link via WhatsApp.",
+      "timeframe": "2026-11-05",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 11,
+        "quote": "I'll send the SIP link on WhatsApp this evening"
+      },
+      "id": "f042d340db294a4289140ebe8172f10b"
+    }
+  ]
+}

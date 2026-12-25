@@ -1,0 +1,53 @@
+{
+  "call_id": "C01",
+  "signals": [
+    {
+      "type": "goal",
+      "summary": "Fund the daughter's design studies in India, with a total budget of fifty lakhs.",
+      "subject": "daughter",
+      "amount_inr": 5000000,
+      "timeframe": "2028",
+      "evidence": {
+        "turn": 4,
+        "quote": "She wants to study design. We're assuming somewhere in India, so I've been telling myself fifty lakhs should cover it, two years from now."
+      },
+      "id": "78c4588feb9344b5bb0e5c01977f1041"
+    },
+    {
+      "type": "objection",
+      "summary": "The investor is unwilling to move money out of FDs because a market fall in the fee year would leave no time to wait.",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 8,
+        "quote": "If the market falls the year she needs the fees, I can't tell her to wait. That's what stops me."
+      },
+      "id": "62d4aff099784b8a8c7a2fae75ee11e7"
+    },
+    {
+      "subject": "daughter",
+      "summary": "The daughter has started eleventh standard, beginning the two-year stage before higher education.",
+      "timeframe": "2026-06",
+      "amount_inr": null,
+      "type": "life_event",
+      "evidence": {
+        "turn": 2,
+        "quote": "Tara just started eleventh standard"
+      },
+      "id": "abfb54f17f34482bb002ccc6e19162e4"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "The counsellor will send a note comparing lower-volatility options by Friday.",
+      "timeframe": "2026-06-12",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 9,
+        "quote": "I'll send you a note comparing lower-volatility options by Friday"
+      },
+      "id": "130ac834b1154f5b9dd3a8e05dd168d1"
+    }
+  ]
+}

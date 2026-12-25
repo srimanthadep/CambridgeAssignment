@@ -1,0 +1,201 @@
+{
+  "id": "INV-03",
+  "name": "Anita Rao",
+  "rows": [
+    {
+      "call": {
+        "call_id": "C03",
+        "investor_id": "INV-03",
+        "investor_name": "Anita Rao",
+        "date": "2026-07-02",
+        "language_note": null,
+        "turns": [
+          {
+            "turn": 1,
+            "speaker": "counsellor",
+            "text": "Hello Anita, is it a good time in Dubai?"
+          },
+          {
+            "turn": 2,
+            "speaker": "investor",
+            "text": "Yes, just finished work. It's been chaotic, my sister's getting married in December and everyone's on calls all day."
+          },
+          {
+            "turn": 3,
+            "speaker": "counsellor",
+            "text": "Lovely. Will you be travelling for it?"
+          },
+          {
+            "turn": 4,
+            "speaker": "investor",
+            "text": "Yes, two weeks. My parents are handling the wedding costs, thankfully, that's not on me."
+          },
+          {
+            "turn": 5,
+            "speaker": "counsellor",
+            "text": "And your own plans? Last time you mentioned coming back."
+          },
+          {
+            "turn": 6,
+            "speaker": "investor",
+            "text": "That's more real now. Karthik's contract ends next March and we've decided to move back to Bangalore after that."
+          },
+          {
+            "turn": 7,
+            "speaker": "counsellor",
+            "text": "So the accounts and folios will need a change of status when you return."
+          },
+          {
+            "turn": 8,
+            "speaker": "investor",
+            "text": "I didn't know that. What do I have to do?"
+          },
+          {
+            "turn": 9,
+            "speaker": "counsellor",
+            "text": "I'll ask our operations team for the checklist and mail it to you this week."
+          },
+          {
+            "turn": 10,
+            "speaker": "investor",
+            "text": "Perfect. Also, we want to buy a flat there. Not immediately, maybe within two years of moving. Budget is around two crore, and we'd put down half ourselves."
+          },
+          {
+            "turn": 11,
+            "speaker": "counsellor",
+            "text": "So roughly a crore from your side."
+          },
+          {
+            "turn": 12,
+            "speaker": "investor",
+            "text": "Right, the rest would be a loan."
+          }
+        ]
+      },
+      "result": {
+        "call_id": "C03",
+        "signals": [
+          {
+            "type": "goal",
+            "summary": "Buy a flat in Bangalore after relocating there.",
+            "subject": "investor",
+            "amount_inr": 20000000,
+            "timeframe": "2029",
+            "evidence": {
+              "turn": 10,
+              "quote": "we want to buy a flat there. Not immediately, maybe within two years of moving. Budget is around two crore"
+            },
+            "id": "5325f36e8a324e3591fe97960d98866e"
+          },
+          {
+            "subject": "investor",
+            "summary": "Investor and spouse decided to relocate to Bangalore after the spouse's contract ends next March.",
+            "timeframe": "2027-03",
+            "amount_inr": null,
+            "type": "life_event",
+            "evidence": {
+              "turn": 6,
+              "quote": "we've decided to move back to Bangalore after that"
+            },
+            "id": "236ee521eb214f1abf8af7ba117c14f3"
+          },
+          {
+            "subject": "counsellor",
+            "summary": "Counsellor will obtain the account and folio status-change checklist from operations and email it to the investor this week.",
+            "timeframe": "2026-07-03",
+            "amount_inr": null,
+            "type": "follow_up",
+            "evidence": {
+              "turn": 9,
+              "quote": "I'll ask our operations team for the checklist and mail it to you this week."
+            },
+            "id": "f547ee0d9cdf470fb07b278d8aba7bb4"
+          }
+        ]
+      },
+      "version": "deepseek",
+      "model": "deepseek-chat",
+      "done": [],
+      "reviews": []
+    }
+  ],
+  "overview": [
+    {
+      "summary": "The investor is based in Dubai and plans to relocate to Bangalore after her spouse's contract ends next March.",
+      "before": null,
+      "call": "C03",
+      "turn": 6,
+      "quote": "Karthik's contract ends next March and we've decided to move back to Bangalore after that."
+    },
+    {
+      "summary": "She plans to buy a flat in Bangalore within about two years of moving, with a budget of around two crore and roughly half as a down payment.",
+      "before": null,
+      "call": "C03",
+      "turn": 10,
+      "quote": "Budget is around two crore, and we'd put down half ourselves."
+    },
+    {
+      "summary": "The counsellor said she would ask operations for the account and folio status-change checklist and email it this week.",
+      "before": null,
+      "call": "C03",
+      "turn": 9,
+      "quote": "I'll ask our operations team for the checklist and mail it to you this week."
+    }
+  ],
+  "current": [
+    {
+      "type": "goal",
+      "summary": "Buy a flat in Bangalore after relocating there.",
+      "subject": "investor",
+      "amount_inr": 20000000,
+      "timeframe": "2029",
+      "evidence": {
+        "turn": 10,
+        "quote": "we want to buy a flat there. Not immediately, maybe within two years of moving. Budget is around two crore"
+      },
+      "id": "5325f36e8a324e3591fe97960d98866e",
+      "call": "C03",
+      "turn": 10,
+      "quote": "we want to buy a flat there. Not immediately, maybe within two years of moving. Budget is around two crore",
+      "index": 0
+    },
+    {
+      "subject": "investor",
+      "summary": "Investor and spouse decided to relocate to Bangalore after the spouse's contract ends next March.",
+      "timeframe": "2027-03",
+      "amount_inr": null,
+      "type": "life_event",
+      "evidence": {
+        "turn": 6,
+        "quote": "we've decided to move back to Bangalore after that"
+      },
+      "id": "236ee521eb214f1abf8af7ba117c14f3",
+      "call": "C03",
+      "turn": 6,
+      "quote": "we've decided to move back to Bangalore after that",
+      "index": 1
+    }
+  ],
+  "changes": [],
+  "tasks": [
+    {
+      "subject": "counsellor",
+      "summary": "Counsellor will obtain the account and folio status-change checklist from operations and email it to the investor this week.",
+      "timeframe": "2026-07-03",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 9,
+        "quote": "I'll ask our operations team for the checklist and mail it to you this week."
+      },
+      "id": "f547ee0d9cdf470fb07b278d8aba7bb4",
+      "call": "C03",
+      "turn": 9,
+      "quote": "I'll ask our operations team for the checklist and mail it to you this week.",
+      "index": 2,
+      "status": "Open"
+    }
+  ],
+  "warnings": [],
+  "brief_ready": true
+}

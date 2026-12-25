@@ -1,0 +1,148 @@
+{
+  "id": "INV-04",
+  "name": "Farhan Shaikh",
+  "rows": [
+    {
+      "call": {
+        "call_id": "C04",
+        "investor_id": "INV-04",
+        "investor_name": "Farhan Shaikh",
+        "date": "2026-07-09",
+        "language_note": null,
+        "turns": [
+          {
+            "turn": 1,
+            "speaker": "investor",
+            "text": "Hi, I'm just calling about the address on my statement, it still shows the old flat."
+          },
+          {
+            "turn": 2,
+            "speaker": "counsellor",
+            "text": "Sorry about that, Farhan. Did you submit the KYC update?"
+          },
+          {
+            "turn": 3,
+            "speaker": "investor",
+            "text": "Yes, last month. I have the acknowledgement."
+          },
+          {
+            "turn": 4,
+            "speaker": "counsellor",
+            "text": "Then it should reflect in the next statement. Can you send me the acknowledgement so I can check?"
+          },
+          {
+            "turn": 5,
+            "speaker": "investor",
+            "text": "Sending it now. That's all, I'm walking into a meeting."
+          },
+          {
+            "turn": 6,
+            "speaker": "counsellor",
+            "text": "Got it. I'll confirm on WhatsApp once it's updated."
+          },
+          {
+            "turn": 7,
+            "speaker": "investor",
+            "text": "Thanks, bye."
+          }
+        ]
+      },
+      "result": {
+        "call_id": "C04",
+        "signals": [
+          {
+            "subject": "investor",
+            "summary": "Investor sends the KYC acknowledgement to the counsellor.",
+            "timeframe": "2026-07-09",
+            "amount_inr": null,
+            "type": "follow_up",
+            "evidence": {
+              "turn": 5,
+              "quote": "Sending it now."
+            },
+            "id": "2b8abecb093847139321385606eea292"
+          },
+          {
+            "subject": "counsellor",
+            "summary": "Counsellor will confirm on WhatsApp once the address is updated.",
+            "timeframe": null,
+            "amount_inr": null,
+            "type": "follow_up",
+            "evidence": {
+              "turn": 6,
+              "quote": "I'll confirm on WhatsApp once it's updated."
+            },
+            "id": "c3c2cbd4793f411a8efdd20d5677faf9"
+          }
+        ]
+      },
+      "version": "deepseek",
+      "model": "deepseek-chat",
+      "done": [],
+      "reviews": []
+    }
+  ],
+  "overview": [
+    {
+      "summary": "The investor called about an old flat address still shown on the statement and said a KYC update was submitted last month with an acknowledgement.",
+      "before": null,
+      "call": "C04",
+      "turn": 1,
+      "quote": "it still shows the old flat"
+    },
+    {
+      "summary": "The counsellor asked for the acknowledgement to check the update and said it should reflect in the next statement.",
+      "before": null,
+      "call": "C04",
+      "turn": 4,
+      "quote": "Can you send me the acknowledgement so I can check?"
+    },
+    {
+      "summary": "The investor sent the acknowledgement and ended the call to attend a meeting; the counsellor said they would confirm on WhatsApp once updated.",
+      "before": null,
+      "call": "C04",
+      "turn": 6,
+      "quote": "I'll confirm on WhatsApp once it's updated."
+    }
+  ],
+  "current": [],
+  "changes": [],
+  "tasks": [
+    {
+      "subject": "investor",
+      "summary": "Investor sends the KYC acknowledgement to the counsellor.",
+      "timeframe": "2026-07-09",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 5,
+        "quote": "Sending it now."
+      },
+      "id": "2b8abecb093847139321385606eea292",
+      "call": "C04",
+      "turn": 5,
+      "quote": "Sending it now.",
+      "index": 0,
+      "status": "Open"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Counsellor will confirm on WhatsApp once the address is updated.",
+      "timeframe": null,
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 6,
+        "quote": "I'll confirm on WhatsApp once it's updated."
+      },
+      "id": "c3c2cbd4793f411a8efdd20d5677faf9",
+      "call": "C04",
+      "turn": 6,
+      "quote": "I'll confirm on WhatsApp once it's updated.",
+      "index": 1,
+      "status": "Open"
+    }
+  ],
+  "warnings": [],
+  "brief_ready": true
+}

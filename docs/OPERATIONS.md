@@ -18,12 +18,12 @@ Open http://127.0.0.1:5178 and sign in with your username and password. An empty
 ## Batch extraction
 
 ```powershell
-python backend/engine.py backend/transcripts --version gemini --out output-gemini
-python backend/engine.py backend/transcripts --version qwen --out output-qwen
+python backend/engine.py backend/transcripts --version deepseek --out output-deepseek --labels backend/manual_labels
+python backend/engine.py backend/transcripts --version qwen --out output-qwen --labels backend/manual_labels
 python -m unittest discover -s backend -v
 ```
 
-Use a separate, empty destination for each run. The CLI accepts one UTF-8 JSON transcript per file matching the supplied examples. It sorts calls chronologically, uses prior calls for the same investor only and writes one schema-conforming file per call plus briefs/<investor_id>.json. File IDs support letters, digits, underscores and hyphens. Invalid inputs fail with a nonzero exit. Earlier successful call files may remain after a failed batch.
+Use a separate, empty destination for each run. The CLI accepts one UTF-8 JSON transcript per file matching the supplied examples. It sorts calls chronologically, uses prior calls for the same investor only and writes one schema-conforming file per call plus briefs/<investor_id>.json. It also writes report.json with the tokens used per call, retries included, and the score when --labels is given. Labels are read only after extraction finishes. File IDs support letters, digits, underscores and hyphens. Invalid inputs fail with a nonzero exit. Earlier successful call files may remain after a failed batch.
 
 The web uploader also takes UTF-8 TXT with one speaker per line, preferably prefixed with Investor: or Counsellor:. Select an existing investor to attach a new call. JSON uploads use the embedded identity, date and turns. Audio uses Groq Whisper large-v3 and FFmpeg, capped at 25 MB. DeepSeek, Gemini and Qwen generate call summaries, with DeepSeek as the default. Audio transcription uses Groq with any of them.
 
@@ -45,7 +45,7 @@ For a new Supabase instance, set SUPABASE_PROJECT_REF and SUPABASE_ACCESS_TOKEN 
 
 ## Evaluation
 
-The scorer in backend/engine.py covers only the supplied synthetic calls. Manual labels enter the scorer after inference. Detection pairs one prediction to one reference by type and evidence turn. Strict matches additionally require exact subject, whole rupees and timeframe. F1 is twice matches divided by the sum of prediction and reference counts. Exact call accuracy is the share of calls with every signal strictly matched and no extra predictions. Field denominators include matched pairs where at least one side is non-null. Text similarity, unmentioned signals, speaker quality and transcription accuracy are outside the metric. Use a separate held-out set to estimate generalisation. The older results in benchmark.json and holdout/ predate this workflow.
+The scorer in backend/engine.py covers only the supplied synthetic calls. Manual labels enter the scorer after inference. Detection pairs one prediction to one reference by type and evidence turn, and a follow-up must also have the same owner. Strict matches additionally require exact subject, whole rupees and timeframe. F1 is twice matches divided by the sum of prediction and reference counts. Exact call accuracy is the share of calls with every signal strictly matched and no extra predictions. Field counts cover every reference signal with a value in that field, so a missed signal counts against them. Text similarity, unmentioned signals, speaker quality and transcription accuracy are outside the metric. Use a separate held-out set to estimate generalisation. The results/ folder holds the runs reported in the README. The older results in benchmark.json and holdout/ predate this workflow.
 
 ## Speed and saving
 

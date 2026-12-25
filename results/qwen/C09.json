@@ -1,0 +1,53 @@
+{
+  "call_id": "C09",
+  "signals": [
+    {
+      "type": "goal",
+      "summary": "Investor plans to restart a monthly SIP of 25,000 rupees starting in November 2026.",
+      "subject": "investor",
+      "amount_inr": 25000,
+      "timeframe": "2026-11",
+      "evidence": {
+        "turn": 6,
+        "quote": "I can restart the monthly SIP. Same twenty-five thousand as before."
+      },
+      "id": "ca5e17d669a046d6a498b66625c27f08"
+    },
+    {
+      "type": "goal",
+      "summary": "Investor wants to start an investment in the grandchild's name when the baby arrives in February 2027.",
+      "subject": "grandchild",
+      "amount_inr": null,
+      "timeframe": "2027-02",
+      "evidence": {
+        "turn": 10,
+        "quote": "I want to start something in the child's name. Not now, when the baby comes."
+      },
+      "id": "9e4fee51a60546a6b70d249b1541761b"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Start monthly SIP of 25,000 rupees in November 2026.",
+      "timeframe": "2026-11",
+      "amount_inr": 25000,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 8,
+        "quote": "November, yes."
+      },
+      "id": "0f0c24fe783a4912bc56f251aa265a8f"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Remind investor to start investment in grandchild's name in February 2027.",
+      "timeframe": "2027-02",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 11,
+        "quote": "I certainly will, in February."
+      },
+      "id": "878de4ed366e42cab6ad54bd34c40f1e"
+    }
+  ]
+}

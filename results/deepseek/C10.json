@@ -1,0 +1,77 @@
+{
+  "call_id": "C10",
+  "signals": [
+    {
+      "type": "goal",
+      "summary": "Keep eighty lakhs ready for the daughter's design studies in Milan.",
+      "subject": "daughter",
+      "amount_inr": 8000000,
+      "timeframe": null,
+      "evidence": {
+        "turn": 8,
+        "quote": "we'll keep the eighty ready"
+      },
+      "id": "c78c386117e9424e94381efbd4e56b72"
+    },
+    {
+      "type": "objection",
+      "summary": "The investor is concerned about being hard to reach when it matters, after the missed September call.",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 4,
+        "quote": "it made me wonder whether I'd be chasing you when it matters"
+      },
+      "id": "a10f0f44ac91407b940d893fb8348717"
+    },
+    {
+      "subject": "investor",
+      "summary": "The matured fixed deposit was renewed.",
+      "timeframe": "2026-11",
+      "amount_inr": null,
+      "type": "life_event",
+      "evidence": {
+        "turn": 2,
+        "quote": "It did, and I renewed it, because nobody called."
+      },
+      "id": "90bf6b780f3a43bbb1fc10fae8ffa28e"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Put fixed review dates in the investor's calendar.",
+      "timeframe": "2026-11-05",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 5,
+        "quote": "I'll put fixed review dates in your calendar today"
+      },
+      "id": "f7663a8eea5e48889cbc38d65230fef3"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Start a monthly SIP of thirty thousand rupees from December.",
+      "timeframe": "2026-12",
+      "amount_inr": 30000,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 10,
+        "quote": "Start with thirty thousand. From December."
+      },
+      "id": "4b47346f59584c538b7b95b26372c30e"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Send the SIP link on WhatsApp this evening.",
+      "timeframe": "2026-11-05",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 11,
+        "quote": "I'll send the SIP link on WhatsApp this evening."
+      },
+      "id": "70cf35cbb3f44d0f999cd739aed553d9"
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "model": "deepseek-chat",
+  "tokens": {
+    "C01": {
+      "requests": 2,
+      "input": 2568,
+      "cached": 2299,
+      "output": 450
+    },
+    "C02": {
+      "requests": 2,
+      "input": 2554,
+      "cached": 1788,
+      "output": 488
+    },
+    "C03": {
+      "requests": 2,
+      "input": 2653,
+      "cached": 2304,
+      "output": 366
+    },
+    "C04": {
+      "requests": 2,
+      "input": 2223,
+      "cached": 1792,
+      "output": 154
+    },
+    "C05": {
+      "requests": 2,
+      "input": 2923,
+      "cached": 1792,
+      "output": 206
+    },
+    "C06": {
+      "requests": 2,
+      "input": 2631,
+      "cached": 2304,
+      "output": 404
+    },
+    "C07": {
+      "requests": 3,
+      "input": 4787,
+      "cached": 2944,
+      "output": 748
+    },
+    "C08": {
+      "requests": 2,
+      "input": 2630,
+      "cached": 2304,
+      "output": 347
+    },
+    "C09": {
+      "requests": 2,
+      "input": 2963,
+      "cached": 1792,
+      "output": 643
+    },
+    "C10": {
+      "requests": 2,
+      "input": 3250,
+      "cached": 1792,
+      "output": 699
+    },
+    "briefs": {
+      "requests": 6,
+      "input": 10737,
+      "cached": 7296,
+      "output": 4608
+    }
+  },
+  "score": {
+    "precision": 87.2,
+    "recall": 94.4,
+    "strictRecall": 91.7,
+    "callAccuracy": 70.0,
+    "hits": 34,
+    "total": 36,
+    "pred": 39,
+    "strict": 33,
+    "fields": {
+      "subject": [
+        34,
+        36
+      ],
+      "amount_inr": [
+        12,
+        12
+      ],
+      "timeframe": [
+        23,
+        25
+      ]
+    },
+    "breakdown": [
+      [
+        "C01",
+        4,
+        4,
+        4
+      ],
+      [
+        "C02",
+        4,
+        4,
+        4
+      ],
+      [
+        "C03",
+        3,
+        3,
+        3
+      ],
+      [
+        "C04",
+        2,
+        2,
+        2
+      ],
+      [
+        "C05",
+        2,
+        2,
+        2
+      ],
+      [
+        "C06",
+        4,
+        4,
+        4
+      ],
+      [
+        "C07",
+        3,
+        4,
+        4
+      ],
+      [
+        "C08",
+        4,
+        4,
+        4
+      ],
+      [
+        "C09",
+        3,
+        4,
+        6
+      ],
+      [
+        "C10",
+        4,
+        5,
+        6
+      ]
+    ],
+    "f1": 90.7,
+    "strictF1": 88.0
+  }
+}

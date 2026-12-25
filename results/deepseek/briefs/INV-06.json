@@ -1,0 +1,219 @@
+{
+  "id": "INV-06",
+  "name": "Sunita Patil",
+  "rows": [
+    {
+      "call": {
+        "call_id": "C08",
+        "investor_id": "INV-06",
+        "investor_name": "Sunita Patil",
+        "date": "2026-09-22",
+        "language_note": "Hindi-English mix, romanised",
+        "turns": [
+          {
+            "turn": 1,
+            "speaker": "counsellor",
+            "text": "Namaste Sunita ji, kaise hain aap?"
+          },
+          {
+            "turn": 2,
+            "speaker": "investor",
+            "text": "Theek hoon. School mein last year chal raha hai mera, April mein retire ho rahi hoon."
+          },
+          {
+            "turn": 3,
+            "speaker": "counsellor",
+            "text": "Congratulations! Kitne saal ho gaye?"
+          },
+          {
+            "turn": 4,
+            "speaker": "investor",
+            "text": "Thirty-one years. Ab pension nahi hai, private school tha, toh har mahine ka kharcha isi paise se nikalna hai."
+          },
+          {
+            "turn": 5,
+            "speaker": "counsellor",
+            "text": "Monthly kitna lagega aapko?"
+          },
+          {
+            "turn": 6,
+            "speaker": "investor",
+            "text": "Sixty thousand mein ho jaata hai. Thoda zyada rakh lo, seventy."
+          },
+          {
+            "turn": 7,
+            "speaker": "counsellor",
+            "text": "Theek hai, seventy thousand a month, April se."
+          },
+          {
+            "turn": 8,
+            "speaker": "investor",
+            "text": "Haan. Lekin beta, app-wapp mujhse nahi hota. OTP ka fraud hua tha meri padosan ke saath. Main phone pe kuch nahi karungi."
+          },
+          {
+            "turn": 9,
+            "speaker": "counsellor",
+            "text": "Samajh gaya. Hum paper form se kar sakte hain. Main form lekar Saturday ko aata hoon."
+          },
+          {
+            "turn": 10,
+            "speaker": "investor",
+            "text": "Haan, Saturday theek hai. Mere pati ki dawai ka time hai, main rakhti hoon."
+          }
+        ]
+      },
+      "result": {
+        "call_id": "C08",
+        "signals": [
+          {
+            "type": "goal",
+            "summary": "Cover monthly household expenses after retirement.",
+            "subject": "investor",
+            "amount_inr": 70000,
+            "timeframe": "2027-04",
+            "evidence": {
+              "turn": 6,
+              "quote": "Sixty thousand mein ho jaata hai. Thoda zyada rakh lo, seventy."
+            },
+            "id": "4a5ed6849ff742e1a26997a353103869"
+          },
+          {
+            "type": "objection",
+            "summary": "Refuses to use the app or do anything on the phone due to OTP fraud concerns.",
+            "subject": "investor",
+            "amount_inr": null,
+            "timeframe": null,
+            "evidence": {
+              "turn": 8,
+              "quote": "app-wapp mujhse nahi hota. OTP ka fraud hua tha meri padosan ke saath. Main phone pe kuch nahi karungi."
+            },
+            "id": "180153ea7eae427a88b394affa2f4827"
+          },
+          {
+            "subject": "investor",
+            "summary": "Investor plans to retire in April after the current school year.",
+            "timeframe": "2027-04",
+            "amount_inr": null,
+            "type": "life_event",
+            "evidence": {
+              "turn": 2,
+              "quote": "April mein retire ho rahi hoon"
+            },
+            "id": "a5e3ef90eb2c47919ab6762397f26694"
+          },
+          {
+            "subject": "counsellor",
+            "summary": "Counsellor will bring a paper form on Saturday.",
+            "timeframe": "2026-09-26",
+            "amount_inr": null,
+            "type": "follow_up",
+            "evidence": {
+              "turn": 9,
+              "quote": "Main form lekar Saturday ko aata hoon"
+            },
+            "id": "df9b4db2c26a47e991bc6a6c8109b5b6"
+          }
+        ]
+      },
+      "version": "deepseek",
+      "model": "deepseek-chat",
+      "done": [],
+      "reviews": []
+    }
+  ],
+  "overview": [
+    {
+      "summary": "Investor plans to retire in April after the current school year and has no pension; she estimates monthly household expenses at ₹70,000.",
+      "before": null,
+      "call": "C08",
+      "turn": 2,
+      "quote": "April mein retire ho rahi hoon."
+    },
+    {
+      "summary": "Investor declined to use the app or do anything on the phone due to OTP fraud concerns; the counsellor proposed a paper form.",
+      "before": null,
+      "call": "C08",
+      "turn": 8,
+      "quote": "Main phone pe kuch nahi karungi."
+    },
+    {
+      "summary": "The counsellor said he would bring a paper form on Saturday, and the investor agreed.",
+      "before": null,
+      "call": "C08",
+      "turn": 9,
+      "quote": "Main form lekar Saturday ko aata hoon."
+    }
+  ],
+  "current": [
+    {
+      "type": "goal",
+      "summary": "Cover monthly household expenses after retirement.",
+      "subject": "investor",
+      "amount_inr": 70000,
+      "timeframe": "2027-04",
+      "evidence": {
+        "turn": 6,
+        "quote": "Sixty thousand mein ho jaata hai. Thoda zyada rakh lo, seventy."
+      },
+      "id": "4a5ed6849ff742e1a26997a353103869",
+      "call": "C08",
+      "turn": 6,
+      "quote": "Sixty thousand mein ho jaata hai. Thoda zyada rakh lo, seventy.",
+      "index": 0
+    },
+    {
+      "type": "objection",
+      "summary": "Refuses to use the app or do anything on the phone due to OTP fraud concerns.",
+      "subject": "investor",
+      "amount_inr": null,
+      "timeframe": null,
+      "evidence": {
+        "turn": 8,
+        "quote": "app-wapp mujhse nahi hota. OTP ka fraud hua tha meri padosan ke saath. Main phone pe kuch nahi karungi."
+      },
+      "id": "180153ea7eae427a88b394affa2f4827",
+      "call": "C08",
+      "turn": 8,
+      "quote": "app-wapp mujhse nahi hota. OTP ka fraud hua tha meri padosan ke saath. Main phone pe kuch nahi karungi.",
+      "index": 1
+    },
+    {
+      "subject": "investor",
+      "summary": "Investor plans to retire in April after the current school year.",
+      "timeframe": "2027-04",
+      "amount_inr": null,
+      "type": "life_event",
+      "evidence": {
+        "turn": 2,
+        "quote": "April mein retire ho rahi hoon"
+      },
+      "id": "a5e3ef90eb2c47919ab6762397f26694",
+      "call": "C08",
+      "turn": 2,
+      "quote": "April mein retire ho rahi hoon",
+      "index": 2
+    }
+  ],
+  "changes": [],
+  "tasks": [
+    {
+      "subject": "counsellor",
+      "summary": "Counsellor will bring a paper form on Saturday.",
+      "timeframe": "2026-09-26",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 9,
+        "quote": "Main form lekar Saturday ko aata hoon"
+      },
+      "id": "df9b4db2c26a47e991bc6a6c8109b5b6",
+      "call": "C08",
+      "turn": 9,
+      "quote": "Main form lekar Saturday ko aata hoon",
+      "index": 3,
+      "status": "Open"
+    }
+  ],
+  "warnings": [],
+  "brief_ready": true
+}

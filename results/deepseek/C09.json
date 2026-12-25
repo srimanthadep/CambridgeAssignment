@@ -1,0 +1,77 @@
+{
+  "call_id": "C09",
+  "signals": [
+    {
+      "type": "goal",
+      "summary": "Restart the monthly SIP at the previous contribution level.",
+      "subject": "investor",
+      "amount_inr": 25000,
+      "timeframe": "2026-11",
+      "evidence": {
+        "turn": 6,
+        "quote": "I can restart the monthly SIP. Same twenty-five thousand as before."
+      },
+      "id": "f618ac5d58f64731bee64bc1229b20bf"
+    },
+    {
+      "type": "goal",
+      "summary": "Start an investment in the grandchild's name once the baby arrives.",
+      "subject": "grandchild",
+      "amount_inr": null,
+      "timeframe": "2027-02",
+      "evidence": {
+        "turn": 10,
+        "quote": "I want to start something in the child's name. Not now, when the baby comes."
+      },
+      "id": "afd1f6081c9c485c945c0e7eb9de0e67"
+    },
+    {
+      "subject": "investor",
+      "summary": "Redemption completed and proceeds due to the investor.",
+      "timeframe": "2026-10-15",
+      "amount_inr": null,
+      "type": "life_event",
+      "evidence": {
+        "turn": 1,
+        "quote": "the redemption is done"
+      },
+      "id": "42a80afd9cf141f2b68d75012883f4b0"
+    },
+    {
+      "subject": "investor",
+      "summary": "Investor confirmed receipt of the redemption proceeds.",
+      "timeframe": "2026-10-15",
+      "amount_inr": null,
+      "type": "life_event",
+      "evidence": {
+        "turn": 2,
+        "quote": "Received already"
+      },
+      "id": "7f1a13f248d14878be5ecc002e192b1f"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Start the monthly SIP from November at the previous contribution level.",
+      "timeframe": "2026-11",
+      "amount_inr": 25000,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 8,
+        "quote": "November, yes."
+      },
+      "id": "fe301b3c102a4065b584ed2e5e560103"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Remind the investor in February to start an investment in the grandchild's name.",
+      "timeframe": "2027-02",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 11,
+        "quote": "I certainly will, in February."
+      },
+      "id": "b99d99c744734d8e9cbfa6f290204b83"
+    }
+  ]
+}

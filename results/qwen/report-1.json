@@ -1,0 +1,160 @@
+{
+  "model": "qwen/qwen3.8-27b",
+  "note": "Scores come from the one run that finished all ten calls. A provider quota stopped it before the briefs, so tokens were measured separately on the same calls.",
+  "tokens": {
+    "C01": {
+      "requests": 2,
+      "input": 2543,
+      "cached": 0,
+      "output": 584
+    },
+    "C02": {
+      "requests": 2,
+      "input": 2518,
+      "cached": 0,
+      "output": 654
+    },
+    "C03": {
+      "requests": 2,
+      "input": 2620,
+      "cached": 0,
+      "output": 471
+    },
+    "C04": {
+      "requests": 2,
+      "input": 2188,
+      "cached": 0,
+      "output": 237
+    },
+    "C05": {
+      "requests": 2,
+      "input": 2953,
+      "cached": 0,
+      "output": 985
+    },
+    "C06": {
+      "requests": 2,
+      "input": 2622,
+      "cached": 0,
+      "output": 645
+    },
+    "C07": {
+      "requests": 2,
+      "input": 3533,
+      "cached": 0,
+      "output": 1105
+    },
+    "C08": {
+      "requests": 2,
+      "input": 2605,
+      "cached": 0,
+      "output": 556
+    },
+    "C09": {
+      "requests": 2,
+      "input": 3004,
+      "cached": 0,
+      "output": 917
+    },
+    "C10": {
+      "requests": 2,
+      "input": 3349,
+      "cached": 0,
+      "output": 1305
+    },
+    "briefs": {
+      "requests": 6,
+      "input": 10810,
+      "cached": 0,
+      "output": 4345
+    }
+  },
+  "score": {
+    "precision": 84.2,
+    "recall": 88.9,
+    "strictRecall": 86.1,
+    "callAccuracy": 60.0,
+    "hits": 32,
+    "total": 36,
+    "pred": 38,
+    "strict": 31,
+    "fields": {
+      "subject": [
+        32,
+        36
+      ],
+      "amount_inr": [
+        11,
+        12
+      ],
+      "timeframe": [
+        22,
+        25
+      ]
+    },
+    "breakdown": [
+      [
+        "C01",
+        4,
+        4,
+        4
+      ],
+      [
+        "C02",
+        4,
+        4,
+        4
+      ],
+      [
+        "C03",
+        3,
+        3,
+        3
+      ],
+      [
+        "C04",
+        2,
+        2,
+        2
+      ],
+      [
+        "C05",
+        2,
+        2,
+        2
+      ],
+      [
+        "C06",
+        4,
+        4,
+        4
+      ],
+      [
+        "C07",
+        3,
+        4,
+        4
+      ],
+      [
+        "C08",
+        3,
+        4,
+        4
+      ],
+      [
+        "C09",
+        2,
+        4,
+        4
+      ],
+      [
+        "C10",
+        4,
+        5,
+        7
+      ]
+    ],
+    "f1": 86.5,
+    "strictF1": 83.8
+  }
+}

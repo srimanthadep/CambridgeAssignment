@@ -1,0 +1,29 @@
+{
+  "call_id": "C05",
+  "signals": [
+    {
+      "type": "goal",
+      "summary": "Investor aims to fund daughter's design education in Milan with a revised budget of 80 lakhs, needed in 2028.",
+      "subject": "daughter",
+      "amount_inr": 8000000,
+      "timeframe": "2028",
+      "evidence": {
+        "turn": 4,
+        "quote": "with living costs we're looking at more like eighty lakhs"
+      },
+      "id": "5807434173c640379ee89027f03154f9"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Counsellor to call investor after the FD matures on September 5th.",
+      "timeframe": "2026-09-05",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 10,
+        "quote": "Call me after that"
+      },
+      "id": "dc0542559a834efdad3a2b5cca226664"
+    }
+  ]
+}

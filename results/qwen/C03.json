@@ -1,0 +1,41 @@
+{
+  "call_id": "C03",
+  "signals": [
+    {
+      "type": "goal",
+      "summary": "Purchase a flat in Bangalore within two years of moving back.",
+      "subject": "investor",
+      "amount_inr": 20000000,
+      "timeframe": "2029",
+      "evidence": {
+        "turn": 10,
+        "quote": "we want to buy a flat there. Not immediately, maybe within two years of moving. Budget is around two crore"
+      },
+      "id": "81000db4396a4af6974e4413a09f6582"
+    },
+    {
+      "subject": "investor",
+      "summary": "Investor and spouse decided to relocate from Dubai to Bangalore after March 2027.",
+      "timeframe": "2027-03",
+      "amount_inr": null,
+      "type": "life_event",
+      "evidence": {
+        "turn": 6,
+        "quote": "Karthik's contract ends next March and we've decided to move back to Bangalore after that."
+      },
+      "id": "8164443100da4519ac9d2a151ca9217f"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Counsellor to obtain and mail the checklist for changing account status upon return to Bangalore.",
+      "timeframe": "2026-07-03",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 9,
+        "quote": "I'll ask our operations team for the checklist and mail it to you this week."
+      },
+      "id": "b1c212a86edc48228fcdb10835d00cb4"
+    }
+  ]
+}

@@ -1,0 +1,510 @@
+{
+  "id": "INV-05",
+  "name": "Vikram Nair",
+  "rows": [
+    {
+      "call": {
+        "call_id": "C06",
+        "investor_id": "INV-05",
+        "investor_name": "Vikram Nair",
+        "date": "2026-09-03",
+        "language_note": null,
+        "turns": [
+          {
+            "turn": 1,
+            "speaker": "counsellor",
+            "text": "Good evening Vikram sir. You had asked for a review."
+          },
+          {
+            "turn": 2,
+            "speaker": "investor",
+            "text": "Yes. I saw the portfolio is down and I didn't sleep well, to be frank."
+          },
+          {
+            "turn": 3,
+            "speaker": "counsellor",
+            "text": "It's about six percent off its high. Is there any money here you need soon?"
+          },
+          {
+            "turn": 4,
+            "speaker": "investor",
+            "text": "That is the thing. My son's clinic. I promised him fifteen lakhs for the equipment."
+          },
+          {
+            "turn": 5,
+            "speaker": "counsellor",
+            "text": "When does he need it?"
+          },
+          {
+            "turn": 6,
+            "speaker": "investor",
+            "text": "January. He has already signed the lease."
+          },
+          {
+            "turn": 7,
+            "speaker": "counsellor",
+            "text": "Okay, fifty lakhs by January, then we should look at that part first."
+          },
+          {
+            "turn": 8,
+            "speaker": "investor",
+            "text": "Hm, yes, January."
+          },
+          {
+            "turn": 9,
+            "speaker": "counsellor",
+            "text": "And for the rest, you had said retirement in 2030?"
+          },
+          {
+            "turn": 10,
+            "speaker": "investor",
+            "text": "No no, that was the earlier idea. I'll keep consulting as long as they'll have me."
+          },
+          {
+            "turn": 11,
+            "speaker": "counsellor",
+            "text": "Noted. I'll work out which units to redeem with the least tax and share it on Monday."
+          },
+          {
+            "turn": 12,
+            "speaker": "investor",
+            "text": "Please. And don't put me in anything new right now. I want to see calm first."
+          }
+        ]
+      },
+      "result": {
+        "call_id": "C06",
+        "signals": [
+          {
+            "type": "goal",
+            "summary": "Provide funds for the son's clinic equipment purchase.",
+            "subject": "son",
+            "amount_inr": 1500000,
+            "timeframe": "2027-01",
+            "evidence": {
+              "turn": 4,
+              "quote": "My son's clinic. I promised him fifteen lakhs for the equipment."
+            },
+            "id": "b2c6c658fb1548e0a4f701fff74c0f3d"
+          },
+          {
+            "type": "objection",
+            "summary": "Investor does not want any new investments until the market feels calmer.",
+            "subject": "investor",
+            "amount_inr": null,
+            "timeframe": null,
+            "evidence": {
+              "turn": 12,
+              "quote": "don't put me in anything new right now. I want to see calm first."
+            },
+            "id": "d3f9d65ce3a64dac8d146b5de73d7c17"
+          },
+          {
+            "subject": "investor",
+            "summary": "Investor reversed the earlier retirement plan and will continue consulting work.",
+            "timeframe": null,
+            "amount_inr": null,
+            "type": "life_event",
+            "evidence": {
+              "turn": 10,
+              "quote": "I'll keep consulting as long as they'll have me."
+            },
+            "id": "0b22a9f72cd34669ac486f912ea0f4fd"
+          },
+          {
+            "subject": "counsellor",
+            "summary": "Counsellor will identify the units to redeem with the least tax and share the plan on Monday.",
+            "timeframe": "2026-09-07",
+            "amount_inr": null,
+            "type": "follow_up",
+            "evidence": {
+              "turn": 11,
+              "quote": "I'll work out which units to redeem with the least tax and share it on Monday."
+            },
+            "id": "34bbd8550eeb4b19942a33875ccd3ef7"
+          }
+        ]
+      },
+      "version": "deepseek",
+      "model": "deepseek-chat",
+      "done": [],
+      "reviews": []
+    },
+    {
+      "call": {
+        "call_id": "C09",
+        "investor_id": "INV-05",
+        "investor_name": "Vikram Nair",
+        "date": "2026-10-15",
+        "language_note": null,
+        "turns": [
+          {
+            "turn": 1,
+            "speaker": "counsellor",
+            "text": "Sir, the redemption is done. The amount should be with you by tomorrow."
+          },
+          {
+            "turn": 2,
+            "speaker": "investor",
+            "text": "Received already, thank you. Abhinav has ordered the dental chair."
+          },
+          {
+            "turn": 3,
+            "speaker": "investor",
+            "text": "Wonderful. And how are you feeling about the markets now?"
+          },
+          {
+            "turn": 4,
+            "speaker": "counsellor",
+            "text": "Better. My wife told me to stop looking at the app every morning, so I stopped."
+          },
+          {
+            "turn": 5,
+            "speaker": "counsellor",
+            "text": "That is probably the best plan of all."
+          },
+          {
+            "turn": 6,
+            "speaker": "investor",
+            "text": "I was thinking, I can restart the monthly SIP. Same twenty-five thousand as before."
+          },
+          {
+            "turn": 7,
+            "speaker": "counsellor",
+            "text": "Shall I start it from November?"
+          },
+          {
+            "turn": 8,
+            "speaker": "investor",
+            "text": "November, yes. One more thing, my daughter in Pune is expecting. First grandchild, February."
+          },
+          {
+            "turn": 9,
+            "speaker": "counsellor",
+            "text": "Congratulations, sir! That is wonderful news."
+          },
+          {
+            "turn": 10,
+            "speaker": "investor",
+            "text": "I want to start something in the child's name. Not now, when the baby comes. Remind me."
+          },
+          {
+            "turn": 11,
+            "speaker": "counsellor",
+            "text": "I certainly will, in February."
+          }
+        ]
+      },
+      "result": {
+        "call_id": "C09",
+        "signals": [
+          {
+            "type": "goal",
+            "summary": "Restart the monthly SIP at the previous contribution level.",
+            "subject": "investor",
+            "amount_inr": 25000,
+            "timeframe": "2026-11",
+            "evidence": {
+              "turn": 6,
+              "quote": "I can restart the monthly SIP. Same twenty-five thousand as before."
+            },
+            "id": "f618ac5d58f64731bee64bc1229b20bf"
+          },
+          {
+            "type": "goal",
+            "summary": "Start an investment in the grandchild's name once the baby arrives.",
+            "subject": "grandchild",
+            "amount_inr": null,
+            "timeframe": "2027-02",
+            "evidence": {
+              "turn": 10,
+              "quote": "I want to start something in the child's name. Not now, when the baby comes."
+            },
+            "id": "afd1f6081c9c485c945c0e7eb9de0e67"
+          },
+          {
+            "subject": "investor",
+            "summary": "Redemption completed and proceeds due to the investor.",
+            "timeframe": "2026-10-15",
+            "amount_inr": null,
+            "type": "life_event",
+            "evidence": {
+              "turn": 1,
+              "quote": "the redemption is done"
+            },
+            "id": "42a80afd9cf141f2b68d75012883f4b0"
+          },
+          {
+            "subject": "investor",
+            "summary": "Investor confirmed receipt of the redemption proceeds.",
+            "timeframe": "2026-10-15",
+            "amount_inr": null,
+            "type": "life_event",
+            "evidence": {
+              "turn": 2,
+              "quote": "Received already"
+            },
+            "id": "7f1a13f248d14878be5ecc002e192b1f"
+          },
+          {
+            "subject": "counsellor",
+            "summary": "Start the monthly SIP from November at the previous contribution level.",
+            "timeframe": "2026-11",
+            "amount_inr": 25000,
+            "type": "follow_up",
+            "evidence": {
+              "turn": 8,
+              "quote": "November, yes."
+            },
+            "id": "fe301b3c102a4065b584ed2e5e560103"
+          },
+          {
+            "subject": "counsellor",
+            "summary": "Remind the investor in February to start an investment in the grandchild's name.",
+            "timeframe": "2027-02",
+            "amount_inr": null,
+            "type": "follow_up",
+            "evidence": {
+              "turn": 11,
+              "quote": "I certainly will, in February."
+            },
+            "id": "b99d99c744734d8e9cbfa6f290204b83"
+          }
+        ]
+      },
+      "version": "deepseek",
+      "model": "deepseek-chat",
+      "done": [],
+      "reviews": []
+    }
+  ],
+  "overview": [
+    {
+      "summary": "In the first call, the investor reported the portfolio was down about six percent and said he had not slept well. He identified a January need for ₹15,00,000 for his son's clinic equipment and said he would continue consulting rather than retire in 2030. He asked not to be put into anything new until he saw calm.",
+      "before": null,
+      "call": "C06",
+      "turn": 2,
+      "quote": "I saw the portfolio is down and I didn't sleep well, to be frank."
+    },
+    {
+      "summary": "By the second call, the redemption had been completed and the investor confirmed receipt; his son had ordered the dental chair. The investor said he felt better about the markets and proposed restarting the monthly SIP at ₹25,000 from November. He also said his daughter in Pune is expecting a first grandchild in February and asked to be reminded then about starting something in the child's name.",
+      "before": null,
+      "call": "C09",
+      "turn": 2,
+      "quote": "Received already, thank you. Abhinav has ordered the dental chair."
+    },
+    {
+      "summary": "The investor's latest situation includes a completed redemption, a plan to restart the monthly SIP from November, and a February reminder for an investment in the grandchild's name. The counsellor said he would remind the investor in February.",
+      "before": null,
+      "call": "C09",
+      "turn": 11,
+      "quote": "I certainly will, in February."
+    }
+  ],
+  "current": [
+    {
+      "type": "goal",
+      "summary": "Provide funds for the son's clinic equipment purchase.",
+      "subject": "son",
+      "amount_inr": 1500000,
+      "timeframe": "2027-01",
+      "evidence": {
+        "turn": 4,
+        "quote": "My son's clinic. I promised him fifteen lakhs for the equipment."
+      },
+      "id": "b2c6c658fb1548e0a4f701fff74c0f3d",
+      "call": "C06",
+      "turn": 4,
+      "quote": "My son's clinic. I promised him fifteen lakhs for the equipment.",
+      "index": 0
+    },
+    {
+      "subject": "investor",
+      "summary": "Investor reversed the earlier retirement plan and will continue consulting work.",
+      "timeframe": null,
+      "amount_inr": null,
+      "type": "life_event",
+      "evidence": {
+        "turn": 10,
+        "quote": "I'll keep consulting as long as they'll have me."
+      },
+      "id": "0b22a9f72cd34669ac486f912ea0f4fd",
+      "call": "C06",
+      "turn": 10,
+      "quote": "I'll keep consulting as long as they'll have me.",
+      "index": 2
+    },
+    {
+      "type": "goal",
+      "summary": "Restart the monthly SIP at the previous contribution level.",
+      "subject": "investor",
+      "amount_inr": 25000,
+      "timeframe": "2026-11",
+      "evidence": {
+        "turn": 6,
+        "quote": "I can restart the monthly SIP. Same twenty-five thousand as before."
+      },
+      "id": "f618ac5d58f64731bee64bc1229b20bf",
+      "call": "C09",
+      "turn": 6,
+      "quote": "I can restart the monthly SIP. Same twenty-five thousand as before.",
+      "index": 0
+    },
+    {
+      "type": "goal",
+      "summary": "Start an investment in the grandchild's name once the baby arrives.",
+      "subject": "grandchild",
+      "amount_inr": null,
+      "timeframe": "2027-02",
+      "evidence": {
+        "turn": 10,
+        "quote": "I want to start something in the child's name. Not now, when the baby comes."
+      },
+      "id": "afd1f6081c9c485c945c0e7eb9de0e67",
+      "call": "C09",
+      "turn": 10,
+      "quote": "I want to start something in the child's name. Not now, when the baby comes.",
+      "index": 1
+    },
+    {
+      "subject": "investor",
+      "summary": "Redemption completed and proceeds due to the investor.",
+      "timeframe": "2026-10-15",
+      "amount_inr": null,
+      "type": "life_event",
+      "evidence": {
+        "turn": 1,
+        "quote": "the redemption is done"
+      },
+      "id": "42a80afd9cf141f2b68d75012883f4b0",
+      "call": "C09",
+      "turn": 1,
+      "quote": "the redemption is done",
+      "index": 2
+    },
+    {
+      "subject": "investor",
+      "summary": "Investor confirmed receipt of the redemption proceeds.",
+      "timeframe": "2026-10-15",
+      "amount_inr": null,
+      "type": "life_event",
+      "evidence": {
+        "turn": 2,
+        "quote": "Received already"
+      },
+      "id": "7f1a13f248d14878be5ecc002e192b1f",
+      "call": "C09",
+      "turn": 2,
+      "quote": "Received already",
+      "index": 3
+    }
+  ],
+  "changes": [
+    {
+      "summary": "The investor's reluctance to make new investments eased; he proposed restarting the monthly SIP.",
+      "before": {
+        "call": "C06",
+        "turn": 12,
+        "quote": "don't put me in anything new right now. I want to see calm first."
+      },
+      "call": "C09",
+      "turn": 6,
+      "quote": "I can restart the monthly SIP. Same twenty-five thousand as before.",
+      "label": "Objection",
+      "before_value": "No new investments until calm",
+      "after_value": "Restart monthly SIP from November"
+    },
+    {
+      "summary": "The investor reversed the earlier retirement plan and said he would keep consulting.",
+      "before": {
+        "call": "C06",
+        "turn": 9,
+        "quote": "you had said retirement in 2030?"
+      },
+      "call": "C06",
+      "turn": 10,
+      "quote": "I'll keep consulting as long as they'll have me.",
+      "label": "Plan",
+      "before_value": "Retirement in 2030",
+      "after_value": "Continue consulting"
+    },
+    {
+      "summary": "The investor's daughter in Pune is expecting a first grandchild in February.",
+      "before": null,
+      "call": "C09",
+      "turn": 8,
+      "quote": "my daughter in Pune is expecting. First grandchild, February.",
+      "label": "Life event",
+      "after_value": "First grandchild expected in February"
+    },
+    {
+      "summary": "The investor wants to start an investment in the grandchild's name once the baby arrives.",
+      "before": null,
+      "call": "C09",
+      "turn": 10,
+      "quote": "I want to start something in the child's name. Not now, when the baby comes.",
+      "label": "Goal",
+      "after_value": "Investment in grandchild's name after birth"
+    }
+  ],
+  "tasks": [
+    {
+      "subject": "counsellor",
+      "summary": "Counsellor will identify the units to redeem with the least tax and share the plan on Monday.",
+      "timeframe": "2026-09-07",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 11,
+        "quote": "I'll work out which units to redeem with the least tax and share it on Monday."
+      },
+      "id": "34bbd8550eeb4b19942a33875ccd3ef7",
+      "call": "C06",
+      "turn": 11,
+      "quote": "I'll work out which units to redeem with the least tax and share it on Monday.",
+      "index": 3,
+      "status": "Likely done",
+      "update": {
+        "call": "C09",
+        "turn": 1,
+        "quote": "Sir, the redemption is done."
+      }
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Start the monthly SIP from November at the previous contribution level.",
+      "timeframe": "2026-11",
+      "amount_inr": 25000,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 8,
+        "quote": "November, yes."
+      },
+      "id": "fe301b3c102a4065b584ed2e5e560103",
+      "call": "C09",
+      "turn": 8,
+      "quote": "November, yes.",
+      "index": 4,
+      "status": "Open"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Remind the investor in February to start an investment in the grandchild's name.",
+      "timeframe": "2027-02",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 11,
+        "quote": "I certainly will, in February."
+      },
+      "id": "b99d99c744734d8e9cbfa6f290204b83",
+      "call": "C09",
+      "turn": 11,
+      "quote": "I certainly will, in February.",
+      "index": 5,
+      "status": "Open"
+    }
+  ],
+  "warnings": [],
+  "brief_ready": true
+}

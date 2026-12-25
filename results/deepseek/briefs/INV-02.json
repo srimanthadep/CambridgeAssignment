@@ -1,0 +1,471 @@
+{
+  "id": "INV-02",
+  "name": "Rohan Desai",
+  "rows": [
+    {
+      "call": {
+        "call_id": "C02",
+        "investor_id": "INV-02",
+        "investor_name": "Rohan Desai",
+        "date": "2026-06-17",
+        "language_note": null,
+        "turns": [
+          {
+            "turn": 1,
+            "speaker": "counsellor",
+            "text": "Hi Rohan, congratulations, I saw the news about the funding round."
+          },
+          {
+            "turn": 2,
+            "speaker": "investor",
+            "text": "Thanks. It's a Series B, so on paper I'm rich and in my bank account I'm very much not."
+          },
+          {
+            "turn": 3,
+            "speaker": "counsellor",
+            "text": "Ha, that's common. Did you take anything off the table?"
+          },
+          {
+            "turn": 4,
+            "speaker": "investor",
+            "text": "A small secondary. One point two crore landed last week. It's just lying in savings."
+          },
+          {
+            "turn": 5,
+            "speaker": "counsellor",
+            "text": "What would you like that money to do?"
+          },
+          {
+            "turn": 6,
+            "speaker": "investor",
+            "text": "Two things. Keep a year of expenses aside, call it forty lakhs. The rest, I don't know yet."
+          },
+          {
+            "turn": 7,
+            "speaker": "counsellor",
+            "text": "Makes sense to separate them."
+          },
+          {
+            "turn": 8,
+            "speaker": "investor",
+            "text": "One thing though. My co-founder uses direct plans on an app and pays no commission. Why would I go regular through you?"
+          },
+          {
+            "turn": 9,
+            "speaker": "counsellor",
+            "text": "A reasonable question. I'll show you what the difference is in rupees and what you get for it, and you can decide."
+          },
+          {
+            "turn": 10,
+            "speaker": "investor",
+            "text": "Okay. Send me that and let's talk again after the board meeting in July."
+          }
+        ]
+      },
+      "result": {
+        "call_id": "C02",
+        "signals": [
+          {
+            "type": "goal",
+            "summary": "Keep one year of expenses aside from the secondary proceeds.",
+            "subject": "investor",
+            "amount_inr": 4000000,
+            "timeframe": null,
+            "evidence": {
+              "turn": 6,
+              "quote": "Keep a year of expenses aside, call it forty lakhs."
+            },
+            "id": "188fb1cbbaf4462387c9c58fe5079b2f"
+          },
+          {
+            "type": "objection",
+            "summary": "Questions paying regular-plan commission when a co-founder uses commission-free direct plans.",
+            "subject": "investor",
+            "amount_inr": null,
+            "timeframe": null,
+            "evidence": {
+              "turn": 8,
+              "quote": "My co-founder uses direct plans on an app and pays no commission. Why would I go regular through you?"
+            },
+            "id": "590ac93891b348efbd9862874aaa8a6a"
+          },
+          {
+            "subject": "investor",
+            "summary": "Secondary sale proceeds were received.",
+            "timeframe": "2026-06",
+            "amount_inr": 12000000,
+            "type": "life_event",
+            "evidence": {
+              "turn": 4,
+              "quote": "One point two crore landed last week."
+            },
+            "id": "0c9f271e181c499389f09e092af59f5f"
+          },
+          {
+            "subject": "counsellor",
+            "summary": "Show the investor the rupee difference and what the regular plan provides.",
+            "timeframe": "2026-07",
+            "amount_inr": null,
+            "type": "follow_up",
+            "evidence": {
+              "turn": 9,
+              "quote": "I'll show you what the difference is in rupees and what you get for it"
+            },
+            "id": "bfc73b412ded4ec9b0904907ad19de43"
+          },
+          {
+            "subject": "counsellor",
+            "summary": "Talk again with the investor after the July board meeting.",
+            "timeframe": "2026-07",
+            "amount_inr": null,
+            "type": "follow_up",
+            "evidence": {
+              "turn": 9,
+              "quote": "I'll show you what the difference is in rupees and what you get for it"
+            },
+            "id": "b854f2062ed045b6becae7392e8b1c04"
+          }
+        ]
+      },
+      "version": "deepseek",
+      "model": "deepseek-chat",
+      "done": [],
+      "reviews": []
+    },
+    {
+      "call": {
+        "call_id": "C07",
+        "investor_id": "INV-02",
+        "investor_name": "Rohan Desai",
+        "date": "2026-09-10",
+        "language_note": null,
+        "turns": [
+          {
+            "turn": 1,
+            "speaker": "counsellor",
+            "text": "Rohan, good to reconnect. You've had the cost comparison for a while now."
+          },
+          {
+            "turn": 2,
+            "speaker": "investor",
+            "text": "I have. It's about what I guessed. Honestly, I've made my peace with it, I don't have time to run this myself."
+          },
+          {
+            "turn": 3,
+            "speaker": "counsellor",
+            "text": "Glad it was useful."
+          },
+          {
+            "turn": 4,
+            "speaker": "investor",
+            "text": "So put the forty lakhs somewhere safe first. For the balance, my friend says his small-cap fund did thirty percent. Can you guarantee me something like fifteen?"
+          },
+          {
+            "turn": 5,
+            "speaker": "counsellor",
+            "text": "No, nobody can guarantee a return on a market-linked fund. I can show you how a range of past periods looked, good and bad."
+          },
+          {
+            "turn": 6,
+            "speaker": "investor",
+            "text": "Fine, fine, I had to ask."
+          },
+          {
+            "turn": 7,
+            "speaker": "counsellor",
+            "text": "Is there a goal for the balance eighty?"
+          },
+          {
+            "turn": 8,
+            "speaker": "investor",
+            "text": "If the company goes to zero, I want to be able to take two years off and start again. That's what it's for."
+          },
+          {
+            "turn": 9,
+            "speaker": "counsellor",
+            "text": "That's a clear goal. I'll draft a split and send it across by next Wednesday."
+          },
+          {
+            "turn": 10,
+            "speaker": "investor",
+            "text": "Sure. My wife will join the next call, she's better at this than me."
+          }
+        ]
+      },
+      "result": {
+        "call_id": "C07",
+        "signals": [
+          {
+            "type": "goal",
+            "summary": "Set aside forty lakhs in a safe allocation first.",
+            "subject": "investor",
+            "amount_inr": 4000000,
+            "timeframe": null,
+            "evidence": {
+              "turn": 4,
+              "quote": "So put the forty lakhs somewhere safe first."
+            },
+            "id": "6328498c74b54b61831a69ee2e236bc5"
+          },
+          {
+            "type": "goal",
+            "summary": "Use the remaining eighty lakhs to fund a two-year break and restart if the company fails.",
+            "subject": "investor",
+            "amount_inr": 8000000,
+            "timeframe": null,
+            "evidence": {
+              "turn": 8,
+              "quote": "If the company goes to zero, I want to be able to take two years off and start again."
+            },
+            "id": "027cb44146584ed9937739a61c3d146e"
+          },
+          {
+            "subject": "counsellor",
+            "summary": "Investor instructs the counsellor to place the safe-allocation amount first.",
+            "timeframe": null,
+            "amount_inr": 4000000,
+            "type": "follow_up",
+            "evidence": {
+              "turn": 4,
+              "quote": "put the forty lakhs somewhere safe first"
+            },
+            "id": "b1b57b9e980145ddacf51608d98a6efe"
+          },
+          {
+            "subject": "counsellor",
+            "summary": "Counsellor commits to draft and send an allocation split by the following Wednesday.",
+            "timeframe": "2026-09-16",
+            "amount_inr": null,
+            "type": "follow_up",
+            "evidence": {
+              "turn": 9,
+              "quote": "I'll draft a split and send it across by next Wednesday."
+            },
+            "id": "cc2e5c3a6db6448087d208a7cba8f1ba"
+          }
+        ]
+      },
+      "version": "deepseek",
+      "model": "deepseek-chat",
+      "done": [],
+      "reviews": []
+    }
+  ],
+  "overview": [
+    {
+      "summary": "Rohan received ₹1.2 crore in secondary sale proceeds in June 2026 and wanted to keep ₹40 lakh for a year of expenses.",
+      "before": null,
+      "call": "C02",
+      "turn": 4,
+      "quote": "One point two crore landed last week."
+    },
+    {
+      "summary": "He questioned regular-plan commissions versus direct plans; the counsellor agreed to show the rupee difference and what the regular plan provides.",
+      "before": null,
+      "call": "C02",
+      "turn": 8,
+      "quote": "Why would I go regular through you?"
+    },
+    {
+      "summary": "By September, he had made peace with the cost difference and asked for a return guarantee on the balance, which the counsellor declined to give.",
+      "before": null,
+      "call": "C07",
+      "turn": 5,
+      "quote": "No, nobody can guarantee a return on a market-linked fund."
+    },
+    {
+      "summary": "He wants ₹40 lakh placed safely first and the remaining ₹80 lakh to fund a two-year break and restart if the company fails.",
+      "before": null,
+      "call": "C07",
+      "turn": 8,
+      "quote": "If the company goes to zero, I want to be able to take two years off and start again."
+    },
+    {
+      "summary": "The counsellor committed to draft and send an allocation split by the following Wednesday; Rohan said his wife would join the next call.",
+      "before": null,
+      "call": "C07",
+      "turn": 9,
+      "quote": "I'll draft a split and send it across by next Wednesday."
+    }
+  ],
+  "current": [
+    {
+      "subject": "investor",
+      "summary": "Secondary sale proceeds were received.",
+      "timeframe": "2026-06",
+      "amount_inr": 12000000,
+      "type": "life_event",
+      "evidence": {
+        "turn": 4,
+        "quote": "One point two crore landed last week."
+      },
+      "id": "0c9f271e181c499389f09e092af59f5f",
+      "call": "C02",
+      "turn": 4,
+      "quote": "One point two crore landed last week.",
+      "index": 2
+    },
+    {
+      "type": "goal",
+      "summary": "Set aside forty lakhs in a safe allocation first.",
+      "subject": "investor",
+      "amount_inr": 4000000,
+      "timeframe": null,
+      "evidence": {
+        "turn": 4,
+        "quote": "So put the forty lakhs somewhere safe first."
+      },
+      "id": "6328498c74b54b61831a69ee2e236bc5",
+      "call": "C07",
+      "turn": 4,
+      "quote": "So put the forty lakhs somewhere safe first.",
+      "index": 0
+    },
+    {
+      "type": "goal",
+      "summary": "Use the remaining eighty lakhs to fund a two-year break and restart if the company fails.",
+      "subject": "investor",
+      "amount_inr": 8000000,
+      "timeframe": null,
+      "evidence": {
+        "turn": 8,
+        "quote": "If the company goes to zero, I want to be able to take two years off and start again."
+      },
+      "id": "027cb44146584ed9937739a61c3d146e",
+      "call": "C07",
+      "turn": 8,
+      "quote": "If the company goes to zero, I want to be able to take two years off and start again.",
+      "index": 1
+    }
+  ],
+  "changes": [
+    {
+      "summary": "The regular-plan commission objection appears eased after the cost comparison.",
+      "before": {
+        "call": "C02",
+        "turn": 8,
+        "quote": "Why would I go regular through you?"
+      },
+      "call": "C07",
+      "turn": 2,
+      "quote": "I've made my peace with it",
+      "label": "Objection",
+      "before_value": "Questioned regular-plan commission versus direct plans",
+      "after_value": "Accepted the cost difference"
+    },
+    {
+      "summary": "The safe-allocation goal was restated at ₹40 lakh.",
+      "before": {
+        "call": "C02",
+        "turn": 6,
+        "quote": "Keep a year of expenses aside, call it forty lakhs."
+      },
+      "call": "C07",
+      "turn": 4,
+      "quote": "So put the forty lakhs somewhere safe first.",
+      "label": "Goal amount",
+      "before_value": "₹40,00,000 for one year of expenses",
+      "after_value": "₹40,00,000 placed safely first"
+    },
+    {
+      "summary": "A new goal was set for the remaining ₹80 lakh.",
+      "before": null,
+      "call": "C07",
+      "turn": 8,
+      "quote": "If the company goes to zero, I want to be able to take two years off and start again.",
+      "label": "Goal amount",
+      "after_value": "₹80,00,000 for a two-year break and restart"
+    },
+    {
+      "summary": "The counsellor committed to draft and send an allocation split by the following Wednesday.",
+      "before": null,
+      "call": "C07",
+      "turn": 9,
+      "quote": "I'll draft a split and send it across by next Wednesday.",
+      "label": "Plan",
+      "after_value": "Allocation split to be sent by 2026-09-16"
+    }
+  ],
+  "tasks": [
+    {
+      "subject": "counsellor",
+      "summary": "Show the investor the rupee difference and what the regular plan provides.",
+      "timeframe": "2026-07",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 9,
+        "quote": "I'll show you what the difference is in rupees and what you get for it"
+      },
+      "id": "bfc73b412ded4ec9b0904907ad19de43",
+      "call": "C02",
+      "turn": 9,
+      "quote": "I'll show you what the difference is in rupees and what you get for it",
+      "index": 3,
+      "status": "Likely done",
+      "update": {
+        "call": "C07",
+        "turn": 1,
+        "quote": "You've had the cost comparison for a while now."
+      }
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Talk again with the investor after the July board meeting.",
+      "timeframe": "2026-07",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 9,
+        "quote": "I'll show you what the difference is in rupees and what you get for it"
+      },
+      "id": "b854f2062ed045b6becae7392e8b1c04",
+      "call": "C02",
+      "turn": 9,
+      "quote": "I'll show you what the difference is in rupees and what you get for it",
+      "index": 4,
+      "status": "Likely done",
+      "update": {
+        "call": "C07",
+        "turn": 1,
+        "quote": "Rohan, good to reconnect."
+      }
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Investor instructs the counsellor to place the safe-allocation amount first.",
+      "timeframe": null,
+      "amount_inr": 4000000,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 4,
+        "quote": "put the forty lakhs somewhere safe first"
+      },
+      "id": "b1b57b9e980145ddacf51608d98a6efe",
+      "call": "C07",
+      "turn": 4,
+      "quote": "put the forty lakhs somewhere safe first",
+      "index": 2,
+      "status": "Open"
+    },
+    {
+      "subject": "counsellor",
+      "summary": "Counsellor commits to draft and send an allocation split by the following Wednesday.",
+      "timeframe": "2026-09-16",
+      "amount_inr": null,
+      "type": "follow_up",
+      "evidence": {
+        "turn": 9,
+        "quote": "I'll draft a split and send it across by next Wednesday."
+      },
+      "id": "cc2e5c3a6db6448087d208a7cba8f1ba",
+      "call": "C07",
+      "turn": 9,
+      "quote": "I'll draft a split and send it across by next Wednesday.",
+      "index": 3,
+      "status": "Open"
+    }
+  ],
+  "warnings": [],
+  "brief_ready": true
+}
