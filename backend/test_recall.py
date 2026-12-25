@@ -82,6 +82,26 @@ class Checks(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Select Gemini or Qwen"):
             extract(rows[0]["call"], [], "python")
 
+    def test_event_review_checks_later_context_and_verifies_quotes(self):
+        call = {"turns": [
+            {"turn": 1, "text": "My brother is moving."},
+            {"turn": 2, "text": "His employer covers the costs."},
+            {"turn": 3, "text": "I retire in May."},
+        ]}
+        signals = [
+            dict(type="life_event", summary=t["text"], evidence={"turn": t["turn"], "quote": t["text"]})
+            for t in (call["turns"][0], call["turns"][2])
+        ]
+        decisions = [
+            dict(index=0, relevant=False, turn=2, quote="His employer covers the costs."),
+            dict(index=1, relevant=True, turn=3, quote="I retire in May."),
+        ]
+        with patch("engine.model_json", side_effect=lambda p, v, check: check({"decisions": decisions})):
+            self.assertEqual(server.review_life_events(call, signals, "qwen"), signals[1:])
+            decisions[0]["turn"] = 1
+            with self.assertRaises(ValueError):
+                server.review_life_events(call, signals, "qwen")
+
     def test_model_brief(self):
         r = server.samples[0]
         t = r["call"]["turns"][0]
